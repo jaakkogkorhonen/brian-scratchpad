@@ -109,7 +109,7 @@ func installBrain(mux *http.ServeMux, db *sql.DB, token string) {
 				if title == "" {
 					title = "Tallennettu työ"
 				}
-				tasks = append(tasks, brainMap{"id": v.Task, "title": title})
+				tasks = append(tasks, brainMap{"id": v.Task, "title": title, "ref": fmt.Sprintf("brain:%x", sha256.Sum256([]byte(v.Task+"_"+v.Event)))})
 			}
 		}
 		json.NewEncoder(w).Encode(brainMap{"enabled": bin != "", "tasks": tasks})

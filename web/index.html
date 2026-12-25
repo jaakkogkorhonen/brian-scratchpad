@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#f4f3ef">
   <title>Muistilehtiö — työtila</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="morning.css">
+  <link rel="stylesheet" href="evening.css">
+  <script src="morning.js" defer></script>
+  <script src="evening.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -18,10 +22,11 @@
       <p class="nav-label">TYÖTILA</p>
       <nav class="main-nav">
         <button class="nav-item active" data-view="home"><span class="nav-icon">◷</span> Päivän näkymä</button>
-        <button class="nav-item" data-action="start-day"><span class="nav-icon">☀</span> Aloita päivä</button>
+        <button class="nav-item" data-action="start-day"><span class="nav-icon">☀</span> Aamudaily</button>
         <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span> Kaikki kirjaukset <span class="nav-count" id="open-count">0</span></button>
         <button class="nav-item" data-view="meeting"><span class="nav-icon">◌</span> Tapaamisen kirjaus</button>
         <button class="nav-item" data-view="correction"><span class="nav-icon">↗</span> Asiakastiedon tarkistus</button>
+        <button class="nav-item" data-action="end-day"><span class="nav-icon">☾</span> Päivän päättäminen</button>
       </nav>
       <div class="sidebar-bottom"><span class="sync-dot" id="connection-dot"></span><span id="connection-label">Yhdistetään työtilaan…</span><button class="icon-button" id="refresh-button" title="Päivitä kirjaukset" aria-label="Päivitä kirjaukset">↻</button></div>
     </aside>
@@ -31,11 +36,11 @@
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
       <section class="view" id="view-home">
-        <div class="page-heading"><div><p class="eyebrow" id="greeting">OMA TYÖTILA</p><h1 id="home-title">Hyvää huomenta</h1><p class="lede" id="home-subtitle">Avaa keskeneräinen työ ja jatka siitä, mihin jäit.</p></div><button class="button secondary" data-action="start-day">Aloita päivä</button></div>
+        <div class="page-heading"><div><p class="eyebrow" id="greeting">OMA TYÖTILA</p><h1 id="home-title">Hyvää huomenta</h1><p class="lede" id="home-subtitle">Avaa keskeneräinen työ ja jatka siitä, mihin jäit.</p></div><button class="button secondary" data-action="start-day">Aamudaily</button></div>
         <div class="home-layout">
           <div class="primary-column">
             <section class="panel work-panel"><div class="panel-heading"><div><h2 id="work-heading">Jatka keskeneräistä työtä</h2><p id="work-description">Viimeisin tulos ja seuraava teko ovat valmiina.</p></div><span class="subtle-count" id="work-total">0 työtä</span></div><div id="work-list" class="work-list"></div></section>
-            <section class="panel day-panel"><div class="panel-heading"><div><h2>Päivän päättäminen</h2><p>Kirjaa mitä valmistui ja jätä itsellesi selkeä seuraava askel.</p></div><span class="day-icon">↗</span></div><div class="day-prompt"><div><strong>Mitä sait tänään valmiiksi?</strong><span>Lyhyt yhteenveto auttaa palaamaan työhön.</span></div><button class="button secondary" data-action="end-day">Päätä päivä</button></div></section>
+            <section class="panel day-panel"><div class="panel-heading"><div><h2>Päivän päättäminen</h2><p>Tarkista vielä tänään hoidettavat asiat.</p></div><span class="day-icon">↗</span></div><div class="day-prompt"><div><strong>Voinko lopettaa työt?</strong><span>Vastaukset, toimitukset ja muiden työn esteet.</span></div><button class="button secondary" data-action="end-day">Päätä päivä</button></div></section>
           </div>
           <aside class="right-rail"><section class="panel priorities-panel"><div class="panel-heading"><div><h2>Tämän päivän painopisteet</h2><p>Poimi tärkein seuraava teko.</p></div></div><div id="priority-list" class="priority-list"></div><button class="text-button" data-action="new-task">＋ Lisää painopiste</button></section><section class="hint-card"><span class="hint-star">✳</span><div><h3>Työ muuttuu matkan varrella</h3><p>Muokkaa luonnosta tai vaihda suuntaa. Tallentaminen ei julkaise tietoa muualle.</p></div></section></aside>
         </div>
@@ -51,10 +56,8 @@
         <div class="editor-layout"><div class="editor-main"><div class="editor-meta"><span class="kind-pill" id="editor-kind-pill">TYÖ</span><span id="editor-date"></span></div><label class="sr-only" for="field-title">Kirjauksen otsikko</label><input id="field-title" class="title-input" placeholder="Mitä haluat muistaa?" autocomplete="off"><div class="editor-divider"></div><label class="field-label" for="field-body">Viimeisin havainto tai tulos</label><textarea id="field-body" class="body-input" rows="7" placeholder="Kirjaa omin sanoin, mitä selvisi tai missä työ on nyt."></textarea><div id="shared-block" hidden><label class="field-label next-label" for="field-shared">Tiimille tarkoitettu yhteenveto · ei julkaistu</label><textarea class="body-input" rows="4" id="field-shared"></textarea></div><label class="field-label next-label" for="field-next">Seuraava teko</label><input id="field-next" class="line-input" placeholder="Mikä on konkreettinen seuraava askel?"><label class="field-label next-label" for="field-due">Määräpäivä</label><input id="field-due" class="line-input" type="date"><label class="field-label next-label" for="field-done">Valmistumisehto</label><input id="field-done" class="line-input" placeholder="Mistä tiedät, että tämä on valmis?"><div class="editor-footer"><button class="button secondary" id="complete-button">✓ Merkitse valmiiksi</button><button class="button primary" id="save-button">Tallenna tälle laitteelle</button></div></div><aside class="editor-side"><div class="panel side-card"><span class="side-icon">◷</span><h2>Jatka tästä</h2><p>Kirjaus säilyttää viimeisen tuloksen ja seuraavan teon. Avaa se myöhemmin toisessa työvälineessä ilman keskusteluhistoriaa.</p></div><div class="detail-card"><span class="field-label">LISÄTIEDOT</span><dl id="detail-list"></dl></div><div class="detail-card" id="brain-panel" hidden><span class="field-label">YKSITYINEN GITEA</span><label class="field-label" for="brain-task">Avaa tehtävä</label><select id="brain-task"></select><button class="button secondary" id="brain-resume">Avaa Gitean paikallinen kopio</button><div id="brain-info"></div></div><div class="detail-card" id="checkpoint-panel" hidden><span class="field-label">YKSITYINEN GITEA</span><p class="brain-payload-note">Lähetetään vain havainto ja seuraava teko.</p><button class="button secondary" id="brain-checkpoint">Tallenna jatkotoimi yksityiseen Giteaan</button><div id="checkpoint-message"></div></div></aside></div>
       </section>
 
-      <section class="view" id="view-day-end" hidden>
-        <div class="page-heading"><div><p class="eyebrow">PÄIVÄN PÄÄTÖS</p><h1>Mihin jäit tänään?</h1><p class="lede">Tallenna päivän tulos ja seuraava askel. Voit muokata kaikkea ennen tallennusta.</p></div></div>
-        <div class="form-card day-end-card"><div class="day-end-date" id="day-end-date"></div><label class="field-label" for="end-completed">Tänään sain valmiiksi</label><textarea id="end-completed" rows="5" placeholder="Kirjaa tulos tai päätös, johon voit palata."></textarea><label class="field-label" for="end-next">Seuraavaksi teen</label><input id="end-next" placeholder="Yksi selkeä jatkotoimi"><label class="field-label" for="end-done">Valmis, kun</label><input id="end-done" placeholder="Mikä osoittaa, että seuraava askel on tehty?"><div class="form-actions"><button class="button secondary" data-action="back">Peruuta</button><button class="button primary" id="save-day-button">Tallenna päivän päätös</button></div></div>
-      </section>
+      <section class="view" id="view-morning" hidden></section>
+      <section class="view" id="view-day-end" hidden></section>
 
       <section class="view" id="view-meeting" hidden>
         <div class="page-heading"><div><p class="eyebrow">ASIAKASTAPAAMISEN KIRJAAMINEN</p><h1>Erottele sovitut asiat ja omat muistiinpanot</h1><p class="lede">Luonnostele ensin paikallisesti. Valitse vasta sitten, mitä tiimi näkee.</p></div></div>

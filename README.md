@@ -22,11 +22,13 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 
 ## Kokeile omaa työpäivää
 
-- [Aloita päivä](docs/polut/tyopaivan-aloittaminen.md). Tarkista keskeneräiset työt ja määräajat. Jos työtila on tyhjä, tee ensimmäinen kirjaus ja lisää seuraava teko.
+- [Suunnittele päivä Aamudailyssa](docs/polut/tyopaivan-aloittaminen.md). Tarkista eilisen avoimet lupaukset ja esteet, katso kalenteri käsin, arvioi käytettävissä oleva aika ja aseta tavoitteet.
 - [Jatka työtä](docs/polut/kesken-jaaneen-tyon-jatkaminen.md). Hae otsikolla tai sisällöllä, muuta kirjausta ja tallenna. Avaa sivu uudelleen tarkistaaksesi tallennuksen.
 - [Kirjaa tapaaminen](docs/polut/asiakastapaamisen-kirjaaminen.md). Pidä omat havainnot erillään jaettavasta yhteenvedosta.
 - [Tarkista asiakastieto](docs/polut/asiakastiedon-korjaaminen.md). Vertaa nykyistä ja ehdotettua arvoa ennen jatkoa.
-- [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Kirjaa tulokset, päätökset ja seuraava teko. Tallenna yhteenveto.
+- [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Tarkista paikallisista kirjauksista tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
+
+Aamudaily ja päivän päätöstarkistus käyttävät paikallisia kirjauksia ja Gitean paikallisia kopioita. Kalenteri tarkistetaan käsin, ja kirjaamattomat sitoumukset jäävät näkymättä. Näillä poluilla ei ole ulkoisia liitäntöjä.
 
 ## Käytä yksityistä Gitea-varastoa
 
@@ -49,6 +51,7 @@ Brianin verkkohaku, HubSpotin päivitykset ja niiden uudelleenluku ovat [tavoite
 ```sh
 go test ./...
 go vet ./...
+node --test
 ```
 
 Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittamaan omaan ohjelmaan ja olemassa olevaan tehtävään, jolla on jatkotoimi. Aja `go test -count=1 -run TestLocalBrainResume`. Testi lukee paikallisen kopion eikä kirjoita Giteaan.

@@ -131,14 +131,26 @@ Käytä kahta samannimistä tapaamista eri yrityksillä. Tallenna valitulle tapa
 
 Hae kaksi yritystä, joiden tunnuksen numero-osa on sama eri maissa. Tarkista, ettei epäselvää kohdetta valita valmiiksi. Valitse lähteestä varmennettu yritys ja muuta sen nimeä. Lue molemmat uudelleen. Vain valitun yrityksen nimi muuttui.
 
+## Aamudaily ja päivän päättäminen
+
+[Aamudaily](polut/tyopaivan-aloittaminen.md) tuottaa muokattavan suunnitelman. Eilisen tulos perustuu eilen päivitettyihin valmistuneisiin kirjauksiin ja aiempiin päiväkoosteisiin. Eiliset lupaukset ja esteet ovat tarkistettavia havaintoja. Käyttäjä kirjaa tämän päivän lupaukset, esteet, tapaamiset ja tavoitteet. Käytettävissä oleva aika tarkoittaa tapaamisten jälkeen vapaaksi jääviä minuutteja. Valittujen töiden minuutit vähennetään tästä ajasta. Ylitys näytetään erikseen.
+
+[Päivän päättäminen](polut/tyopaivan-paattaminen.md) vastaa kysymykseen, voiko työt lopettaa. Mukana ovat paikalliset avoimet työt, yksityisen Gitean paikallisesta kopiosta löytyvät muut tehtävät sekä aamun lupaukset ja esteet. Tapaamisaikaa ei tulkita määräajaksi. Tänään erääntyvää tai myöhässä olevaa tehtävää ei voi siirtää pelkällä odottamisvalinnalla. Hoitaminen, vahvistettu vastuun siirto tai sovittu uusi aika ratkaisee velvoitteen tämän päivän osalta. Muut arvioimattomat työt voi jättää odottamaan yhdellä valinnalla.
+
+Myönteinen tulos edellyttää, että kiireellisiä tai arvioimattomia asioita ei jää ja käyttäjä on tarkistanut vastaukset, toimitukset ja muiden työn esteet. Tulos koskee käyttäjän tarkistamia tietoja. Tyhjä lista ei yksin riitä. Valinnat eivät lähetä viestejä, siirrä määräpäiviä tai sulje lähdetehtäviä. Raportti ja huomisen suunnitelma eivät kuulu lopetusehtoon.
+
+Selain lukee paikallisen kalenteripäivän tiedot pyynnöllä `GET /api/daily?date=YYYY-MM-DD`. `POST /api/daily` tallentaa suunnitelman ja tarkistuksen samaan päiväkohtaiseen SQLite-tietueeseen. Versioristiriita palauttaa tilan `409`. Muutos tarkistettavien asioiden joukossa nollaa yleiset kuittaukset näkymää avattaessa. Tiedot eivät päivity automaattisesti muilta laitteilta.
+
+[Tallennuksen testit](../daily_test.go) ja [lopetusehtojen testit](../tests/evening.test.js) tarkistavat päiväkohtaisen tallennuksen, versiot ja kiireellisyysarviot.
+
 ## Paikallinen selainversio
 
 [Asennus ja käyttäjän ohje](../README.md) kuvaa ajettavan version. Seuraava vertailu erottaa paikallisen toteutuksen tavoitetilasta. Go-palvelu tarjoaa HTML:n samasta osoitteesta kuin paikalliset toiminnot. Selain lukee työtilan käynnistyksessä. Haku ja luonnoksen muokkaus tapahtuvat selaimessa. SQLite tallentaa kirjauksen ja sen version samassa tapahtumassa. Virhe vanhalla versiolla jättää tietokannan ennalleen.
 
 | Toiminto | Toteutus | Raja |
 |---|---|---|
-| [Työpäivän aloittaminen](polut/tyopaivan-aloittaminen.md) | Avoimet työt, määräajat ja päivän painopisteet. | Näkymä perustuu paikallisiin tietoihin. |
-| [Työpäivän päättäminen](polut/tyopaivan-paattaminen.md) | Päivän tulokset ja seuraava teko tallennetaan päiväkoosteeseen. | Tallennus omaan SQLiteen ei muuta yhtiön tietoja. |
+| [Työpäivän aloittaminen](polut/tyopaivan-aloittaminen.md) | Aamudaily suunnittelee päivän eilisen paikallisten avointen lupausten ja esteiden, käsin tarkistetun kalenterin, käytettävissä olevan ajan ja tavoitteiden perusteella. | Kalenteri tarkistetaan käsin. Kirjaamattomat sitoumukset eivät näy. |
+| [Työpäivän päättäminen](polut/tyopaivan-paattaminen.md) | Tarkistaa paikallisesti kirjatut tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. | Ei pakollista yhteenvetoa tai huomisen suunnitelmaa. Kalenteri tarkistetaan käsin. |
 | Kesken jääneen työn jatkaminen | Paikalliset kirjaukset sekä valinnainen Gitean tehtävän avaus ja jatkotoimen lähetys. | Gitean lista käyttää olemassa olevan ytimen paikallista hakua. Se ei ole koko kehityssalkun luettelo. |
 | Tapaamisen kirjaaminen ja asiakastiedon korjaaminen | Käyttäjä valitsee sisällön ja tarkistaa ehdotuksen paikallisesti. | Sovellus ei sisällä Brianin tai HubSpotin verkkoliitäntää. |
 

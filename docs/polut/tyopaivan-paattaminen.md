@@ -8,46 +8,45 @@ Työntekijä omassa työtilassaan.
 
 ## Tilanne
 
-Työpäivä on päättymässä. Työntekijä haluaa kirjata päivän tilanteen ja varmistaa, että avoimista töistä voi jatkaa myöhemmin.
+Työpäivä on päättymässä. Työntekijä haluaa tarkistaa paikallisista kirjauksista tälle päivälle erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet.
 
 ## Tavoite
 
-Kun päätän työpäivän, haluan kirjata päivän päätökset, avoimet ja valmistuneet asiat sekä seuraavat teot ja tallentaa yhteenvedon, jotta voin jatkaa myöhemmin ilman päivän tapahtumien selvittämistä uudelleen.
+Kun päätän työpäivän, haluan tarkistaa kiireelliset velvoitteet, vastaukset, toimitukset ja esteet, jotta voin nähdä päivän tilanteen paikallisten kirjausten perusteella.
 
 ## Vaiheet
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
-| Päivän läpikäynti | Tarkistaa päivän työt ja erottaa valmistuneet avoimista. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
-| Päätökset | Kirjaa tehdyt päätökset ja niiden perustana olevat lähteet. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
-| Avoimet asiat | Kirjaa keskeneräisille töille viimeisen tuloksen, seuraavan teon ja valmistumisehdon. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
-| Seuraavat teot | Tarkistaa, että avoimen työn seuraava teko on riittävän selkeä myöhempää jatkamista varten. | Muistilehtiö | Ei kutsua. | [Jatkamisen koe][koe] |
-| Yhteenveto | Tallentaa päivän yhteenvedon ja tarkistaa tallennuksen tilan. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
-| Katko | Jos yhteys puuttuu, tarkistaa paikallisen jonon ja viimeisen varmennusajan. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
+| Kiireelliset velvoitteet | Tarkistaa paikallisiin kirjauksiin merkityt tänään erääntyvät ja myöhässä olevat velvoitteet. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
+| Vastaukset | Tarkistaa paikallisiin kirjauksiin merkityt odottavat vastaukset ja niiden tilan. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
+| Toimitukset | Tarkistaa tänään erääntyvät ja myöhässä olevat paikallisesti kirjatut toimitukset. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
+| Esteet | Tarkistaa kirjattujen esteiden tilanteen ja päivittää paikallisen merkinnän tarvittaessa. | Muistilehtiö | Ei ulkoista liitäntää. | [Tallennus][tallennus] |
+| Kalenteri ja sitoumukset | Tarkistaa kalenterin käsin ja huomioi mahdolliset Muistilehtiöön kirjaamattomat sitoumukset itse. | Kalenteri ja Muistilehtiö | Kalenteria tai muita järjestelmiä ei lueta. | [Työn tila][tila] |
 
 ## Ongelmat
 
-Tallentamaton yhteenveto tai epäselvä seuraava teko vaikeuttaa työn jatkamista. Yhteyskatko voi jättää kirjauksen paikalliseen jonoon.
+Muistilehtiössä näkymättömät kalenterimerkinnät ja kirjaamattomat sitoumukset voivat jäädä tarkistuksen ulkopuolelle. Paikallinen kirjaus ei vahvista ulkoisen velvoitteen, vastauksen tai toimituksen tilaa.
 
 ## Onnistuminen
 
-Päivän päätökset, valmistuneet ja avoimet asiat sekä seuraavat teot on tallennettu. Työntekijä näkee, mitkä kirjaukset on varmennettu ja mitkä odottavat yhteyttä.
+Työntekijä on tarkistanut paikallisiin kirjauksiin merkityt tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Tarkistus ei edellytä yhteenvetoa eikä seuraavan päivän suunnitelmaa.
 
 ## Esimerkki
 
-Työntekijä merkitsee yhden tehtävän valmistuneeksi, kirjaa toisen tehtävän tämän päivän tuloksen ja seuraavan teon sekä tallentaa yhteenvedon. Jos yhteys on poikki, hän tarkistaa odottavan kirjauksen ja viimeisen varmennusajan ennen työpäivän päättämistä.
+Työntekijä tarkistaa paikallisesti kirjatun tänään erääntyvän toimituksen, myöhässä olevan vastauksen ja avoimen esteen. Hän vertaa tilannetta kalenteriin käsin. Hän voi päivittää yksittäisiä paikallisia kirjauksia, mutta yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
 
 ## Oletukset
 
-Työntekijä pystyy tallentamaan työn tilan paikallisesti myös yhteyskatkossa. Paikallinen tallennus ja etävarmennus näytetään eri tiloina.
+Polku lukee vain Muistilehtiön paikallisia kirjauksia. Kalenterin tarkistus on käsin tehtävä, eikä polulla ole ulkoisia liitäntöjä.
 
 ## Tarvittava tieto
 
-[Työn tila][tila] ja [tallennuksen uusintakäytäntö][tallennus] määrittävät, mitä yhteenvetoon kirjataan ja miten odottavat kirjaukset näytetään.
+[Työn tila][tila] määrittää, mitä paikallisesti kirjattuja velvoitteita, vastauksia, toimituksia ja esteitä tarkistetaan. Tallennusta tarvitaan vain, jos työntekijä itse päivittää kirjauksen.
 
 ## Testit
 
-[Jatkamisen koe][koe] kattaa katkon aikaisen kirjauksen ja myöhemmän avaamisen. Päivän päättämiselle ei ole tässä repossa omaa automatisoitua käyttöliittymätestiä.
+[Jatkamisen koe][koe] kattaa työn myöhemmän avaamisen. Päivän päätösten tarkistukselle ei ole tässä repossa omaa automatisoitua käyttöliittymätestiä.
 
 [tila]: ../tekninen-design.md#työn-tila
 [tallennus]: ../tekninen-design.md#tallennus-ja-uusinta

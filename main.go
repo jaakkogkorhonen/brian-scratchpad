@@ -71,6 +71,7 @@ func main() {
 	mux.HandleFunc("GET /api/state", srv.getState)
 	mux.HandleFunc("POST /api/save", srv.saveItem)
 	installBrain(mux, db, token)
+	installDaily(mux, db, token)
 	static, err := fs.Sub(webFiles, "web")
 	if err != nil {
 		log.Fatal(err)

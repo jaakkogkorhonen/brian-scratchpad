@@ -8,45 +8,45 @@ Työntekijä omassa työtilassaan.
 
 ## Tilanne
 
-Työntekijä aloittaa työpäivän ja haluaa muodostaa ajantasaisen kuvan keskeneräisistä töistä ja päivän sitoumuksista.
+Työntekijä aloittaa työpäivän Aamudailylla. Päivän suunnittelua varten hän tarkistaa eilisen avoimet lupaukset ja esteet, päivän kalenterin, käytettävissä olevan ajan sekä tavoitteet.
 
 ## Tavoite
 
-Kun aloitan työpäivän, haluan nähdä avoimet työt, odottavat lupaukset, määräajat ja tärkeysjärjestyksen, jotta voin valita seuraavan tehtävän tietoisesti.
+Kun aloitan työpäivän, haluan sovittaa eilisen avoimet lupaukset ja esteet tämän päivän kalenteriin, käytettävissä olevaan aikaan ja tavoitteisiin, jotta voin suunnitella päivän työt.
 
 ## Vaiheet
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
-| Avoimet työt | Avaa keskeneräiset työt ja tarkistaa viimeisen tuloksen sekä seuraavan teon. | Muistilehtiö | Ei kutsua, jos tiedot ovat omassa työtilassa. | [Työn tila][tila] |
-| Lupaukset | Tarkistaa odottavat lupaukset ja niihin liittyvät kirjaukset. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
-| Määräajat | Tarkistaa kirjattujen tehtävien määräajat ja merkitsee puuttuvan tiedon tuntemattomaksi. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
-| Priorisointi | Järjestää työt tärkeysjärjestykseen ja valitsee seuraavan teon. | Muistilehtiö | Ei kutsua. | [Paikallinen työ][paikallinen] |
-| Jatkaminen | Avaa valitun työn ja tarkistaa, että sen lähde ja tila riittävät jatkamiseen. | Muistilehtiö | Lähdehaku vain tarvittaessa ja käyttäjän oikeuksilla. | [Kesken jääneen työn jatkaminen][jatkaminen] |
+| Eilisen työ | Tarkistaa paikallisista kirjauksista avoimet työt, lupaukset ja esteet sekä viimeisen tuloksen ja seuraavan teon. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
+| Kalenteri | Tarkistaa päivän menot käsin ja arvioi niiden väliin jäävän käytettävissä olevan ajan. | Kalenteri ja Muistilehtiö | Kalenteria ei lueta eikä synkronoida. | [Paikallinen työ][paikallinen] |
+| Tavoitteet | Kirjaa tai tarkistaa päivän tavoitteet ja vertaa niitä käytettävissä olevaan aikaan. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
+| Suunnittelu | Valitsee päivän työt huomioiden lupaukset, esteet, kalenterin, ajan ja tavoitteet. | Muistilehtiö | Ei ulkoista liitäntää. | [Paikallinen työ][paikallinen] |
+| Jatkaminen | Avaa valitun työn ja tarkistaa, että sen paikallinen sisältö riittää jatkamiseen. | Muistilehtiö | Ulkoista lähdehakua ei tehdä tässä polussa. | [Kesken jääneen työn jatkaminen][jatkaminen] |
 
 ## Ongelmat
 
-Työn tilasta voi puuttua määräaika tai lupauksen sisältö. Puuttuva tieto merkitään tuntemattomaksi eikä sitä täydennetä arvauksella.
+Kalenterin menot ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy paikallisissa kirjauksissa. Työntekijä tarkistaa kalenterin itse ja lisää tarvittavat tiedot käsin. Puuttuvaa tietoa ei täydennetä arvauksella.
 
 ## Onnistuminen
 
-Työntekijä näkee avoimet työt, odottavat lupaukset, määräajat ja tärkeysjärjestyksen sekä valitsee työn, jonka seuraava teko on ymmärrettävä.
+Työntekijällä on päivän suunnitelma, joka huomioi paikallisiin kirjauksiin tallennetut eilisen avoimet lupaukset ja esteet, käsin tarkistetun kalenterin, käytettävissä olevan ajan sekä tavoitteet.
 
 ## Esimerkki
 
-Työntekijä avaa päivän alussa keskeneräiset tehtävät, huomaa odottavan asiakaslupauksen ja kirjatun määräajan sekä siirtää tämän työn päivän ensimmäiseksi. Hän avaa työn ja tarkistaa lähteen ennen jatkamista.
+Työntekijä tarkistaa Aamudailyssa eilisen avoimet asiakaslupaukset ja esteet, katsoo kalenterin käsin, arvioi vapaan työajan ja asettaa päivän tavoitteet. Hän järjestää työt näiden tietojen mukaan.
 
 ## Oletukset
 
-Työtilaan tallennettu tila on saatavilla. Lähteen ajantasaisuus tarkistetaan erikseen, kun tehtävä sitä edellyttää.
+Polku käyttää vain Muistilehtiön paikallisia kirjauksia. Kalenteria ei integroida, eikä polku löydä kirjaamattomia sitoumuksia.
 
 ## Tarvittava tieto
 
-[Työn tila][tila] sisältää tehtävän, havainnon, seuraavan teon, valmistumisehdon ja varmennusajan. Lupaus tai määräaika näytetään vain, jos se on kirjattu.
+[Työn tila][tila] sisältää paikallisesti kirjatut tehtävät, havainnot, seuraavat teot ja määräajat. Lupaus tai este näkyy vain, jos se on kirjattu Muistilehtiöön.
 
 ## Testit
 
-[Jatkamisen koe][koe] kuvaa työn avaamisen sopimuksen. Päivän aloitukselle ei ole tässä repossa omaa automatisoitua käyttöliittymätestiä.
+[Jatkamisen koe][koe] kuvaa työn avaamisen sopimuksen. Aamudailyn suunnittelulle ei ole tässä repossa omaa automatisoitua käyttöliittymätestiä.
 
 [tila]: ../tekninen-design.md#työn-tila
 [paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen

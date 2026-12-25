@@ -4,15 +4,15 @@ Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen jo
 
 | Kun haluat | Valitse |
 |---|---|
-| Aloittaa päivän tarkistamalla avoimet työt, odottavat lupaukset, määräajat ja tärkeysjärjestyksen. | [Työpäivän aloittaminen](tyopaivan-aloittaminen.md) |
-| Päättää päivän katsomalla päivän päätökset, avoimet ja valmistuneet asiat sekä seuraavat teot ja tallentamalla yhteenvedon. | [Työpäivän päättäminen](tyopaivan-paattaminen.md) |
+| Suunnitella päivän Aamudailyssa eilisen avointen lupausten ja esteiden, kalenterin, käytettävissä olevan ajan ja tavoitteiden perusteella. | [Työpäivän aloittaminen](tyopaivan-aloittaminen.md) |
+| Tarkistaa päivän päätteeksi tälle päivälle erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. | [Työpäivän päättäminen](tyopaivan-paattaminen.md) |
 | Muistaa keskeytyneen työn ja jatkaa toisessa työvälineessä. | [Kesken jääneen työn jatkaminen](kesken-jaaneen-tyon-jatkaminen.md) |
 | Jakaa asiakkaan kanssa sovitut asiat tiimille ja pitää omat luonnokset erillään. | [Asiakastapaamisen kirjaaminen](asiakastapaamisen-kirjaaminen.md) |
 | Korjata työn aikana löytämäsi virheen yhtiön tiedoissa. | [Asiakastiedon korjaaminen](asiakastiedon-korjaaminen.md) |
 
 Voit muuttaa luonnosta ja vaihtaa suuntaa paikallisesti myös lähdehaun aikana. [Työskentelynopeuden vertailu](../tekninen-design.md#työskentelynopeuden-vertailu) kertoo, miten hyöty mitataan.
 
-Työpäivän aloitus ja päätös ovat omat polkunsa. Kesken jääneen työn jatkaminen kattaa keskeytyksen, verkkokatkon ja työvälineen vaihdon. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
+Työpäivän aloitus ja päätös ovat omat polkunsa. Ne käyttävät Muistilehtiön paikallisia kirjauksia. Kalenteri tarkistetaan käsin, eikä kirjaamaton sitoumus näy poluissa. Poluissa ei ole ulkoisia liitäntöjä. Kesken jääneen työn jatkaminen kattaa keskeytyksen, verkkokatkon ja työvälineen vaihdon. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
 
 ## Yhteiset lähtökohdat
 
