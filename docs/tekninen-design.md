@@ -4,9 +4,19 @@ Tila. Ehdotus. Suunnitelma soveltaa [Brianin design-periaatteita][design] ja [to
 
 ## Tarkoitus ja rajaus
 
-Työntekijä löytää kesken jääneen työn, kirjaa seuraavan teon ja julkaisee valitsemansa tiedon sen omistavaan järjestelmään. Onnistuminen näkyy siinä, että työn voi avata toisessa asiakkaassa ilman keskusteluhistoriaa ja tiimi löytää sovitun asian oikealta tapaamiselta.
+Scratchpadin ensisijainen tavoite on lyhentää aikaa ajatuksesta näkyvään tulokseen ja seuraavaan kokeiluun verrattuna työhön, jossa jokainen muutos odottaa palvelinta. Työntekijä löytää kesken jääneen työn, kirjaa seuraavan teon ja julkaisee valitsemansa tiedon sen omistavaan järjestelmään. Onnistuminen näkyy siinä, että työn voi avata toisessa asiakkaassa ilman keskusteluhistoriaa ja tiimi löytää sovitun asian oikealta tapaamiselta.
 
 Muistilehtiö säilyttää lyhyet omasanaiset faktat ja työskentelyn tilan. Kun luonnoksesta kehittyy yhteistä materiaalia tai alkuperäinen ilmaisu on tärkeä, asiakas ehdottaa sopivaa kohdetta ja säilyttää viitteen. Tekstin pituudesta ei päätellä käyttöoikeutta. Sisäinen kokous ilman myyntitapaamista jää tämän HubSpot-polun ulkopuolelle.
+
+## Paikallinen työskentely ja suunnan vaihtaminen
+
+**Pieni viive.** Selain näyttää muokkauksen heti. Haku omista kirjauksista, luonnoksen muokkaus ja aiemmin luvitettujen tietojen paikallinen vertailu toimivat ilman verkkokutsua. Paikallinen tallennus kuitataan vasta pysyvän kirjoituksen jälkeen. Gitean kuittaus näkyy erikseen.
+
+**Tiheä kokeilutahti.** Työntekijä voi muokata, vertailla ja kokeilla uudelleen edellisen synkronoinnin aikana. Näppäinpainallus ei synnytä omaa etätapahtumaa. Paikallinen luonnos ja käyttäjän tallentama työn vaihe erotetaan. Tallennetut tapahtumat säilyvät jonossa järjestyksessä.
+
+**Nopea suunnanvaihto.** Käyttäjä voi järjestää saman havainnon uudelleen, vaihtaa tulkintaa tai hylätä ehdotuksen ilman muutosta yhtiön tietomalliin tai palvelinsovelluksen julkaisua. Esimerkiksi tapaamisyhteenvedoksi aloitettu luonnos voi päätyä omaksi selvitystehtäväksi. Kohteen vaihto mitätöi aiemman julkaisuehdotuksen. Alkuperäinen havainto säilyy.
+
+Palvelinta tarvitaan tuoreen lähdetiedon ja oikeuksien tarkistamiseen, työn siirtämiseen laitteelta toiselle ja yhteisen tiedon julkaisemiseen. Keskeneräinen haku ei lukitse muokkausta. Myöhässä saapuva vastaus ei saa korvata uudempaa luonnosta tai palauttaa hylättyä kohdetta.
 
 ## Design-periaatteet
 
@@ -102,6 +112,12 @@ Brian käyttää käyttäjän identiteettiä ja [luvitusmallia][luvitus]. Soviti
 Poisto hausta ei tyhjennä Git-historiaa, vientikopioita tai varmistuksia. Käyttöoikeuden päättyessä palvelin estää pääsyn, asiakas eristää odottavan jonon ja paikalliskopiot käsitellään työtilan säilytysohjeen mukaan. Palautuksessa verrataan tapahtumia, viitteitä, poistoja ja avoimia töitä ennen indeksin avaamista.
 
 ## Sopimuskokeet
+
+### Työskentelynopeuden vertailu
+
+Tee sama tehtävä samalla aineistolla paikallisesti ja palvelinsovelluksessa. Hae havainto, muokkaa yhteenvetoa, tarkista tulos ja vaihda tavoite omaksi jatkotehtäväksi. Toista tavallisella ja hitaalla yhteydellä. Mittaa muokkauksesta näkyvään tulokseen kulunut aika, valmiit kokeilukierrokset samassa ajassa sekä suunnanvaihdosta käyttökelpoiseen uuteen luonnokseen kulunut aika. Raportoi paikallinen tallennus ja etäkuittaus erikseen.
+
+Katkaise lopuksi yhteys ja varmista, että seuraava muokkaus onnistuu. Palauta yhteys ja tarkista, ettei vanha ehdotus julkaistu. Nopeusetu on suunnittelutavoite, kunnes vertailu on ajettu.
 
 ### Jatkamisen koe
 

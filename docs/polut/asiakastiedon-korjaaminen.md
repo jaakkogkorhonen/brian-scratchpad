@@ -18,7 +18,8 @@ Kun löydän ristiriidan, haluan korjata oikean yrityksen tiedon, jotta muut voi
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
-| Haku | Hakee yrityksen ja tarkistaa lähteet. | Brian | `query` hakee `organization`-tiedot polulla `master-datan-yllapito`. | [Ylläpito][yllapito] |
+| Haku | Etsii oman havaintonsa ja vertailee vaihtoehtoisia selityksiä paikallisesti. Voi jättää asian selvitettäväksi. | Muistilehtiö | Ei kutsua. | [Paikallinen työ][paikallinen] |
+| Lähteen tarkistus | Hakee yrityksen ja tarkistaa lähteet. | Brian | `query` hakee `organization`-tiedot polulla `master-datan-yllapito`. | [Ylläpito][yllapito] |
 | Vertailu | Vertaa tunnusta, maata ja lähdeavainta. | Muistilehtiö | Rajaa ehdokkaat käyttäjän oikeuksilla. | [Täsmäytys][vertailu] |
 | Epäselvä osuma | Tarkistaa alkuperäisen tunnuksen tai jättää asian avoimeksi. | Muistilehtiö | Ei yhdistä tietueita. | [Täsmäytys][vertailu] |
 | Päätös | Tarkistaa yrityksen, kentän, vanhan arvon ja muutoksen. Peruutus päättää polun ilman kirjoitusta. | Oma MCP-asiakas | Ehdottaa kohdetta. | [Masterit][masterit] |
@@ -58,3 +59,4 @@ Kohdejärjestelmä sallii valitun kentän päivityksen käyttäjän oikeuksilla.
 [saannot]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/tasmaytys.yaml
 [yllapito]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/polut/master-datan-yllapito.md
 [yritys]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/organization.json
+[paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen

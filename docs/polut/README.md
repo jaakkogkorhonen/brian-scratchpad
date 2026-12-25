@@ -8,6 +8,8 @@ Valitse sen mukaan, mitä haluat saada aikaan. Jokainen polku alkaa hausta ja p�
 | Jakaa asiakkaan kanssa sovitut asiat tiimille ja pitää omat luonnokset erillään. | [Asiakastapaamisen kirjaaminen](asiakastapaamisen-kirjaaminen.md) |
 | Korjata työn aikana löytämäsi virheen yhtiön tiedoissa. | [Asiakastiedon korjaaminen](asiakastiedon-korjaaminen.md) |
 
+Voit muuttaa luonnosta ja vaihtaa suuntaa paikallisesti myös lähdehaun aikana. [Työskentelynopeuden vertailu](../tekninen-design.md#työskentelynopeuden-vertailu) kertoo, miten hyöty mitataan.
+
 Työpäivän aloitus ja päätös, verkkokatko sekä työvälineen vaihto kuuluvat työn jatkamiseen. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
 
 ## Yhteiset lähtökohdat

@@ -19,6 +19,7 @@ Kun palaan tehtävään, haluan nähdä viimeisen tuloksen ja seuraavan teon, jo
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
 | Haku | Etsii asiaa omin sanoin tai avaa keskeneräiset työt. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
+| Kokeilu | Muokkaa paikallista luonnosta, vertaa tulosta ja vaihtaa seuraavaa tekoa odottamatta etätallennusta. | Muistilehtiö | Ei kutsua. | [Paikallinen työ][paikallinen] |
 | Rajaus | Valitsee työn tai kirjaa uuden havainnon ilman kohdistusta. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
 | Kirjaus | Kirjaa tuloksen, lähteen, seuraavan teon ja valmistumisehdon. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
 | Katko | Tarkistaa kopion ajan. Jättää kirjauksen paikalliseen jonoon ja palaa yhteyden jälkeen. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
@@ -54,3 +55,4 @@ Selaimella ja avustajalla pääsee samaan työtilaan. Tämän osoittaa jatkamise
 [koe]: ../tekninen-design.md#jatkamisen-koe
 [luvitus]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/luvitus.md
 [matriisi]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/luvitus.yaml
+[paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen

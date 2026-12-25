@@ -18,7 +18,8 @@ Kun asiakkaan kanssa sovitaan jatkosta, haluan kirjata sovitun oikealle tapaamis
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
-| Haku | Etsii asiakkaan ja tapaamisen ajankohdan perusteella. | Muistilehtiö ja Brian | Työkalu `query` hakee sallitut tapaamiset polulla `asiakkuuden-hoito`. | [Asiakkuuden hoito][asiakkuus] |
+| Haku | Etsii omat kirjauksensa ja luonnostelee sovitut asiat. Voi vaihtaa tavoitteeksi oman jatkotehtävän ilman julkaisua. | Muistilehtiö | Ei kutsua. | [Paikallinen työ][paikallinen] |
+| Lähteen tarkistus | Etsii asiakkaan ja tapaamisen ajankohdan perusteella. | Muistilehtiö ja Brian | Työkalu `query` hakee sallitut tapaamiset polulla `asiakkuuden-hoito`. | [Asiakkuuden hoito][asiakkuus] |
 | Kohdistus | Tarkistaa otsikon, ajan ja yritysliitoksen HubSpotista. Valitsee tapaamisen. | Oma MCP-asiakas ja HubSpot | Välittää saatavilla olevan lähdeviitteen. | [Kohdistus][kohde] |
 | Epäselvä kohde | Avaa tapaamisen suoraan HubSpotissa tai jättää kirjauksen omaksi luonnokseksi. | HubSpot ja Muistilehtiö | Ei päättele asiakasta osallistujista. | [Asiakkuuden hoito][asiakkuus] |
 | Erottelu | Merkitsee sovitun asian tiimille ja jatkotoimen itselleen. | Muistilehtiö | Ei saa omaa luonnosta. | [Tietoraja][raja] |
@@ -64,3 +65,4 @@ Käyttäjän HubSpot-liitäntä osaa lukea yritysliitoksen ja päivittää sisä
 [luvitus]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/luvitus.md
 [matriisi]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/luvitus.yaml
 [skeema]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/sales_meeting.json
+[paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen
