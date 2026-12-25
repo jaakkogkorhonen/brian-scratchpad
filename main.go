@@ -49,6 +49,12 @@ type Server struct {
 }
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "import-calendar" {
+		if err := importCalendar(os.Args[2]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	addr := envOr("SCRATCHPAD_ADDR", "127.0.0.1:18765")
 	if err := validateListenAddress(addr); err != nil {
 		log.Fatal(err)
@@ -72,6 +78,7 @@ func main() {
 	mux.HandleFunc("POST /api/save", srv.saveItem)
 	installBrain(mux, db, token)
 	installDaily(mux, db, token)
+	installCalendar(mux, db, token)
 	static, err := fs.Sub(webFiles, "web")
 	if err != nil {
 		log.Fatal(err)

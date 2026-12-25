@@ -167,6 +167,7 @@
       (a.due||'9999').localeCompare(b.due||'9999'));
   }
   const localDay = d => new Intl.DateTimeFormat('sv-SE').format(d);
+  let calendarDate;
   async function dailyView(name) {
     showView(name);
     const root = $('#view-'+name);
@@ -199,7 +200,7 @@
       };
       const render=name==='morning'?window.renderMorning:window.renderEvening;
       root.replaceChildren();
-      render(root,{items:state.items,date,data:current.data,yesterday,save,open:openItem,
+      render(root,{items:state.items,date,data:current.data,yesterday,save,open:openItem,api,calendarDate,selectCalendarDate:value=>{calendarDate=value;},catchup:email=>catchup.person(email),
         tasks:state.brainTasks.filter(t=>!local.items.some(i=>i.source===t.ref)),resume:id=>{$('#brain-task').value=id;$('#brain-resume').click();}});
     } catch(e){root.textContent='Päivän tietoja ei voitu avata. Yritä uudelleen.';console.error(e);}
   }

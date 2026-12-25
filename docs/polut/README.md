@@ -13,7 +13,7 @@ Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen jo
 
 Voit muuttaa luonnosta ja vaihtaa suuntaa paikallisesti myös lähdehaun aikana. [Työskentelynopeuden vertailu](../tekninen-design.md#työskentelynopeuden-vertailu) kertoo, miten hyöty mitataan.
 
-Työpäivän aloitus ja päätös ovat omat polkunsa. Ne käyttävät Muistilehtiön paikallisia kirjauksia. Kalenteri tarkistetaan käsin, eikä kirjaamaton sitoumus näy poluissa. Poluissa ei ole ulkoisia liitäntöjä. Kesken jääneen työn jatkaminen kattaa keskeytyksen, verkkokatkon ja työvälineen vaihdon. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
+Työpäivän aloitus ja päätös ovat omat polkunsa. Aamudaily näyttää pääkalenterin tapahtumat paikallisen päivän mukaan SQLite-välimuistista. Päivän päättämisessä kalenteri ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan edelleen käsin. Kalenteritapahtumaa ei yhdistetä automaattisesti projektiin tai myyntitapaamiseen. Kesken jääneen työn jatkaminen kattaa keskeytyksen, verkkokatkon ja työvälineen vaihdon. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
 
 ## Yhteiset lähtökohdat
 

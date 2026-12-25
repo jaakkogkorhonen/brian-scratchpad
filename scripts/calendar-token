@@ -1,0 +1,7 @@
+#!/bin/sh
+# Invoked by Scratchpad, never source this in a terminal.
+set -eu
+export CLOUDSDK_CONFIG="${SCRATCHPAD_GOOGLE_CONFIG:-$HOME/.config/brian-scratchpad/google}"
+test -f "$CLOUDSDK_CONFIG/application_default_credentials.json" || exit 1
+unset GOOGLE_APPLICATION_CREDENTIALS
+exec gcloud auth application-default print-access-token --quiet

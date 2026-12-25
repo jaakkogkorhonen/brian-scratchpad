@@ -78,5 +78,5 @@ else window.setupCatchup = function({items,create,save,show}) {
   get('cancel').onclick=()=>edit(null);
   listChange();
   function listChange(){get('people').onchange=e=>{selected=e.target.value;edit(null);render();};}
-  return {render,open(item){selected=item.target;show('catchup');edit(item);render();}};
+  return {render,person(email){selected=email;show('catchup');edit(null);render();},open(item){selected=item.target;show('catchup');edit(item);render();}};
 };

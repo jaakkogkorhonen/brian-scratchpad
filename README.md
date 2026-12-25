@@ -22,14 +22,42 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 
 ## Kokeile omaa työpäivää
 
-- [Suunnittele päivä Aamudailyssa](docs/polut/tyopaivan-aloittaminen.md). Tarkista eilisen avoimet lupaukset ja esteet, katso kalenteri käsin, arvioi käytettävissä oleva aika ja aseta tavoitteet.
+- [Suunnittele päivä Aamudailyssa](docs/polut/tyopaivan-aloittaminen.md). Näe pääkalenterin tapahtumat käyttäjän paikallisen päivän mukaan SQLite-välimuistista sekä eilisen avoimet lupaukset ja esteet. Avaa kollegan asiat tapahtuman osallistujan täsmällisellä sähköpostiosoitteella.
 - [Jatka työtä](docs/polut/kesken-jaaneen-tyon-jatkaminen.md). Hae otsikolla tai sisällöllä, muuta kirjausta ja tallenna. Avaa sivu uudelleen tarkistaaksesi tallennuksen.
 - [Keskustelu kollegan kanssa](docs/polut/keskustelu-kollegan-kanssa.md). Valitse **Kollegan kanssa** ja kirjaa puheenaiheet, omat lupaukset ja kollegan lupaukset erikseen.
 - [Kirjaa tapaaminen](docs/polut/asiakastapaamisen-kirjaaminen.md). Pidä omat havainnot erillään jaettavasta yhteenvedosta.
 - [Tarkista asiakastieto](docs/polut/asiakastiedon-korjaaminen.md). Vertaa nykyistä ja ehdotettua arvoa ennen jatkoa.
 - [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Tarkista paikallisista kirjauksista tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
 
-Aamudaily ja päivän päätöstarkistus käyttävät paikallisia kirjauksia ja Gitean paikallisia kopioita. Kalenteri tarkistetaan käsin, ja kirjaamattomat sitoumukset jäävät näkymättä. Näillä poluilla ei ole ulkoisia liitäntöjä.
+Aamudaily käyttää pääkalenterin SQLite-välimuistia. Kalenterin osallistuja kohdistuu täsmälliseen `person.email`-osoitteeseen, mutta tapahtumaa ei yhdistetä automaattisesti projektiin tai myyntitapaamiseen. Päivän päättämisessä kalenterimerkinnät ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan käsin.
+
+## Google Kalenteri Aamudailyssa
+
+Avaa **Aamudaily** ja valitse **Kalenteripäivä**. Päivän vaihtaminen selaa tapaamisia muuttamatta aamusuunnitelman päivää. Avaa osallistujan kohdalta **Avaa kollega**. Lisää puheenaihe tai lupaus ja palaa Aamudailyyn. Avoin asia näkyy niissä tapaamisissa, joissa sama sähköpostiosoite on osallistujana. Nimenä tallennetun asian voi kohdistaa muokkaamalla kollegan tunnisteeksi kalenterissa näkyvän sähköpostin.
+
+Paikallinen kopio näkyy heti. Päivitys käyttää [pääkalenterin tapahtumahakua](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) vain lukemiseen. Ilman suoraa yhteyttä nähtävissä ovat aiemmin tuodut päivät. Tarkista kopion aika. Lataamaton päivä ei ole tyhjä kalenteri.
+
+### Suoran päivityksen käyttöönotto
+
+Jos organisaatiolla on jo lukuoikeudellinen tunnisteapuohjelma, aseta `SCRATCHPAD_CALENDAR_TOKEN_HELPER` sen absoluuttiseen polkuun. Ohjelman pitää kirjoittaa vakiotulosteeseen pelkkä lyhytikäinen Google OAuth -käyttötunnus. Palvelin kutsuu ohjelmaa vain päivittäessään tapahtumia. Älä laita tunnuksia selaimeen, lähdekoodiin tai versionhallintaan.
+
+Vaihtoehtoisesti käytä mukana tulevaa apuohjelmaa ja [Google Cloud CLI:n paikallista valtuutusta](https://cloud.google.com/docs/authentication/set-up-adc-local-dev-environment). Tarvitset oman Google Cloud -projektin, jossa Calendar API on käytössä, ja työpöytäsovelluksen OAuth-asiakastiedoston. Säilytä tiedosto repon ulkopuolella. Valitse selaimessa oma työkalenterisi tili. Valtuutus käyttää erillistä asetushakemistoa.
+
+```sh
+export SCRATCHPAD_GOOGLE_CONFIG="$HOME/.config/brian-scratchpad/google"
+mkdir -p -m 700 "$SCRATCHPAD_GOOGLE_CONFIG"
+CLOUDSDK_CONFIG="$SCRATCHPAD_GOOGLE_CONFIG" gcloud auth application-default login \
+  --client-id-file="/absolute/path/to/desktop-client.json" \
+  --scopes="https://www.googleapis.com/auth/calendar.events.readonly"
+export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
+./scratchpad
+```
+
+Aamudaily hakee valitun päivän taustalla, kun apuohjelma on määritetty. **Päivitä kalenteri** tekee uuden haun. Käytä eri Google-tileille eri paikallisia tietohakemistoja. Älä vaihda tiliä saman tietokannan sisällä.
+
+### Päiväkohtainen tuonti toisesta valtuutetusta asiakkaasta
+
+Komento `./scratchpad import-calendar YYYY-MM-DD` lukee vakiosyötteestä kyseisen päivän tapahtumat JSON-taulukkona ja korvaa vain sen päivän SQLite-kopion. Muoto on [GoogleEvent](google.go). Anna ajat RFC 3339 -muodossa tai koko päivän tapahtumalle päivämäärinä, joiden loppuraja on poissulkeva. Tuo vain sallitut osallistujat ilman omaa osoitetta, tilavarauksia ja kieltäytyneitä osallistujia. Älä tuo peruttuja tai itse hylkäämiäsi tapahtumia. Tuonti ei anna sovellukselle pysyvää Google-valtuutta.
 
 ## Käytä yksityistä Gitea-varastoa
 

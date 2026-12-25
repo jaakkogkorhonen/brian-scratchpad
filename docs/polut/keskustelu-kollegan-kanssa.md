@@ -18,7 +18,7 @@ Kun tapaan kollegan, haluan nähdä mitä piti ottaa puheeksi ja mitä olemme lu
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
-| Valmistautuminen | Valitsee kollegan ja tarkistaa avoimet aiheet sekä kummankin lupaukset. | Muistilehtiö | Ei kutsua. | [Keskustelunäkymä][nakyma] |
+| Valmistautuminen | Valitsee kollegan nimen tai täsmällisen sähköpostiosoitteen ja tarkistaa avoimet aiheet sekä kummankin lupaukset. Aamudailyn kalenteritapahtumasta voi avata osallistujan osoitteella. | Muistilehtiö | Osallistujan osoite kohdistetaan täsmälliseen `person.email`-arvoon. | [Keskustelunäkymä][nakyma] |
 | Muistaminen | Lisää asian puheeksi otettavaksi heti kun se tulee mieleen. | Muistilehtiö | Ei kutsua. | [Kirjaus][malli] |
 | Sopiminen | Muuttaa aiheen omaksi tai kollegan lupaukseksi ja lisää sovitun päivän. Jos kumpikin lupaa jotakin, kirjaa teot erikseen. | Muistilehtiö | Ei kutsua. | [Kirjaus][malli] |
 | Seuranta | Merkitsee käsitellyn aiheen tai toteutuneen lupauksen hoidetuksi. Jättää muut asiat avoimiksi. | Muistilehtiö | Ei kutsua. | [Keskustelunäkymä][nakyma] |
@@ -38,11 +38,11 @@ Työntekijä haluaa kysyä kollegalta aikataulusta. Keskustelussa hän lupaa lä
 
 ## Oletukset
 
-Käyttäjä erottaa samannimiset kollegat omalla yksilöivällä tunnisteella. Henkilöhakemistoa ei käytetä.
+Käyttäjä erottaa samannimiset kollegat sähköpostiosoitteella. Aamudaily näyttää tapahtuman nimen sekä osallistujan nimen ja täsmällisen `person.email`-osoitteen. Brianin henkilökohdistuksen kenttä on `person.email`; kalenteritapahtumaa ei yhdistetä automaattisesti projektiin tai myyntitapaamiseen.
 
 ## Tarvittava tieto
 
-[Paikallinen kirjaus][malli] sisältää kollegan, asian, vastuusuunnan, tilan ja mahdollisen sovitun päivän. Goldin kenttiä ei tarvita.
+[Paikallinen kirjaus][malli] sisältää kollegan täsmällisen sähköpostiosoitteen, asian, vastuusuunnan, tilan ja mahdollisen sovitun päivän. `topic` on puheenaihe, `mine` oma lupaus ja `theirs` kollegan lupaus. Kaikki kolme kohdistuvat samaan sähköpostiosoitteeseen. Goldin projektin tai myyntitapaamisen kenttiä ei tarvita.
 
 ## Testit
 

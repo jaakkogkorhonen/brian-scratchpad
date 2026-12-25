@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="morning.css">
   <link rel="stylesheet" href="evening.css">
+  <link rel="stylesheet" href="calendar.css">
+  <script src="calendar.js" defer></script>
   <script src="morning.js" defer></script>
   <script src="evening.js" defer></script>
   <script src="catchup.js" defer></script>
@@ -68,7 +70,7 @@
           <div><label class="field-label" for="cu-people">Kenen kanssa tapaat?</label>
             <select class="line-input" id="cu-people"></select><div id="cu-groups"></div></div>
           <form id="cu-form" class="form-card">
-            <label for="cu-person">Kollegan nimi tai yksilöivä tunniste</label>
+            <label for="cu-person">Kollegan sähköposti kalenteria varten tai oma nimiavain</label>
             <input id="cu-person" class="line-input" required pattern=".*\S.*" autocomplete="off">
             <label for="cu-kind">Mistä on kyse?</label>
             <select id="cu-kind" class="line-input"><option value="topic">Ota puheeksi</option><option value="mine">Minä lupasin</option><option value="theirs">Kollega lupasi</option></select>

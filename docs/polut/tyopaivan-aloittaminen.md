@@ -19,26 +19,28 @@ Kun aloitan työpäivän, haluan sovittaa eilisen avoimet lupaukset ja esteet t�
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
 | Eilisen työ | Tarkistaa paikallisista kirjauksista avoimet työt, lupaukset ja esteet sekä viimeisen tuloksen ja seuraavan teon. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
-| Kalenteri | Tarkistaa päivän menot käsin ja arvioi niiden väliin jäävän käytettävissä olevan ajan. | Kalenteri ja Muistilehtiö | Kalenteria ei lueta eikä synkronoida. | [Paikallinen työ][paikallinen] |
+| Kalenterin päivänäkymä | Tarkistaa käyttäjän paikallisen päivän tapahtumat pääkalenterista. Päivänäkymä näyttää nimen ja osallistujan nimen sekä täsmällisen `person.email`-osoitteen. | Aamudaily ja SQLite-välimuisti | Tapahtuma luetaan pääkalenterista. Sille ei päätellä projektia eikä myyntitapaamista. | [Kalenterin liitos][kalenteriliitos] |
+| Kollegan asiat | Avaa tapahtuman osallistujan sähköpostiosoitteella kyseisen kollegan aiheet ja lupaukset. | Aamudaily ja Muistilehtiö | Osallistuja kohdistetaan täsmälliseen `person.email`-osoitteeseen. | [Keskustelu kollegan kanssa][kollega] |
+| Käytettävissä oleva aika | Arvioi kalenteritapahtumien väliin jäävän ajan ja sovittaa siihen päivän tavoitteet. | Aamudaily ja Muistilehtiö | Kalenterimerkinnät tulevat päivänäkymästä. | [Paikallinen työ][paikallinen] |
 | Tavoitteet | Kirjaa tai tarkistaa päivän tavoitteet ja vertaa niitä käytettävissä olevaan aikaan. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
 | Suunnittelu | Valitsee päivän työt huomioiden lupaukset, esteet, kalenterin, ajan ja tavoitteet. | Muistilehtiö | Ei ulkoista liitäntää. | [Paikallinen työ][paikallinen] |
 | Jatkaminen | Avaa valitun työn ja tarkistaa, että sen paikallinen sisältö riittää jatkamiseen. | Muistilehtiö | Ulkoista lähdehakua ei tehdä tässä polussa. | [Kesken jääneen työn jatkaminen][jatkaminen] |
 
 ## Ongelmat
 
-Kalenterin menot ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy paikallisissa kirjauksissa. Työntekijä tarkistaa kalenterin itse ja lisää tarvittavat tiedot käsin. Puuttuvaa tietoa ei täydennetä arvauksella.
+Päivänäkymä käyttää pääkalenterin tietoja SQLite-välimuistista. Muut kalenterit ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy. Tapahtuman otsikkoa, aikaa tai osallistujia ei käytetä projektin tai myyntitapaamisen automaattiseen valintaan. Puuttuvaa tietoa ei täydennetä arvauksella.
 
 ## Onnistuminen
 
-Työntekijällä on päivän suunnitelma, joka huomioi paikallisiin kirjauksiin tallennetut eilisen avoimet lupaukset ja esteet, käsin tarkistetun kalenterin, käytettävissä olevan ajan sekä tavoitteet.
+Työntekijällä on päivän suunnitelma, joka huomioi eilisen paikalliset avoimet lupaukset ja esteet, pääkalenterin paikallisen päivän tapahtumat ja osallistujat, käytettävissä olevan ajan sekä tavoitteet.
 
 ## Esimerkki
 
-Työntekijä tarkistaa Aamudailyssa eilisen avoimet asiakaslupaukset ja esteet, katsoo kalenterin käsin, arvioi vapaan työajan ja asettaa päivän tavoitteet. Hän järjestää työt näiden tietojen mukaan.
+Työntekijä tarkistaa Aamudailyssa eilisen avoimet lupaukset ja esteet, katsoo pääkalenterin päivänäkymän, arvioi vapaan työajan ja asettaa päivän tavoitteet. Tapahtuman osallistujan sähköpostiosoitteesta hän voi avata tämän kollegan aiheet ja lupaukset.
 
 ## Oletukset
 
-Polku käyttää vain Muistilehtiön paikallisia kirjauksia. Kalenteria ei integroida, eikä polku löydä kirjaamattomia sitoumuksia.
+Polku käyttää Muistilehtiön paikallisia kirjauksia ja pääkalenterin SQLite-välimuistia. Kalenteritapahtuma ei automaattisesti luo eikä valitse projektiaktiviteettia tai myyntitapaamista. Muut kalenterit ja kirjaamattomat sitoumukset jäävät näkymättä.
 
 ## Tarvittava tieto
 
@@ -52,3 +54,5 @@ Polku käyttää vain Muistilehtiön paikallisia kirjauksia. Kalenteria ei integ
 [paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen
 [jatkaminen]: kesken-jaaneen-tyon-jatkaminen.md
 [koe]: ../tekninen-design.md#jatkamisen-koe
+[kalenteriliitos]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/kalenterin-liitos.md
+[kollega]: keskustelu-kollegan-kanssa.md

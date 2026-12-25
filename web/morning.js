@@ -85,6 +85,9 @@
     const main = el('div', 'morning-main');
     const side = el('aside', 'morning-side');
 
+    const calendar=document.createElement('div');
+    main.append(calendar);
+    window.renderCalendar(calendar,ctx);
     const yesterdayPanel = el('section', 'panel morning-panel');
     yesterdayPanel.append(el('div', 'panel-heading', 'Eilisen tulos'));
     const yesterday = ctx.yesterday || {};
@@ -137,7 +140,7 @@
 
     side.append(appendLineEditor(side, 'Lupaukset', 'promises', 'Mitä lupasit toimittaa tai selvittää?'));
     side.append(appendLineEditor(side, 'Esteet ja avoimet kysymykset', 'blockers', 'Mikä vaatii ratkaisun tai apua?'));
-    side.append(appendLineEditor(side, 'Kalenterista tarkistetut tapaamiset', 'appointments', 'Aika, aihe ja osallistujat'));
+    side.append(appendLineEditor(side, 'Muut tapaamiset ja omat aikavaraukset', 'appointments', 'Aika, aihe ja osallistujat'));
     side.append(appendLineEditor(side, 'Päivän tavoitteet', 'goals', 'Mikä on päivän tärkein tulos?'));
 
     const timePanel = el('section', 'panel morning-panel time-panel');
