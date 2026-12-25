@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Read a small, targeted Odoo project/task view through Codex app-server."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from typing import Any
+
+
+SERVER = "odoo_hosted"
+PAGE_SIZE = 50
+
+
+class HelperError(Exception):
+    pass
+
+
+def config_args() -> list[str]:
+    # One TOML inline table keeps the test-only hosted entry out of config.toml.
+    value = (
+        'mcp_servers.odoo_hosted={url="https://gateway.test.gcp.gapps.fi/servers/odoo",'
+        'scopes=["mcp"],startup_timeout_sec=60,tool_timeout_sec=90,'
+        'oauth={client_id="codex",callback_port=8765,'
+        'callback_url="http://127.0.0.1:8765/callback"}}'
+    )
+    return ["-c", value]
+
+
+def login() -> int:
+    codex = shutil.which("codex")
+    if not codex:
+        raise HelperError("codex executable not found")
+    # Explicit opt-in only. Normal read mode never runs an OAuth login.
+    result = subprocess.run(
+        [codex, "mcp", "login", SERVER, *config_args()], check=False
+    )
+    return result.returncode
+
+
+class AppServer:
+    def __init__(self) -> None:
+        codex = shutil.which("codex")
+        if not codex:
+            raise HelperError("codex executable not found")
+        self.proc = subprocess.Popen(
+            [codex, "app-server", "--stdio", *config_args()],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            bufsize=1,
+        )
+        self.next_id = 1
+
+    def close(self) -> None:
+        if self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait(timeout=2)
+
+    def request(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        if self.proc.stdin is None or self.proc.stdout is None:
+            raise HelperError("app-server stdio unavailable")
+        request_id = self.next_id
+        self.next_id += 1
+        self.proc.stdin.write(
+            json.dumps(
+                {"jsonrpc": "2.0", "id": request_id, "method": method, "params": params},
+                separators=(",", ":"),
+            )
+            + "\n"
+        )
+        self.proc.stdin.flush()
+        while True:
+            line = self.proc.stdout.readline()
+            if not line:
+                raise HelperError("app-server exited before replying")
+            try:
+                message = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if message.get("id") != request_id:
+                continue
+            if "error" in message:
+                # Do not expose server or Odoo response text in helper diagnostics.
+                status = re.search(r"\b(401|403)\b", json.dumps(message["error"]))
+                if status:
+                    raise HelperError(f"Odoo hosted access denied (HTTP {status.group(1)})")
+                raise HelperError(f"app-server request failed: {method}")
+            result = message.get("result")
+            if not isinstance(result, dict):
+                raise HelperError("app-server returned an invalid response")
+            return result
+
+    def start(self) -> str:
+        self.request(
+            "initialize",
+            {"clientInfo": {"name": "odoo-test-read", "version": "1.0"}},
+        )
+        if self.proc.stdin is None:
+            raise HelperError("app-server stdio unavailable")
+        self.proc.stdin.write(
+            json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n"
+        )
+        self.proc.stdin.flush()
+        response = self.request("thread/start", {"ephemeral": True})
+        thread = response.get("thread")
+        thread_id = thread.get("id") if isinstance(thread, dict) else None
+        if not isinstance(thread_id, str) or not thread_id:
+            raise HelperError("app-server did not start an ephemeral thread")
+        return thread_id
+
+    def call(self, thread_id: str, tool: str, arguments: dict[str, Any]) -> Any:
+        result = self.request(
+            "mcpServer/tool/call",
+            {"server": SERVER, "threadId": thread_id, "tool": tool, "arguments": arguments},
+        )
+        if result.get("isError") is True:
+            raise HelperError("Odoo MCP call failed")
+        if "structuredContent" in result and result["structuredContent"] is not None:
+            return result["structuredContent"]
+        for item in result.get("content", []):
+            if isinstance(item, dict) and item.get("type") == "text":
+                try:
+                    return json.loads(item.get("text", ""))
+                except (TypeError, json.JSONDecodeError):
+                    pass
+        raise HelperError("Odoo MCP returned no structured result")
+
+
+def read_input() -> list[str]:
+    try:
+        payload = json.load(sys.stdin)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise HelperError("stdin must contain a JSON object") from exc
+    if not isinstance(payload, dict) or set(payload) != {"queries"}:
+        raise HelperError('stdin must be exactly {"queries":[...]}')
+    queries = payload["queries"]
+    if (
+        not isinstance(queries, list)
+        or not queries
+        or len(queries) > 20
+        or any(not isinstance(q, str) or not q.strip() or len(q) > 100 for q in queries)
+    ):
+        raise HelperError("queries must contain 1–20 non-empty strings of at most 100 characters")
+    return [q.strip() for q in queries]
+
+
+def pages(call, tool: str, base: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    offset = 0
+    while True:
+        page = call(tool, {**base, "limit": PAGE_SIZE, "offset": offset})
+        if not isinstance(page, dict) or not isinstance(page.get("items"), list):
+            raise HelperError("Odoo MCP returned an invalid page")
+        for item in page["items"]:
+            if isinstance(item, dict):
+                rows.append(item)
+        next_offset = page.get("next_offset")
+        if next_offset is None:
+            return rows
+        if not isinstance(next_offset, int) or next_offset <= offset:
+            raise HelperError("Odoo MCP returned an invalid page offset")
+        offset = next_offset
+
+
+def ref(value: Any) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if not isinstance(value, dict) or not isinstance(value.get("id"), int) or not isinstance(value.get("name"), str):
+        return None
+    return {"id": value["id"], "name": value["name"]}
+
+
+def run(queries: list[str]) -> dict[str, Any]:
+    app = AppServer()
+    try:
+        thread_id = app.start()
+
+        def call(tool: str, arguments: dict[str, Any]) -> Any:
+            return app.call(thread_id, tool, arguments)
+
+        # Identity/capability checks are intentionally not included in stdout.
+        profile = call("odoo_get_my_profile", {})
+        caps = call("odoo_get_capabilities", {})
+        if not isinstance(profile, dict) or not isinstance(caps, dict):
+            raise HelperError("Odoo identity or capabilities response was invalid")
+
+        projects: dict[int, dict[str, Any]] = {}
+        for query in queries:
+            for item in pages(call, "odoo_search_projects", {"query": query}):
+                pid = item.get("id")
+                name = item.get("name")
+                if not isinstance(pid, int) or not isinstance(name, str):
+                    continue
+                if pid in projects:
+                    continue
+                project = projects.setdefault(
+                    pid,
+                    {"id": pid, "name": name, "customer": ref(item.get("customer")), "tasks": []},
+                )
+                task_by_id = {task["id"]: task for task in project["tasks"]}
+                for task_item in pages(call, "odoo_search_tasks", {"project_id": pid}):
+                    tid = task_item.get("id")
+                    tname = task_item.get("name")
+                    if (
+                        not isinstance(tid, int)
+                        or not isinstance(tname, str)
+                        or task_item.get("closed") is not False
+                    ):
+                        continue
+                    task_project = ref(task_item.get("project"))
+                    if task_project is None:
+                        task_project = {"id": pid, "name": name}
+                    task_by_id[tid] = {
+                        "id": tid,
+                        "name": tname,
+                        "project": task_project,
+                        "closed": False,
+                    }
+                project["tasks"] = sorted(task_by_id.values(), key=lambda row: (row["name"].casefold(), row["id"]))
+
+        return {"environment": "odoo_test", "projects": list(projects.values())}
+    finally:
+        app.close()
+
+
+def main() -> int:
+    try:
+        if sys.argv[1:] == ["--login"]:
+            return login()
+        if sys.argv[1:]:
+            raise HelperError("usage: odoo-test-read [--login]")
+        result = run(read_input())
+        json.dump(result, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+        sys.stdout.write("\n")
+        return 0
+    except HelperError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    except Exception:
+        print("odoo-test-read failed", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

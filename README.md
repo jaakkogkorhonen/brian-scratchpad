@@ -32,7 +32,7 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 - [Keskustelu kollegan kanssa](docs/polut/keskustelu-kollegan-kanssa.md). Valitse **Kollegan kanssa** ja kirjaa puheenaiheet, omat lupaukset ja kollegan lupaukset erikseen.
 - [Kirjaa tapaaminen](docs/polut/asiakastapaamisen-kirjaaminen.md). Pidä omat havainnot erillään jaettavasta yhteenvedosta.
 - [Tarkista asiakastieto](docs/polut/asiakastiedon-korjaaminen.md). Vertaa nykyistä ja ehdotettua arvoa ennen jatkoa.
-- [Luonnostele tuntikirjaukset](docs/polut/tuntikirjaukset.md). Valitse **Tuntikirjaukset**, avaa päivä ja tarkista asiakas, Odoo-projekti, mahdollinen tehtävä, kuvaus ja toteutuneet minuutit. [Odoo MCP](https://github.com/Gapps-Oy/gapps-odoo-mcp#timesheets) toimii erillisessä MCP-asiakkaassa ilman Briania.
+- [Luonnostele tuntikirjaukset](docs/polut/tuntikirjaukset.md). Valitse **Tuntikirjaukset**, avaa päivä ja tarkista asiakas, Odoo-projekti, mahdollinen tehtävä, kuvaus ja toteutuneet minuutit. **Täsmäytä Odoohon** hakee valitun kuukauden eksplisiittisesti asiakkaalle nimetyt työtehtävät testiyhdyskäytävästä ja lisää yksiselitteiset tunniste-ehdotukset luonnokseen. Se ei lue tai kirjoita Odoo-tuntikirjauksia. [Odoo MCP:n tuntityökalut](https://github.com/Gapps-Oy/gapps-odoo-mcp#timesheets) toimivat edelleen erillisessä MCP-asiakkaassa ilman Briania.
 - [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Tarkista paikallisista kirjauksista tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
 
 Aamudaily käyttää pääkalenterin SQLite-välimuistia. Scratchpad etsii kalenteriosoitteella erikseen henkilön ja asiakaskontaktin. Samassa tapaamisessa voi olla molempia. HubSpotin yhteyshenkilöliitos kertoo, keneen tapaaminen liittyy. Se ei yksin osoita läsnäoloa. Päivän päättämisessä kalenterimerkinnät ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan käsin.
@@ -86,6 +86,14 @@ Gitean lista käyttää komentoa `start --offline`. Valitun tehtävän luku käy
 ## Luonnokset ja palautuminen
 
 Muokkaus tallentaa luonnosta SQLiteen. Odota kuittausta ennen sulkemista. Päiväsuunnitelman ja iltatarkistuksen omat tallennuspainikkeet vahvistavat päiväkohtaisen version. Tuntikirjaukset pysyvät luonnoksina. Jos palvelu keskeytyy, käynnistä se uudelleen samasta tietohakemistosta ja avaa sama työ. Älä poista tietokannan vieressä olevaa WAL-tiedostoa. Katso [häiriöohje](docs/tallennus.md).
+
+## Odoo-testitäsmäytys
+
+Käynnistä Scratchpad repon juuresta asetuksella `export SCRATCHPAD_ODOO_TEST_HELPER="$PWD/scripts/odoo-test-read"`. Tarvitset Python 3.10+:n, Codex CLI:n sekä toimistoverkon tai VPN:n. Kirjautumiseen tarvitaan vapaa portti 8765.
+
+Tuntikirjausten **Täsmäytä Odoohon** käyttää vain testikäyttöön tarkoitettua hosted-yhdyskäytävää osoitteessa `https://gateway.test.gcp.gapps.fi/servers/odoo`. Pyyntö tehdään erillisellä Codex app-server -istunnolla ja väliaikaisella MCP-palvelinasetuksella; yhteys ei muuta käyttäjän `config.toml`-tiedostoa. Yhdyskäytävän OAuth-valtuutus on erillinen ja kirjautuminen on nimenomainen komento `scripts/odoo-test-read --login`. Tavallinen täsmäytyspyyntö ei käynnistä kirjautumista.
+
+Täsmäytys hakee projektit työluonnoksen asiakkaan ja tehtävän nimellä ja hakee niille avoimet tehtävät. Se ehdottaa tunnisteita vain, kun asiakas vastaa yksiselitteisesti Odoo-projektin asiakkaaseen ja tehtävä vastaa yksiselitteisesti avoimeen tehtävään. Ehdotus lisätään erilliselle `alustava odoo_test` -riville; luonnoksen omia tekstejä ja minuutteja ei muuteta. Epäselvä haku jää tarkistettavaksi. Tämä testiyhdyskäytävän toiminto on uusi eikä sen onnistunutta live-käyttöä ole vielä todennettu. Se ei kirjaa tunteja eikä korvaa Odoo MCP:n esikatselua tai tallennuskuittausta.
 
 ## Tietojen sijainti ja rajat
 

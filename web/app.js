@@ -31,7 +31,7 @@
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
     if(name==='catchup')catchup.render();
-    if(name==='hours')window.renderHours($('#view-hours'),drafts);
+    if(name==='hours')window.renderHours($('#view-hours'),drafts,api);
     const labels = { hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Kaikki kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -249,7 +249,7 @@
       const corr=drafts.get('correction')||{};
       for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
       catchup.restore();
-      if(state.view==='hours')window.renderHours($('#view-hours'),drafts);
+      if(state.view==='hours')window.renderHours($('#view-hours'),drafts,api);
     } catch {$('#draft-status').textContent='Luonnoksia ei saatu avattua. Lataa sivu uudelleen.';} finally {$('.app-shell').inert=false;}
   }
   start();
