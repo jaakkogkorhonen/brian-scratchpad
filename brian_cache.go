@@ -104,18 +104,24 @@ func brianContexts(db *sql.DB, emails []string) (map[string][]string, error) {
 	}
 	for email := range result {
 		personRows, contactRows := peopleByEmail[email], contactsByEmail[email]
-		// An email that names more than one gold entity is not a reliable key.
-		if len(personRows)+len(contactRows) != 1 {
-			continue
+		// Resolve each entity type independently. Emails may legitimately occur
+		// once in both tables, while duplicates within either table are ambiguous.
+		if len(personRows) > 1 {
+			personRows = nil
 		}
-		rows := personRows
-		isContact := len(contactRows) == 1
-		if isContact {
-			rows = contactRows
+		if len(contactRows) > 1 {
+			contactRows = nil
+		}
+		if len(personRows)+len(contactRows) == 0 {
+			continue
 		}
 		personIDs := map[string]bool{}
 		for _, p := range personRows {
 			personIDs[jsonText(p["brian_id"])] = true
+		}
+		contactIDs := map[string]bool{}
+		for _, c := range contactRows {
+			contactIDs[jsonText(c["brian_id"])] = true
 		}
 		var out []string
 		seen := map[string]bool{}
@@ -126,7 +132,8 @@ func brianContexts(db *sql.DB, emails []string) (map[string][]string, error) {
 				out = append(out, s)
 			}
 		}
-		for _, r := range rows {
+		rows := append(append([]map[string]json.RawMessage{}, personRows...), contactRows...)
+		for i, r := range rows {
 			name := strings.TrimSpace(jsonText(r["name"]))
 			if name == "" {
 				name = strings.TrimSpace(jsonText(r["first_name"]) + " " + jsonText(r["last_name"]))
@@ -135,7 +142,7 @@ func brianContexts(db *sql.DB, emails []string) (map[string][]string, error) {
 				name = email
 			}
 			kind := "Henkilö"
-			if isContact {
+			if i >= len(personRows) {
 				kind = "Yhteyshenkilö"
 			}
 			add(kind + ": " + name)
@@ -180,35 +187,50 @@ func brianContexts(db *sql.DB, emails []string) (map[string][]string, error) {
 		}
 		for _, r := range meetings {
 			owner := personIDs[jsonText(r["owner_id"])]
-			participants := false
-			var vals []json.RawMessage
-			_ = json.Unmarshal(r["participant_ids"], &vals)
-			for _, v := range vals {
-				id := jsonText(v)
-				if id == "" {
-					var x map[string]json.RawMessage
-					_ = json.Unmarshal(v, &x)
-					id = jsonText(x["brian_id"])
-				}
-				if personIDs[id] {
-					participants = true
+			personParticipant := meetingHasTypedID(r["participant_ids"], personIDs)
+			contactLinked := meetingHasTypedID(r["contact_ids"], contactIDs)
+			if !owner && !personParticipant && !contactLinked {
+				continue
+			}
+			label := "Tapaaminen"
+			if contactLinked {
+				label = "Yhteyshenkilöön liitetty tapaaminen"
+				if owner || personParticipant {
+					label = "Henkilöön ja yhteyshenkilöön liitetty tapaaminen"
 				}
 			}
-			if owner || participants {
-				s := "Tapaaminen"
-				if n := jsonText(r["name"]); n != "" {
-					s += ": " + n
-				}
-				if t := jsonText(r["starts_at"]); t != "" {
-					s += " (" + t + ")"
-				}
-				add(s)
+			if n := jsonText(r["name"]); n != "" {
+				label += ": " + n
 			}
+			if t := jsonText(r["starts_at"]); t != "" {
+				label += " (" + t + ")"
+			}
+			add(label)
 		}
 		sort.Strings(out)
 		result[email] = out
 	}
 	return result, nil
+}
+
+func meetingHasTypedID(raw json.RawMessage, ids map[string]bool) bool {
+	var vals []json.RawMessage
+	if json.Unmarshal(raw, &vals) != nil {
+		return false
+	}
+	for _, v := range vals {
+		id := jsonText(v)
+		if id == "" {
+			var x map[string]json.RawMessage
+			if json.Unmarshal(v, &x) == nil {
+				id = jsonText(x["brian_id"])
+			}
+		}
+		if ids[id] {
+			return true
+		}
+	}
+	return false
 }
 
 func jsonBool(b json.RawMessage) (bool, bool) {

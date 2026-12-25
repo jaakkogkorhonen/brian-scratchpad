@@ -29,7 +29,7 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 - [Tarkista asiakastieto](docs/polut/asiakastiedon-korjaaminen.md). Vertaa nykyistä ja ehdotettua arvoa ennen jatkoa.
 - [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Tarkista paikallisista kirjauksista tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
 
-Aamudaily käyttää pääkalenterin SQLite-välimuistia. Kalenterin osallistuja kohdistuu täsmälliseen `person.email`-osoitteeseen, mutta tapahtumaa ei yhdistetä automaattisesti projektiin tai myyntitapaamiseen. Päivän päättämisessä kalenterimerkinnät ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan käsin.
+Aamudaily käyttää pääkalenterin SQLite-välimuistia. Scratchpad etsii kalenteriosoitteella erikseen henkilön ja asiakaskontaktin. Samassa tapaamisessa voi olla molempia. HubSpotin yhteyshenkilöliitos kertoo, keneen tapaaminen liittyy. Se ei yksin osoita läsnäoloa. Päivän päättämisessä kalenterimerkinnät ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan käsin.
 
 ## Google Kalenteri Aamudailyssa
 

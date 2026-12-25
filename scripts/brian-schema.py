@@ -68,7 +68,7 @@ def generate(schemas: dict[str, list[str]]) -> str:
     for entity, fields in sorted(schemas.items()):
         values = ", ".join(go_string(field) for field in fields)
         lines.append(f"\t{go_string(entity)}: {{{values}}},")
-    lines.extend(["}", "", "// initGoldViews exposes schema-allowlisted fields from brian_rows.", "func initGoldViews(db *sql.DB) error {"])
+    lines.extend(["}", "", "// initGoldViews exposes schema-allowlisted fields from brian_rows.", "func initGoldViews(db interface{ Exec(string, ...any) (sql.Result, error) }) error {"])
     for entity, fields in sorted(schemas.items()):
         columns = ["brian_id"]
         for field in fields:

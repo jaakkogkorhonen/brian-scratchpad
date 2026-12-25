@@ -50,3 +50,43 @@ func TestGoldCache(t *testing.T) {
 	post(`{"organization":[{"brian_id":"p","domain":"example.org"}]}`, 200)
 	post(`{"organization":[{"domain":"example.org","name":"Ambiguous"}]}`, 400)
 }
+
+func TestMeetingBothRolesUpgrade(t *testing.T) {
+	s, _ := calendarTestServer(t)
+	db := s.db
+	const date = "2027-01-07"
+	if err := replaceCalendar(db, date, []GoogleEvent{{ID: "event", Attendees: []GooglePerson{{Email: "A@example.com"}}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`DROP VIEW gold_sales_meeting; CREATE VIEW gold_sales_meeting AS SELECT brian_id FROM brian_rows;
+ DROP VIEW calendar_brian_matches; CREATE VIEW calendar_brian_matches AS SELECT 1 AS obsolete`); err != nil {
+		t.Fatal(err)
+	}
+	if err := initBrianCache(db); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensureCalendarSchema(db); err != nil {
+		t.Fatal(err)
+	}
+	if err := cacheBrian(db, []byte(`{"person":[{"brian_id":"same","email":"a@example.com","first_name":"Ada"}],"contact":[{"brian_id":"same","email":"A@example.com","first_name":"Alex"}],"sales_meeting":[{"brian_id":"m","name":"Review","participant_ids":["same"],"contact_ids":["same"]}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	var count int
+	if err := db.QueryRow("SELECT count(DISTINCT entity) FROM calendar_brian_matches WHERE event_id='event'").Scan(&count); err != nil || count != 2 {
+		t.Fatalf("roles %d: %v", count, err)
+	}
+	var contacts string
+	if err := db.QueryRow("SELECT contact_ids FROM gold_sales_meeting WHERE brian_id='m'").Scan(&contacts); err != nil || contacts != `["same"]` {
+		t.Fatalf("contacts %s: %v", contacts, err)
+	}
+	data, err := calendarState(context.Background(), db, date)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(data.Events[0].Attendees[0].Context, "\n")
+	for _, label := range []string{"Henkilö: Ada", "Yhteyshenkilö: Alex", "Henkilöön ja yhteyshenkilöön liitetty tapaaminen: Review"} {
+		if !strings.Contains(got, label) {
+			t.Errorf("missing %s in %s", label, got)
+		}
+	}
+}

@@ -165,10 +165,10 @@ CREATE VIEW IF NOT EXISTS calendar_attendees AS
  json_extract(a.value,'$.name') AS display_name
  FROM calendar_events e,json_each(e.attendees) a WHERE trim(json_extract(a.value,'$.email'))<>'';
 CREATE VIEW IF NOT EXISTS calendar_brian_matches AS
- SELECT a.date,a.event_id,a.email,min(k.entity) AS entity,min(k.brian_id) AS brian_id
+ SELECT a.date,a.event_id,a.email,k.entity,min(k.brian_id) AS brian_id
  FROM calendar_attendees a JOIN brian_keys k ON k.field='email' AND k.value=a.email
- WHERE k.entity IN ('person','contact') GROUP BY a.date,a.event_id,a.email
- HAVING count(DISTINCT k.entity)=1 AND count(DISTINCT k.brian_id)=1;
+ WHERE k.entity IN ('person','contact') GROUP BY a.date,a.event_id,a.email,k.entity
+ HAVING count(DISTINCT k.brian_id)=1;
 CREATE INDEX IF NOT EXISTS idx_person_email ON items(lower(trim(target))) WHERE status='open' AND kind IN ('topic','mine','theirs');
 CREATE INDEX IF NOT EXISTS idx_calendar_events_date_start ON calendar_events(date,start_time);`)
 	return err

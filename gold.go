@@ -22,6 +22,27 @@ func initBrianCache(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
+	// Upgrade existing installs once. Only derived views change, never cached rows.
+	var old int
+	if err := db.QueryRow("SELECT count(*) FROM sqlite_master WHERE type='view' AND name='gold_sales_meeting' AND instr(sql,'contact_ids')=0").Scan(&old); err != nil {
+		return err
+	}
+	if old > 0 {
+		tx, err := db.Begin()
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		if _, err = tx.Exec("DROP VIEW IF EXISTS calendar_brian_matches; DROP VIEW gold_sales_meeting"); err != nil {
+			return err
+		}
+		if err = initGoldViews(tx); err != nil {
+			return err
+		}
+		if err = tx.Commit(); err != nil {
+			return err
+		}
+	}
 	return initGoldViews(db)
 }
 

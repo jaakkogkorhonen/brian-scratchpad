@@ -36,7 +36,7 @@ var goldFields = map[string][]string{
 	"project_status": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "name", "order"},
 	"resource_allocation": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "person_id", "project_id", "phase_id", "start_date", "end_date", "allocation_percentage", "allocation_hours"},
 	"role": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "name"},
-	"sales_meeting": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "name", "starts_at", "ends_at", "location", "owner_id", "participant_ids"},
+	"sales_meeting": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "name", "starts_at", "ends_at", "location", "owner_id", "participant_ids", "contact_ids"},
 	"tax_rate": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "code", "percentage", "country_id"},
 	"ticket": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "subject", "organization_id", "owner_id", "status", "priority"},
 	"time_entry": {"brian_id", "sources", "deleted", "modeled_at", "enriched_at", "person_id", "project_id", "phase_id", "date", "hours", "billable", "unit_price", "unit_cost", "description", "work_type_id", "invoice_row_id"},
@@ -47,7 +47,7 @@ var goldFields = map[string][]string{
 }
 
 // initGoldViews exposes schema-allowlisted fields from brian_rows.
-func initGoldViews(db *sql.DB) error {
+func initGoldViews(db interface{ Exec(string, ...any) (sql.Result, error) }) error {
 	if _, err := db.Exec("CREATE VIEW IF NOT EXISTS gold_absence AS SELECT brian_id, json_extract(payload, '$.sources') AS \"sources\", json_extract(payload, '$.deleted') AS \"deleted\", json_extract(payload, '$.modeled_at') AS \"modeled_at\", json_extract(payload, '$.enriched_at') AS \"enriched_at\", json_extract(payload, '$.person_id') AS \"person_id\", json_extract(payload, '$.starts_at') AS \"starts_at\", json_extract(payload, '$.ends_at') AS \"ends_at\", json_extract(payload, '$.hours') AS \"hours\", json_extract(payload, '$.absence_type_id') AS \"absence_type_id\" FROM brian_rows WHERE entity = 'absence'"); err != nil {
 		return err
 	}
@@ -144,7 +144,7 @@ func initGoldViews(db *sql.DB) error {
 	if _, err := db.Exec("CREATE VIEW IF NOT EXISTS gold_role AS SELECT brian_id, json_extract(payload, '$.sources') AS \"sources\", json_extract(payload, '$.deleted') AS \"deleted\", json_extract(payload, '$.modeled_at') AS \"modeled_at\", json_extract(payload, '$.enriched_at') AS \"enriched_at\", json_extract(payload, '$.name') AS \"name\" FROM brian_rows WHERE entity = 'role'"); err != nil {
 		return err
 	}
-	if _, err := db.Exec("CREATE VIEW IF NOT EXISTS gold_sales_meeting AS SELECT brian_id, json_extract(payload, '$.sources') AS \"sources\", json_extract(payload, '$.deleted') AS \"deleted\", json_extract(payload, '$.modeled_at') AS \"modeled_at\", json_extract(payload, '$.enriched_at') AS \"enriched_at\", json_extract(payload, '$.name') AS \"name\", json_extract(payload, '$.starts_at') AS \"starts_at\", json_extract(payload, '$.ends_at') AS \"ends_at\", json_extract(payload, '$.location') AS \"location\", json_extract(payload, '$.owner_id') AS \"owner_id\", json_extract(payload, '$.participant_ids') AS \"participant_ids\" FROM brian_rows WHERE entity = 'sales_meeting'"); err != nil {
+	if _, err := db.Exec("CREATE VIEW IF NOT EXISTS gold_sales_meeting AS SELECT brian_id, json_extract(payload, '$.sources') AS \"sources\", json_extract(payload, '$.deleted') AS \"deleted\", json_extract(payload, '$.modeled_at') AS \"modeled_at\", json_extract(payload, '$.enriched_at') AS \"enriched_at\", json_extract(payload, '$.name') AS \"name\", json_extract(payload, '$.starts_at') AS \"starts_at\", json_extract(payload, '$.ends_at') AS \"ends_at\", json_extract(payload, '$.location') AS \"location\", json_extract(payload, '$.owner_id') AS \"owner_id\", json_extract(payload, '$.participant_ids') AS \"participant_ids\", json_extract(payload, '$.contact_ids') AS \"contact_ids\" FROM brian_rows WHERE entity = 'sales_meeting'"); err != nil {
 		return err
 	}
 	if _, err := db.Exec("CREATE VIEW IF NOT EXISTS gold_tax_rate AS SELECT brian_id, json_extract(payload, '$.sources') AS \"sources\", json_extract(payload, '$.deleted') AS \"deleted\", json_extract(payload, '$.modeled_at') AS \"modeled_at\", json_extract(payload, '$.enriched_at') AS \"enriched_at\", json_extract(payload, '$.code') AS \"code\", json_extract(payload, '$.percentage') AS \"percentage\", json_extract(payload, '$.country_id') AS \"country_id\" FROM brian_rows WHERE entity = 'tax_rate'"); err != nil {
