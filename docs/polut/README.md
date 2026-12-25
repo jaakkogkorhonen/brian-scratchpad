@@ -10,6 +10,7 @@ Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen jo
 | Valmistautua keskusteluun, muistaa puheeksi otettavat asiat ja seurata molempien lupauksia. | [Keskustelu kollegan kanssa](keskustelu-kollegan-kanssa.md) |
 | Jakaa asiakkaan kanssa sovitut asiat tiimille ja pitää omat luonnokset erillään. | [Asiakastapaamisen kirjaaminen](asiakastapaamisen-kirjaaminen.md) |
 | Korjata työn aikana löytämäsi virheen yhtiön tiedoissa. | [Asiakastiedon korjaaminen](asiakastiedon-korjaaminen.md) |
+| Kirjata päivän työtunnit luonnoksena. | [Tuntikirjaukset](tuntikirjaukset.md) |
 
 Voit muuttaa luonnosta ja vaihtaa suuntaa paikallisesti myös lähdehaun aikana. [Työskentelynopeuden vertailu](../tekninen-design.md#työskentelynopeuden-vertailu) kertoo, miten hyöty mitataan.
 
@@ -17,7 +18,7 @@ Työpäivän aloitus ja päätös ovat omat polkunsa. Aamudaily näyttää pää
 
 ## Yhteiset lähtökohdat
 
-Polut ovat ehdotuksia [Brianin polkupohjan][pohja] mukaisesti. Näyttö kertoo, mihin vaihe perustuu. Suunnitelma kertoo ehdotuksesta eikä todista toteutusta. [Tekninen suunnitelma](../tekninen-design.md) erottaa toteutuksen, suunnitellun toiminnan ja avoimet ratkaisut.
+Ensimmäinen jakelu toimii ilman Briania. Polkujen alussa kuvataan paikallinen käyttö. Myöhemmin toteutettavat lähdehaut ja julkaiseminen kuuluvat tavoitetilaan. Katso [tallennus ja palautus](../tallennus.md).
 
 Scratchpadin polun nimi on tiedoston nimi ilman päätettä. Brianille lähtevässä kutsussa käytetään Brianin tunnistamaa polkua [asiakkuuden hoito][asiakkuus] tai [master-datan ylläpito][yllapito]. Pelkkä paikallinen kirjaus ei tee Brian-kutsua.
 

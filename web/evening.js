@@ -63,13 +63,13 @@ else window.renderEvening = function(root,ctx) {
     if(!r.due)options.push(['later','Voi odottaa']);
     for(const [v,t] of options)select.add(new Option(t,v));
     select.value=decisions[r.key]||'';
-    select.onchange=()=>{decisions[r.key]=select.value;update();};
+    select.onchange=()=>{decisions[r.key]=select.value;ctx.stash();update();};
     row.append(text,select);panel.append(row);
   }
   const defer=el('button','Muut arvioimattomat työt voivat odottaa','button secondary');
   defer.onclick=()=>{
     for(const r of rows) if(!r.due && !decisions[r.key])decisions[r.key]='later';
-    panel.querySelectorAll('select').forEach((select,index)=>{select.value=decisions[rows[index].key]||'';});
+    ctx.stash();panel.querySelectorAll('select').forEach((select,index)=>{select.value=decisions[rows[index].key]||'';});
     update();
   };
   if(rows.some(r=>!r.due))panel.append(defer);
@@ -79,7 +79,7 @@ else window.renderEvening = function(root,ctx) {
   for(const [key,text] of [['answers','Kukaan ei odota minulta vastausta enää tänään.'],['delivery','Tänään luvatut toimitukset on hoidettu tai uusi aika on sovittu.'],['blocked','Muiden huomisen työtä estävät asiat on hoidettu tai vastuu on siirretty.']]){
     const label=el('label','','evening-check'),input=document.createElement('input');
     input.type='checkbox';input.checked=checks[key]===true;
-    input.onchange=()=>{checks[key]=input.checked;update();};
+    input.onchange=()=>{checks[key]=input.checked;ctx.stash();update();};
     label.append(input,el('span',text));verify.append(label);
   }
   const save=el('button','Tallenna tarkistus','button primary');

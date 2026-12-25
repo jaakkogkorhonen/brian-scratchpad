@@ -13,6 +13,7 @@
   <script src="morning.js" defer></script>
   <script src="evening.js" defer></script>
   <script src="catchup.js" defer></script>
+  <script src="drafts.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -30,6 +31,7 @@
         <button class="nav-item" data-view="catchup"><span class="nav-icon">◎</span> Kollegan kanssa</button>
         <button class="nav-item" data-view="meeting"><span class="nav-icon">◌</span> Tapaamisen kirjaus</button>
         <button class="nav-item" data-view="correction"><span class="nav-icon">↗</span> Asiakastiedon tarkistus</button>
+        <button class="nav-item" data-view="hours"><span class="nav-icon">◴</span> Tuntikirjaukset</button>
         <button class="nav-item" data-action="end-day"><span class="nav-icon">☾</span> Päivän päättäminen</button>
       </nav>
       <div class="sidebar-bottom"><span class="sync-dot" id="connection-dot"></span><span id="connection-label">Yhdistetään työtilaan…</span><button class="icon-button" id="refresh-button" title="Päivitä kirjaukset" aria-label="Päivitä kirjaukset">↻</button></div>
@@ -39,6 +41,8 @@
       <header class="topbar"><div class="breadcrumbs"><span>Oma työtila</span><span>/</span><b id="crumb-current">Päivän näkymä</b></div><div class="top-actions"><span class="date-chip" id="today-label"></span><button class="button primary small" id="new-note-button">＋ Uusi kirjaus</button></div></header>
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
+      <p class="work-result" id="draft-status" role="status"></p>
+      <section class="view" id="view-hours" hidden></section>
       <section class="view" id="view-home">
         <div class="page-heading"><div><p class="eyebrow" id="greeting">OMA TYÖTILA</p><h1 id="home-title">Hyvää huomenta</h1><p class="lede" id="home-subtitle">Avaa keskeneräinen työ ja jatka siitä, mihin jäit.</p></div><div><button class="button secondary" data-action="start-day">Aamudaily</button><label class="button secondary" for="brian-json-file">Tuo Brianin tietoja</label><input id="brian-json-file" type="file" accept=".json,application/json" hidden></div></div>
         <div class="home-layout">

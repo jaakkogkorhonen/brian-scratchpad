@@ -85,6 +85,7 @@ func main() {
 	mux.HandleFunc("POST /api/brian/cache", srv.cacheGold)
 	installBrain(mux, db, token)
 	installDaily(mux, db, token)
+	installDrafts(mux, db, token)
 	installCalendar(mux, db, token)
 	installWorkdays(mux, db)
 	static, err := fs.Sub(webFiles, "web")
@@ -258,7 +259,7 @@ func openDB(path string) (*sql.DB, error) {
 	if info.Mode().Perm()&0077 != 0 {
 		return nil, fmt.Errorf("data directory %q must be private (mode 0700)", dir)
 	}
-	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(ON)")
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(FULL)&_pragma=fullfsync(ON)&_pragma=foreign_keys(ON)")
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +268,8 @@ func openDB(path string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
-	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
+CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS item_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
 CREATE INDEX IF NOT EXISTS idx_items_updated ON items(updated DESC);`); err != nil {
 		db.Close()

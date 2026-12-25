@@ -2,6 +2,10 @@
 
 Tila. Pääpolku. Paikallinen toteutus.
 
+## Käyttö ilman Briania
+
+Avaa kollega kalenterista tai kirjoita osoite. Keskeneräinen lomake jää SQLiteen. Lisää asia, jotta se näkyy avoimissa asioissa. Saman sähköpostin puheenaiheet ja lupaukset näkyvät Aamudailyssa ilman Briania.
+
 ## Toimija
 
 Työntekijä omassa Muistilehtiössään.

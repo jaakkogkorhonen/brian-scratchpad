@@ -2,6 +2,10 @@
 
 Tila. Ehdotus. Suunnitelma soveltaa [Brianin design-periaatteita][design] ja [toimintaohjetta][ohje] työntekijän Muistilehtiöön. [Käyttäjän polut](polut/README.md) määrittävät tarvittavat toiminnot.
 
+## Ensimmäinen jakelu ilman Briania
+
+Kehitysversio on paikallinen Go-palvelu ja Chrome-käyttöliittymä. [Kollegajaon suunnitelma](kollegajako.md) erottaa toteutuksen ja avoimet julkaisuasiat. Kaikki Scratchpadin pysyvä työtila on [SQLitessä](tallennus.md). Kalenterin käyttäjävaltuus on erillinen salaisuus. Sovelluksen käyttö ei edellytä Brianiin, Giteaan tai HubSpotiin kirjautumista. Jäljempänä kuvatut MCP-haut, julkaisu ja laitteiden välinen jatkaminen ovat tavoitetilaa.
+
 ## Tarkoitus ja rajaus
 
 Scratchpadin ensisijainen tavoite on lyhentää aikaa ajatuksesta näkyvään tulokseen ja seuraavaan kokeiluun verrattuna työhön, jossa jokainen muutos odottaa palvelinta. Työntekijä löytää kesken jääneen työn, kirjaa seuraavan teon ja julkaisee valitsemansa tiedon sen omistavaan järjestelmään. Onnistuminen näkyy siinä, että työn voi avata toisessa asiakkaassa ilman keskusteluhistoriaa ja tiimi löytää sovitun asian oikealta tapaamiselta.
@@ -28,6 +32,8 @@ Palvelinta tarvitaan tuoreen lähdetiedon ja oikeuksien tarkistamiseen, työn si
 
 ## Arkkitehtuurin yleiskuva
 
+Nykyinen lukupolku kulkee selaimesta paikallisen Go-palvelun kautta SQLiteen. Seuraava kaavio kuvaa laajempaa tavoitetilaa.
+
 ```mermaid
 flowchart TD
     U[Työntekijä] --> C[Selain tai avustaja]
@@ -51,7 +57,7 @@ Katkoviiva kuvaa suunniteltua lähdeketjua. Brianin lähdesovitin lukee muutokse
 | Selain ja avustaja | Haku, esikatselu, valinta ja tallennuksen tila. | Sama sovitinsopimus kummallekin. |
 | Paikallinen sovitin | Tarkistaa viestin ja rajaa työtilan. | Versioitu JSON. Nykyinen kuljetus on prosessin vakiosyöte ja tuloste. |
 | Itsenäinen Go-ydin | Kirjaa tapahtumat, tarkistaa version ja palauttaa kuitin. | Ei riippuvuutta tietystä avustajasta tai orkestrointityökalusta. |
-| SQLite | Rakentaa hakuindeksin ja vertailee luvitettuja ehdokkaita erillisessä tilapäisessä kannassa. | Ehdokkaat poistuvat vertailun päättyessä. |
+| SQLite | Säilyttää työtilan, versiot, luonnokset ja käsiteltyjen lähteiden paikalliset kopiot. | [Kirjoitus ja palautus](tallennus.md). |
 | Yksityinen Gitea | Säilyttää työtilan varmennetut tapahtumat ja versiot. | Käyttäjän rajattu tietovarasto erillään julkisesta lähdekoodista. |
 | Brian | Hakee liiketoimintatiedot ja ehdottaa kohdetta. | [Brianin polut][polut] ja käyttöoikeudet. |
 | Käyttäjän oma MCP-asiakas | Lukee masterin, näyttää muutoksen ja kirjoittaa käyttäjän päätöksellä. | Kohdejärjestelmän oma liitäntä. |
@@ -74,6 +80,8 @@ Sovitin tuntee operaatiot `resume`, `capture`, `checkpoint`, `close`, `match` ja
 | Julkaisukuitti | Kohdejärjestelmä | Scratchpad säilyttää kohdeviitteen, ajan ja tuloksen. |
 
 ## Tallennus ja uusinta
+
+Nykyinen `/api/drafts` lukee ja tallentaa versioituja luonnoksia. Avain erottaa näkymän ja tarvittaessa päivän tai kirjauksen. Aiemman version lähetys tuottaa ristiriidan. Luonnoksen tyhjennys säilyttää version. [Tuntikirjaukset](polut/tuntikirjaukset.md) tallennetaan päiväkohtaisina luonnoksina. Seuraavat etäkirjoituksen ehdot koskevat erillistä sovitinta ja tavoiteltua julkaisemista.
 
 Pyyntö yksilöidään kentällä `request_id`. Kirjoitus sitoo kentät `workspace_id`, `task_id`, `session_id`, `event_id`, `expected_version` ja `payload` tunnistettuun käyttäjään. Sama tapahtuma säilyttää tunnisteensa uusinnassa. Sama tunniste eri sisällöllä hylätään. Aiemmin vahvistettu sama tapahtuma palauttaa alkuperäisen kuitin. Uusi tapahtuma vanhalla versiolla avaa vertailun. Suljettu istunto ei vastaanota uusia kirjauksia.
 
@@ -139,6 +147,8 @@ Kenttä `kind` erottaa puheenaiheen `topic`, oman lupauksen `mine` ja kollegan l
 
 ## Brianin paikallinen tietomalli
 
+Tiedostotuonti on vapaaehtoinen. Yhteensopivat näkymät eivät sisällä oletuksena yhtiön tietoja.
+
 Scratchpad tallentaa käyttäjän käsittelemät Gold-rivit SQLiteen avaimella `(entity, brian_id)`. Jokaisella 40 tietotyypillä on oma `gold_<entiteetti>`-näkymä. Kentät seuraavat [Brianin Gold-skeemoja](https://github.com/Gapps-Oy/brian/tree/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core). Generoi ne komennolla `python3 scripts/brian-schema.py /polku/brian`. Sisäkkäiset tiedot säilyvät JSON-muodossa. Tuonti päivittää annetut kentät yhdessä transaktiossa. Puuttuva kenttä säilyy, eksplisiittinen null tyhjentää kentän ja deleted-arvo true poistaa rivin avaimineen. Tuonti ei hae muita rivejä. Suhteet luetaan Goldin viitekentistä.
 
 [Täsmäytysavaimet][saannot] indeksoidaan tauluun `brian_keys`. Henkilö ja yhteyshenkilö löytyvät trimmatulla pienaakkosin kirjoitetulla sähköpostilla, projekti ja lasku trimmatulla numerolla. Organisaatiolla tunniste on ensisijainen ja verkkotunnus toissijainen. Maatunnus säilytetään ristiriitojen estämiseksi. Verkkotunnuksen alusta poistetaan www. Pelkkä nimi ei muodosta liitosta. Epäselvä päivitys hylkää koko erän.
@@ -177,6 +187,7 @@ Selain lukee paikallisen kalenteripäivän tiedot pyynnöllä `GET /api/daily?da
 |---|---|---|
 | [Työpäivän aloittaminen](polut/tyopaivan-aloittaminen.md) | Aamudaily näyttää pääkalenterin valitun työpäivän tapahtumat SQLite-välimuistista sekä edellisen työpäivän paikalliset lupaukset ja esteet. | Osallistujan sähköposti kohdistetaan erikseen henkilön ja yhteyshenkilön sähköpostiin. Projektiin tai myyntitapaamiseen ei tehdä automaattista liitosta. |
 | [Työpäivän päättäminen](polut/tyopaivan-paattaminen.md) | Tarkistaa paikallisesti kirjatut tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. | Kalenteritapahtumat ja kirjaamattomat sitoumukset tarkistetaan käsin. Ei pakollista yhteenvetoa tai huomisen suunnitelmaa. |
+| [Tuntikirjaukset](polut/tuntikirjaukset.md) | Päivän luonnos säilyy omalla laitteella. | Käyttäjä kirjaa toteuman erikseen. |
 | Kesken jääneen työn jatkaminen | Paikalliset kirjaukset sekä valinnainen Gitean tehtävän avaus ja jatkotoimen lähetys. | Gitean lista käyttää olemassa olevan ytimen paikallista hakua. Se ei ole koko kehityssalkun luettelo. |
 | Tapaamisen kirjaaminen ja asiakastiedon korjaaminen | Käyttäjä valitsee sisällön ja tarkistaa ehdotuksen paikallisesti. | Sovellus ei sisällä Brianin tai HubSpotin verkkoliitäntää. |
 
@@ -197,6 +208,8 @@ Seuraava taulukko kuvaa aiempaa Mac-pilottia ennen selainversion toteutusta.
 | [Asiakastiedon korjaaminen](polut/asiakastiedon-korjaaminen.md) | Paikallinen vertailu erottaa maat. [Brianin muutos][maa] on erillinen. | Luvitetun haun ja masterin korjauksen yhteinen koe. |
 
 ## Avoimet ratkaisut
+
+Ensimmäisen jakelun avoimet kohdat ja todentaminen on koottu [kollegajakeluun](kollegajako.md).
 
 Selvitettäväksi jää, riittääkö tiimille linkki HubSpotin tapaamiseen vai tarvitaanko sisällön hakua Brianista. Lähdelinkki riittää kuvattuun kirjaamiseen. Selainkuljetus ja luettelointi ovat ehdotuksia. Palautus samalla Macilla ei osoita palautumista laitteen menetyksestä. Polut eivät määrää jakelukanavaa tai uusia hyväksyjiä.
 [adapteri]: https://github.com/Gapps-Oy/brian/issues/31

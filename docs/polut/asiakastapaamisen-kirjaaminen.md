@@ -2,6 +2,10 @@
 
 Tila. Ehdotus. Pääpolku.
 
+## Käyttö ilman Briania
+
+Kirjaa omat havainnot ja jaettava teksti eri kenttiin. Luonnos tallentuu SQLiteen. Voit esikatsella yhteenvetoa ja tehdä jatkotehtävän. Tapaamisen haku ja julkaisu HubSpotiin ovat tavoitetilaa.
+
 ## Toimija
 
 Asiakkuutta hoitava työntekijä. [Luvitusmatriisi][matriisi] ja [luvitusmalli][luvitus] rajaavat haun. HubSpot ratkaisee oikeuden muuttaa tapaamista.

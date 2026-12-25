@@ -2,6 +2,10 @@
 
 Tila. Ehdotus. Pääpolku.
 
+## Käyttö ilman Briania
+
+Kirjoita yritys, maa, lähde ja muutosehdotus. Vertailun luonnos säilyy SQLitessä. Käyttäjä tarkistaa ja tekee mahdollisen muutoksen lähdejärjestelmässä. Brian-haku ja suora julkaisu ovat tavoitetilaa.
+
 ## Toimija
 
 Asiakastietoa ylläpitävä työntekijä. Haun rajat määräävät [luvitusmatriisi][matriisi] ja [luvitusmalli][luvitus].

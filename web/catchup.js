@@ -8,7 +8,7 @@ function catchupRows(items,person) {
     .sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999') || b.updated.localeCompare(a.updated));
 }
 if(typeof module!=='undefined') module.exports={catchupRows,catchupKey};
-else window.setupCatchup = function({items,create,save,show}) {
+else window.setupCatchup = function({drafts,items,create,save,show}) {
   const root=document.querySelector('#view-catchup');
   const get=id=>root.querySelector('#cu-'+id);
   const form=get('form'), person=get('person'), groups=get('groups');
@@ -65,6 +65,11 @@ else window.setupCatchup = function({items,create,save,show}) {
       groups.append(section);
     }
   }
+  form.oninput=()=>drafts.put('catchup',{editing,target:person.value,kind:get('kind').value,body:get('body').value,due:get('due').value});
+  function restore(){
+    const d=drafts.get('catchup'); if(!d)return;
+    selected=d.target;edit(d.editing);person.value=d.target;get('body').value=d.body;get('due').value=d.due;get('kind').value=d.kind;render();
+  }
   form.onsubmit=async e=>{
     e.preventDefault();
     const target=person.value.trim(),body=get('body').value.trim(),kind=get('kind').value;
@@ -73,10 +78,10 @@ else window.setupCatchup = function({items,create,save,show}) {
     const result=await save({...editing||create(),target,body,kind,due:get('due').value,
       title:target+' · '+catchupLabels[kind],next:body,source:'catchup'});
     button.disabled=false;
-    if(result){selected=target;edit(null);render();}
+    if(result){drafts.put('catchup',null);selected=target;edit(null);render();}
   };
-  get('cancel').onclick=()=>edit(null);
+  get('cancel').onclick=()=>{drafts.put('catchup',null);edit(null);};
   listChange();
   function listChange(){get('people').onchange=e=>{selected=e.target.value;edit(null);render();};}
-  return {render,person(email){selected=email;show('catchup');edit(null);render();},open(item){selected=item.target;show('catchup');edit(item);render();}};
+  return {restore,render,person(email){selected=email;show('catchup');edit(null);render();},open(item){selected=item.target;show('catchup');edit(item);render();}};
 };

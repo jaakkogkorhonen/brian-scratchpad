@@ -2,6 +2,10 @@
 
 Tila. Ehdotus. Pääpolku.
 
+## Käyttö ilman Briania
+
+Avaa tallennettu työ kirjauksista. Uuden kirjauksen luonnos löytyy avaamalla Uusi kirjaus. Tila säilyy oman laitteen SQLitessä. Gitean paikallinen tehtäväkopio on valinnainen. Työ ei edellytä Briania.
+
 ## Toimija
 
 Työntekijä omassa työtilassaan. [Luvitusmatriisi][matriisi] ja [luvitusmalli][luvitus] koskevat Brianista haettavaa tietoa.

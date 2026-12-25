@@ -2,6 +2,10 @@
 
 Tila. Ehdotus. Pääpolku.
 
+## Käyttö ilman Briania
+
+Aamudaily avautuu SQLitestä. Suunnitelman luonnos säilyy päivittäin. Tallenna aamun suunnitelma, kun haluat vahvistaa sen. Jos kalenteri on kytketty, Päivitä kalenteri lukee valitun päivän. Aiemmin hakematon poissaolo voi vaikuttaa oletuspäivään. Briania ei tarvita.
+
 ## Toimija
 
 Työntekijä omassa työtilassaan.

@@ -1,13 +1,18 @@
-# brian-scratchpad
-A personal workspace for exploring ideas, experimenting with code, and developing unfinished solutions before they find their final form. Compatible with B.R.I.A.N..
+# Scratchpad eli Muistilehtiö
 
-## Scratchpad eli Muistilehtiö
+Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatus, valmistaudu seuraavaan tapaamiseen tai tee muistiinpanosta jatkotehtävä. Go-palvelu ja SQLite toimivat omalla koneella.
 
-Scratchpadissa voit kokeilla ideaa, nähdä tuloksen ja vaihtaa suuntaa odottamatta palvelimen vastausta jokaisella kierroksella. Voit muuttaa luonnoksen rakennetta kesken työn. Yhteisen järjestelmän tietomalli tulee vastaan vasta, kun valitset mitä haluat julkaista.
+**Aloitamme ilman Briania.** Kehitysversio toimii myös ilman Google-tiliä, Giteaa ja tekoälyavustajaa. Google Kalenterin voi kytkeä erikseen. Tuntikirjaukset, asiakastiedon korjaukset ja tapaamisyhteenvedot jäävät omalle laitteelle. Sovellus ei lähetä niitä Severaan, Brianiin tai HubSpotiin.
 
-Kirjaa kesken jääneestä työstä havainto ja seuraava teko. Kun palaat asiaan, näet mistä jatkaa. Asiakastapaamisesta voit erottaa tiimille kuuluvan yhteenvedon omista muistiinpanoistasi ja viedä sen oikealle HubSpotin tapaamiselle.
+[Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
-[Valitse käyttäjän polku](docs/polut/README.md) · [Lue tekninen suunnitelma](docs/tekninen-design.md)
+## Mitä mitataan
+
+- **Latenssi** – kuinka nopeasti käyttäjä näkee muutoksen.
+- **Kadenssi** – kuinka monta kokeilukierrosta käyttäjä ehtii tehdä samassa ajassa.
+- **Pivotointi** – kuinka nopeasti tapaamismuistiinpanosta syntyy esimerkiksi jatkotehtävä, asiakastiedon korjaus tai kollegalle tarkoitettu puheenaihe.
+
+Tee sama tehtävä samalla aineistolla paikallisesti ja palvelinsovelluksessa. Erota näkyvä muutos, paikallinen tallennus ja mahdollinen etäkuittaus. [Vertailuohje](docs/tekninen-design.md#työskentelynopeuden-vertailu) kertoo koejärjestelyn. Vertailutuloksia ei vielä ole.
 
 ## Käynnistä paikallisesti
 
@@ -27,6 +32,7 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 - [Keskustelu kollegan kanssa](docs/polut/keskustelu-kollegan-kanssa.md). Valitse **Kollegan kanssa** ja kirjaa puheenaiheet, omat lupaukset ja kollegan lupaukset erikseen.
 - [Kirjaa tapaaminen](docs/polut/asiakastapaamisen-kirjaaminen.md). Pidä omat havainnot erillään jaettavasta yhteenvedosta.
 - [Tarkista asiakastieto](docs/polut/asiakastiedon-korjaaminen.md). Vertaa nykyistä ja ehdotettua arvoa ennen jatkoa.
+- [Luonnostele tuntikirjaukset](docs/polut/tuntikirjaukset.md). Valitse **Tuntikirjaukset**, avaa päivä ja tarkista työ, asiakas, projekti ja toteutunut kesto.
 - [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Tarkista paikallisista kirjauksista tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
 
 Aamudaily käyttää pääkalenterin SQLite-välimuistia. Scratchpad etsii kalenteriosoitteella erikseen henkilön ja asiakaskontaktin. Samassa tapaamisessa voi olla molempia. HubSpotin yhteyshenkilöliitos kertoo, keneen tapaaminen liittyy. Se ei yksin osoita läsnäoloa. Päivän päättämisessä kalenterimerkinnät ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan käsin.
@@ -55,7 +61,9 @@ Apuohjelma säilyttää päivitettävän valtuutuksen käyttäjän omassa tiedos
 
 Aamudaily lukee vain paikallista SQLitea. **Päivitä kalenteri** hakee valitun päivän Googlelta ja tallentaa sen paikallisesti. Näet viimeisen onnistuneen haun ajan. Avaaminen, päivän vaihtaminen ja välilehdelle palaaminen eivät käynnistä päivitystä.
 
-### Brianin tietojen käyttäminen
+### Valinnainen paikallinen tiedostotuonti kehityskäyttöön
+
+Brianin tuotantoyhteys ei ole käytössä. Voit ohittaa tämän vaiheen.
 
 Valitse etusivulta **Tuo Brianin tietoja** ja avaa käsittelemäsi Brianin JSON-tiedosto. Avaa sen jälkeen Aamudaily. Osallistujan alla näkyvät paikalliseen aineistoon täsmäävät tiedot. Tiedot säilyvät seuraavaan käyttökertaan. Sovellus ei lataa koko tietokantaa eikä kirjoita muutoksia takaisin Brianiin.
 
@@ -74,6 +82,10 @@ BRAIN_BIN=/absolute/path/to/brain ./scratchpad
 ```
 
 Gitean lista käyttää komentoa `start --offline`. Valitun tehtävän luku käyttää sovittimen `resume`-toimintoa ilman verkkoyhteyttä. Yksityiseen Giteaan erikseen lähetetty kirjaus käyttää `checkpoint`-toimintoa ja sisältää havainnon sekä seuraavan teon. Odottava kirjaus ei ole etäkuittaus. Uusi samoilla tiedoilla. Avaa uusin kopio ennen uutta muutosta. Paikallinen tallennus ei itsessään lähetä tietoja.
+
+## Luonnokset ja palautuminen
+
+Muokkaus tallentaa luonnosta SQLiteen. Odota kuittausta ennen sulkemista. Päiväsuunnitelman ja iltatarkistuksen omat tallennuspainikkeet vahvistavat päiväkohtaisen version. Tuntikirjaukset pysyvät luonnoksina. Jos palvelu keskeytyy, käynnistä se uudelleen samasta tietohakemistosta ja avaa sama työ. Älä poista tietokannan vieressä olevaa WAL-tiedostoa. Katso [häiriöohje](docs/tallennus.md).
 
 ## Tietojen sijainti ja rajat
 

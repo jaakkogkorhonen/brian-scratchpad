@@ -20,3 +20,9 @@
 #cu-groups{overflow-wrap:anywhere;margin-top:18px}
 .cu-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 @media(max-width:850px){.cu-layout{grid-template-columns:1fr}}
+
+#view-hours details {padding: 1.2rem; margin-top: .8rem}
+#view-hours summary {cursor:pointer; font-weight:600}
+#view-hours textarea {width:100%; height:auto; line-height:1.55; margin-top:1rem; resize:vertical}
+#view-hours input {width:auto}
+#draft-status:empty {display:none}

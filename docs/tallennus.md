@@ -1,0 +1,30 @@
+# Tallennus ja palautus
+
+## Mitä säilytetään
+
+Scratchpad tallentaa kaiken pysyvän työtilan paikalliseen SQLite-tietokantaan. Kirjaukset ja historia, päiväkohtainen suunnitelma ja loppuarvio, lomakkeiden luonnokset, tuntikirjaukset, kalenteripäivät, pyhät, poissaolot, käsitellyt Gold-rivit sekä valinnaisen Gitea-yhteyden paikalliset viitteet ja kuitit ovat samassa kannassa. Käyttöliittymän hetkellinen tila, kuten kohdistin, ei ole työn tallennus. Google-valtuus sekä ulkoisen sovittimen omat tunnukset säilyvät erillään.
+
+Oletuspolku Macilla on `~/Library/Application Support/brian-scratchpad/scratchpad.db`. Käytä eri tileille eri tietohakemistoja ja omia kalenterivaltuuksia. Hakemiston oikeudet ovat 0700 ja tietokannan 0600. Käytä paikallista levyä. Älä siirrä avointa kantaa synkronoitavaan kansioon. Kanta on salaamaton. Älä jaa sitä sovelluksen mukana.
+
+## Kun muokkaat
+
+Luonnos tallentuu paikallisesti muokkauksen yhteydessä. Saman avaimen peräkkäiset muutokset lähetetään järjestyksessä ja keskeneräisen tallennuksen aikana viimeisin tila odottaa vuoroaan. Tuntikirjauksilla, Aamudailylla ja päivän päätöksellä on omat päiväkohtaiset avaimet. Uudelle tavalliselle kirjaukselle on yksi keskeneräinen luonnos. Tallenna se ennen seuraavaa. Myös tapaamisella, korjausehdotuksella ja kollegalomakkeella on kullakin yksi luonnospaikka.
+
+Luonnos ja vahvistettu versio ovat eri asioita. Tallennuskuittaus koskee levylle vahvistettua versiota. Ennen kuittausta selaimessa oleva muutos voi kadota. Jos näkyy tallennusvirhe, kopioi oma muutos talteen ennen uudelleenlatausta. Vertaa ristiriitatilanteessa molempia versioita. Palvelu ei korvaa uudempaa luonnosta vanhemman välilehden kirjoituksella.
+
+## Kun sovellus tai Mac sammuu
+
+1. Käynnistä Scratchpad samalla käyttäjällä ja tietohakemistolla. Anna SQLiten avata kanta ja käsitellä tapahtumaloki. Säilytä myös tietokannan vieressä olevat `-wal` ja `-shm` tiedostot.
+2. Avaa sama päivä tai kirjaus. Tarkista viimeinen kuitattu muutos. Tarkista ulkoisen kirjauksen tila kohteesta ennen mahdollista uusintaa.
+3. Jos tietokanta ei avaudu, pysäytä sovellus ja säilytä koko hakemistosta erillinen yksityinen kopio. Tarkista kopio komennolla `sqlite3 scratchpad.db 'PRAGMA quick_check;'`. Odotettu tulos on `ok`. Älä alusta viallista kantaa vanhan päälle.
+4. Palauta varmennettu kopio erilliseen hakemistoon. Käynnistä sovellus sen kanssa käyttämällä asetusta `SCRATCHPAD_DATA_DIR`. Tarkista viimeisin kirjaus, päivän luonnos, historia ja tuntirivit ennen käyttöön vaihtamista.
+
+## Miksi viimeinen kuitattu muutos säilyy
+
+[Go-palvelu](../main.go) käyttää yhteyskohtaisia asetuksia `journal_mode=WAL`, `synchronous=FULL` ja `fullfsync=ON`. [SQLite WAL](https://sqlite.org/wal.html) säilyttää vahvistetut muutokset lokissa ennen niiden siirtoa päätiedostoon. [FULL](https://sqlite.org/pragma.html#pragma_synchronous) pyytää lokin synkronoinnin jokaisen vahvistuksen yhteydessä. [fullfsync](https://sqlite.org/pragma.html#pragma_fullfsync) pyytää tuetuilla Mac-alustoilla vahvempaa levysynkronointia. Kestävyys riippuu myös levyjärjestelmästä.
+
+Kirjaus ja historia päivitetään samassa tapahtumassa. Luonnoksen versio ja sisältö vaihtuvat yhdessä SQL-lauseessa. [Keskeytyskoe](../drafts_test.go) lopettaa aliprosessin kesken kirjoituksen ja tarkistaa edellisen vahvistuksen, asetukset ja tietokannan eheyden. Koe ei katkaise virtaa fyysiseltä laitteelta.
+
+## Varmistus ennen päivitystä
+
+Käytä [SQLite Backup APIa](https://sqlite.org/backup.html) tai SQLite-komentorivin `.backup`-toimintoa uuteen yksityiseen kohteeseen. Pelkkä avoimen päätiedoston kopio voi jättää vahvistettuja muutoksia pois. Tarkista kopion eheys ja kokeile palautusta toisessa hakemistossa. Automatisoitu varmistus, palautus toiselle koneelle ja sähkökatkokoe ovat avoimia. WAL ei korvaa varmuuskopiota.

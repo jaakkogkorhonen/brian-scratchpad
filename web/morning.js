@@ -76,7 +76,7 @@
     const headingCopy = el('div');
     headingCopy.append(el('p', 'eyebrow', new Date(date+'T12:00:00').toLocaleDateString('fi-FI',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toLocaleUpperCase('fi')), el('h1', '', 'Aamudaily'), el('p', 'lede', 'Katso mihin jäit, valitse päivän tärkeimmät työt ja varaa niille aikaa.'));
     heading.append(headingCopy);
-    const status = el('span', 'morning-save-status', 'Tallentamattomia muutoksia');
+    const status = el('span', 'morning-save-status', 'Suunnitelma on luonnos');
     status.hidden = true;
     heading.append(status);
     wrap.append(heading);
@@ -84,7 +84,7 @@
     const picker=el('input','calendar-date-input');picker.type='date';picker.value=date;picker.setAttribute('aria-label','Suunnittelupäivä');
     function change(target){
       if(target===date)return;
-      if(status.textContent==='Tallentamattomia muutoksia'&&!status.hidden&&!window.confirm('Vaihda päivää tallentamatta muutoksia?')){picker.value=date;return;}
+
       ctx.changeDate(target);
     }
     picker.onchange=()=>{if(picker.value)change(picker.value)};
@@ -187,14 +187,15 @@
     saveButton.addEventListener('click', async () => {
       saveButton.disabled = true;
       try {
+        const snapshot=JSON.stringify(morning);
         const ok = await ctx.save?.();
-        if (ok) { container.dataset.dirty='no'; status.textContent = 'Tallennettu'; status.hidden = false; setTimeout(() => { status.hidden = true; }, 2500); }
-        else { status.textContent = 'Tallennus ei onnistunut'; status.hidden = false; }
+        if (ok && snapshot===JSON.stringify(morning)) { container.dataset.dirty='no'; status.textContent = 'Tallennettu'; status.hidden = false; setTimeout(() => { status.hidden = true; }, 2500); }
+        else { status.textContent = ok ? 'Uudemmat muutokset ovat luonnoksessa' : 'Tallennus ei onnistunut'; status.hidden = false; }
       } finally { saveButton.disabled = false; }
     });
     footer.append(saveButton); wrap.append(footer); container.append(wrap);
 
-    function markDirty() { container.dataset.dirty='yes'; status.textContent = 'Tallentamattomia muutoksia'; status.hidden = false; }
+    function markDirty() { ctx.stash(); container.dataset.dirty='yes'; status.textContent = 'Suunnitelma on luonnos'; status.hidden = false; }
     updateTotal();
 
   };

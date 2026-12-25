@@ -2,6 +2,10 @@
 
 Tila. Ehdotus. Pääpolku.
 
+## Käyttö ilman Briania
+
+Tarkista tämän päivän aikakriittiset asiat. Valintojen luonnos säilyy SQLitessä. Tallenna tarkistus erikseen. Voit täydentää [tuntikirjausten luonnosta](tuntikirjaukset.md) ilman että siitä tulee lopettamisen ehto.
+
 ## Toimija
 
 Työntekijä omassa työtilassaan.
