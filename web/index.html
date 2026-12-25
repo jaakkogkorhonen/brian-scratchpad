@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="evening.css">
   <script src="morning.js" defer></script>
   <script src="evening.js" defer></script>
+  <script src="catchup.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -24,6 +25,7 @@
         <button class="nav-item active" data-view="home"><span class="nav-icon">◷</span> Päivän näkymä</button>
         <button class="nav-item" data-action="start-day"><span class="nav-icon">☀</span> Aamudaily</button>
         <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span> Kaikki kirjaukset <span class="nav-count" id="open-count">0</span></button>
+        <button class="nav-item" data-view="catchup"><span class="nav-icon">◎</span> Kollegan kanssa</button>
         <button class="nav-item" data-view="meeting"><span class="nav-icon">◌</span> Tapaamisen kirjaus</button>
         <button class="nav-item" data-view="correction"><span class="nav-icon">↗</span> Asiakastiedon tarkistus</button>
         <button class="nav-item" data-action="end-day"><span class="nav-icon">☾</span> Päivän päättäminen</button>
@@ -58,6 +60,26 @@
 
       <section class="view" id="view-morning" hidden></section>
       <section class="view" id="view-day-end" hidden></section>
+
+      <section class="view" id="view-catchup" hidden>
+        <div class="page-heading"><div><p class="eyebrow">CATCHUP</p><h1>Keskustelu kollegan kanssa</h1>
+          <p class="lede">Mitä haluan ottaa puheeksi ja mitä olemme luvanneet toisillemme?</p></div></div>
+        <div class="cu-layout">
+          <div><label class="field-label" for="cu-people">Kenen kanssa tapaat?</label>
+            <select class="line-input" id="cu-people"></select><div id="cu-groups"></div></div>
+          <form id="cu-form" class="form-card">
+            <label for="cu-person">Kollegan nimi tai yksilöivä tunniste</label>
+            <input id="cu-person" class="line-input" required pattern=".*\S.*" autocomplete="off">
+            <label for="cu-kind">Mistä on kyse?</label>
+            <select id="cu-kind" class="line-input"><option value="topic">Ota puheeksi</option><option value="mine">Minä lupasin</option><option value="theirs">Kollega lupasi</option></select>
+            <label for="cu-body">Asia tai sovittu teko</label><textarea id="cu-body" required rows="4" class="body-input"></textarea>
+            <label for="cu-due">Sovittu päivä, jos tiedossa</label><input id="cu-due" class="line-input" type="date">
+            <button type="submit" class="button primary" id="cu-save">Lisää asia</button>
+            <button type="button" class="text-button" id="cu-cancel" hidden>Peruuta muokkaus</button>
+            <p class="work-result">Tallentuu vain tälle laitteelle. Kollegalle ei lähetetä viestiä.</p>
+          </form>
+        </div>
+      </section>
 
       <section class="view" id="view-meeting" hidden>
         <div class="page-heading"><div><p class="eyebrow">ASIAKASTAPAAMISEN KIRJAAMINEN</p><h1>Erottele sovitut asiat ja omat muistiinpanot</h1><p class="lede">Luonnostele ensin paikallisesti. Valitse vasta sitten, mitä tiimi näkee.</p></div></div>

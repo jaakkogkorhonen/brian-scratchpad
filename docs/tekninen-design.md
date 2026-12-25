@@ -131,6 +131,12 @@ Käytä kahta samannimistä tapaamista eri yrityksillä. Tallenna valitulle tapa
 
 Hae kaksi yritystä, joiden tunnuksen numero-osa on sama eri maissa. Tarkista, ettei epäselvää kohdetta valita valmiiksi. Valitse lähteestä varmennettu yritys ja muuta sen nimeä. Lue molemmat uudelleen. Vain valitun yrityksen nimi muuttui.
 
+## Keskustelu kollegan kanssa
+
+[Kollegan kanssa käytävä keskustelu](polut/keskustelu-kollegan-kanssa.md) kokoaa avoimet asiat yli tapaamisrajojen. Kukin asia on oma versioitu paikallinen kirjaus. Kenttä `target` yksilöi keskustelukumppanin käyttäjän antamalla nimellä. Vertailu yhtenäistää kirjainkoon, Unicode-esityksen ja välilyönnit. Eri tunnisteita ei yhdistetä arvaamalla.
+
+Kenttä `kind` erottaa puheenaiheen `topic`, oman lupauksen `mine` ja kollegan lupauksen `theirs`. Aiheen muuttaminen lupaukseksi päivittää samaa kirjausta. Sovittu päivä on vapaaehtoinen. Aamudailyssa kaikki avoimet asiat näkyvät, mutta vain oma lupaus on oma määräaika ja kuuluu iltatarkistukseen. Käsitellyn asian voi avata uudelleen. Polku ei lähetä viestejä eikä siirrä kirjauksia Giteaan tai HubSpotiin.
+
 ## Aamudaily ja päivän päättäminen
 
 [Aamudaily](polut/tyopaivan-aloittaminen.md) tuottaa muokattavan suunnitelman. Eilisen tulos perustuu eilen päivitettyihin valmistuneisiin kirjauksiin ja aiempiin päiväkoosteisiin. Eiliset lupaukset ja esteet ovat tarkistettavia havaintoja. Käyttäjä kirjaa tämän päivän lupaukset, esteet, tapaamiset ja tavoitteet. Käytettävissä oleva aika tarkoittaa tapaamisten jälkeen vapaaksi jääviä minuutteja. Valittujen töiden minuutit vähennetään tästä ajasta. Ylitys näytetään erikseen.

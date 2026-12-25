@@ -22,12 +22,13 @@
   };
   const asDate = (item) => item.updated ? new Date(item.updated) : new Date(0);
   const formatDate = (value) => value ? new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : 'Ei vielä tallennettu';
-  const kindLabel = (kind) => ({ task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
+  const kindLabel = (kind) => ({ topic:'PUHEEKSI', mine:'OMA LUPAUS', theirs:'KOLLEGAN LUPAUS', task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
   function showView(name) {
     state.view = name;
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
-    const labels = { home: 'Päivän näkymä', notes: 'Kaikki kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
+    if(name==='catchup')catchup.render();
+    const labels = { catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Kaikki kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -74,7 +75,7 @@
   }
   function readForm() { return { ...state.current, shared: $('#field-shared').value, due: $('#field-due').value, title: $('#field-title').value.trim(), body: $('#field-body').value, next: $('#field-next').value.trim(), doneWhen: $('#field-done').value.trim() }; }
   function setDirty(dirty) { $('#save-indicator').classList.toggle('dirty', dirty); $('#save-label').textContent = dirty ? 'Tallentamattomia muutoksia' : 'Tallennettu'; }
-  function openItem(item) { setEditor(item); }
+  function openItem(item) { if(item.source==='catchup')catchup.open(item);else setEditor(item); }
   function newNote() { setEditor(baseItem()); }
   async function saveItem(item, options = {}) {
     try {
@@ -90,7 +91,7 @@
   }
   async function markDone(item) { const saved = await saveItem({ ...item, status: item.status === 'done' ? 'open' : 'done' }, { keepEditor: state.view === 'editor' }); if (saved && state.view === 'editor') setEditor(saved, { imported: state.imported }); }
   async function loadState() {
-    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); await loadBrain(); remoteWork(); }
+    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); if(state.view==='catchup')catchup.render(); await loadBrain(); remoteWork(); }
     catch (error) { $('#connection-label').textContent = 'Työtilaa ei saatu avattua'; $('#connection-dot').classList.remove('online'); notice(`Työtilaa ei saatu avattua: ${error.message}`, true); }
   }
   async function loadBrain() {
@@ -205,5 +206,7 @@
   for(const [action,view] of [['start-day','morning'],['end-day','day-end']]){
     $$('[data-action="'+action+'"]').forEach(button=>button.onclick=()=>dailyView(view));
   }
+  const catchup=window.setupCatchup({items:()=>state.items,create:baseItem,show:showView,
+    save:item=>saveItem(item,{keepEditor:true})});
   restoreMeetingDraft(); loadState();
 })();

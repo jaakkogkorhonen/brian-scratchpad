@@ -7,6 +7,7 @@ Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen jo
 | Suunnitella päivän Aamudailyssa eilisen avointen lupausten ja esteiden, kalenterin, käytettävissä olevan ajan ja tavoitteiden perusteella. | [Työpäivän aloittaminen](tyopaivan-aloittaminen.md) |
 | Tarkistaa päivän päätteeksi tälle päivälle erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. | [Työpäivän päättäminen](tyopaivan-paattaminen.md) |
 | Muistaa keskeytyneen työn ja jatkaa toisessa työvälineessä. | [Kesken jääneen työn jatkaminen](kesken-jaaneen-tyon-jatkaminen.md) |
+| Valmistautua keskusteluun, muistaa puheeksi otettavat asiat ja seurata molempien lupauksia. | [Keskustelu kollegan kanssa](keskustelu-kollegan-kanssa.md) |
 | Jakaa asiakkaan kanssa sovitut asiat tiimille ja pitää omat luonnokset erillään. | [Asiakastapaamisen kirjaaminen](asiakastapaamisen-kirjaaminen.md) |
 | Korjata työn aikana löytämäsi virheen yhtiön tiedoissa. | [Asiakastiedon korjaaminen](asiakastiedon-korjaaminen.md) |
 

@@ -13,3 +13,10 @@
 .detail-card select{max-width:100%}
 .detail-card dd{overflow-wrap:anywhere}
 @media(max-width:600px){.plan-row{display:block}}
+.cu-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);align-items:start;gap:24px}
+#cu-form{display:grid;gap:12px}
+#cu-form label{font-weight:600}
+#cu-form .body-input{min-height:110px}
+#cu-groups{overflow-wrap:anywhere;margin-top:18px}
+.cu-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:850px){.cu-layout{grid-template-columns:1fr}}

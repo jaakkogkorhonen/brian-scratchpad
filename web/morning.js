@@ -65,7 +65,7 @@
 
     const allItems = Array.isArray(ctx.items) ? ctx.items : [];
     const openItems = allItems.filter((item) => item.status !== 'done');
-    const deadlines = allItems.filter((item) => item.status !== 'done' && item.kind !== 'meeting' && item.due).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+    const deadlines = allItems.filter((item) => item.status !== 'done' && !['meeting','theirs','topic'].includes(item.kind) && item.due).sort((a, b) => String(a.due).localeCompare(String(b.due)));
     const baseMinutes = Number.isFinite(Number(morning.availableMinutes)) ? Number(morning.availableMinutes) : 0;
     if (!morning.allocations || typeof morning.allocations !== 'object') morning.allocations = {};
     if (!Array.isArray(morning.selected)) morning.selected = [];
@@ -113,7 +113,7 @@
       const row = el('div', 'morning-task-row');
       const check = el('input', 'morning-task-check'); check.type = 'checkbox'; check.checked = morning.selected.includes(id); check.setAttribute('aria-label', `Varaa aikaa työlle ${item.title || 'Nimetön kirjaus'}`);
       const copy = el('div', 'morning-task-copy'); copy.append(el('b', '', item.title || 'Nimetön kirjaus'));
-      const detail = [item.next ? `Seuraavaksi: ${item.next}` : '', item.due && item.kind !== 'meeting' ? `Määräpäivä ${item.due}` : ''].filter(Boolean).join(' · ');
+      const detail = [item.next ? `Seuraavaksi: ${item.next}` : '', item.due && !['meeting','theirs','topic'].includes(item.kind) ? `Määräpäivä ${item.due}` : ''].filter(Boolean).join(' · ');
       if (detail) copy.append(el('small', '', detail));
       const minutes = el('input', 'morning-minutes'); minutes.type = 'number'; minutes.min = '0'; minutes.step = '15'; minutes.inputMode = 'numeric'; minutes.value = morning.allocations[id] ?? ''; minutes.placeholder = 'min'; minutes.setAttribute('aria-label', `Aikaa minuuteissa työlle ${item.title || 'Nimetön kirjaus'}`); minutes.disabled = !check.checked;
       check.addEventListener('change', () => {

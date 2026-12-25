@@ -3,7 +3,7 @@
 function obligations(ctx) {
   const rows = [];
   for (const i of ctx.items) {
-    if (i.kind === 'day' || i.status === 'done') continue;
+    if (['day','topic','theirs'].includes(i.kind) || i.status === 'done') continue;
     const due = i.kind !== 'meeting' && i.due && i.due <= ctx.date;
     rows.push({key:'local:'+i.id+':'+i.version, title:i.title, detail:i.next, due:!!due,
       label:due ? (i.due < ctx.date ? 'Myöhässä' : 'Erääntyy tänään') :
