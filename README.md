@@ -53,7 +53,13 @@ export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
 
 Apuohjelma säilyttää päivitettävän valtuutuksen käyttäjän omassa tiedostossa `~/.config/brian-scratchpad/google/calendar-user.json` oikeuksilla `0600`. Se ei käytä tai korvaa gcloudin kirjautumisia. Jos Google peruu valtuutuksen, suorita yhteyden muodostus uudelleen. Valtuutuksen voi perua Google-tilin yhteyksistä. Paikallinen SQLite-kopio säilyy erikseen.
 
-Aamudaily tarkistaa työpäivän avattaessa ja näkyvillä ollessaan noin viiden minuutin välein. Kun palaat taustalla olleelle välilehdelle, vanhentuneet tiedot tarkistetaan. **Päivitä kalenteri** käynnistää tarkistuksen heti. Käsin valittu päivä pysyy valittuna. Oletuspäivä vaihtuu automaattisesti vain, jos muokkauksia ei ole kesken. **Varmennettu lähdekalenterista** tarkoittaa onnistunutta Google-hakua. Virhetilassa näkyy erikseen välimuistin tila.
+Aamudaily lukee vain paikallista SQLitea. **Päivitä kalenteri** hakee valitun päivän Googlelta ja tallentaa sen paikallisesti. Näet viimeisen onnistuneen haun ajan. Avaaminen, päivän vaihtaminen ja välilehdelle palaaminen eivät käynnistä päivitystä.
+
+### Brianin tietojen käyttäminen
+
+Valitse etusivulta **Tuo Brianin tietoja** ja avaa käsittelemäsi Brianin JSON-tiedosto. Avaa sen jälkeen Aamudaily. Osallistujan alla näkyvät paikalliseen aineistoon täsmäävät tiedot. Tiedot säilyvät seuraavaan käyttökertaan. Sovellus ei lataa koko tietokantaa eikä kirjoita muutoksia takaisin Brianiin.
+
+Paikallinen `POST /api/brian/cache` käyttää samaa istuntotunnistetta kuin muut tallennukset. Se vastaanottaa Goldin `read_entity`-vastauksen kentät, `query`-vastauksen täydennettynä kentällä `entity_type` tai objektin, jonka avaimet ovat Goldin entiteettinimiä ja arvot rivitaulukoita. Käytä rivillä `brian_id`-tunnistetta. Ilman sitä voi täydentää vain yksiselitteisesti tunnistettua olemassa olevaa riviä. Erän enimmäiskoko on 8 MiB. [Tietomalli ja täsmäytys](docs/tekninen-design.md#brianin-paikallinen-tietomalli).
 
 ### Päiväkohtainen tuonti toisesta valtuutetusta asiakkaasta
 

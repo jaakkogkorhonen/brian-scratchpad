@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="morning.css">
   <link rel="stylesheet" href="evening.css">
   <link rel="stylesheet" href="calendar.css">
-  <script src="calendar-schedule.js" defer></script>
   <script src="calendar.js" defer></script>
   <script src="morning.js" defer></script>
   <script src="evening.js" defer></script>
@@ -41,7 +40,7 @@
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
       <section class="view" id="view-home">
-        <div class="page-heading"><div><p class="eyebrow" id="greeting">OMA TYÖTILA</p><h1 id="home-title">Hyvää huomenta</h1><p class="lede" id="home-subtitle">Avaa keskeneräinen työ ja jatka siitä, mihin jäit.</p></div><button class="button secondary" data-action="start-day">Aamudaily</button></div>
+        <div class="page-heading"><div><p class="eyebrow" id="greeting">OMA TYÖTILA</p><h1 id="home-title">Hyvää huomenta</h1><p class="lede" id="home-subtitle">Avaa keskeneräinen työ ja jatka siitä, mihin jäit.</p></div><div><button class="button secondary" data-action="start-day">Aamudaily</button><label class="button secondary" for="brian-json-file">Tuo Brianin tietoja</label><input id="brian-json-file" type="file" accept=".json,application/json" hidden></div></div>
         <div class="home-layout">
           <div class="primary-column">
             <section class="panel work-panel"><div class="panel-heading"><div><h2 id="work-heading">Jatka keskeneräistä työtä</h2><p id="work-description">Viimeisin tulos ja seuraava teko ovat valmiina.</p></div><span class="subtle-count" id="work-total">0 työtä</span></div><div id="work-list" class="work-list"></div></section>

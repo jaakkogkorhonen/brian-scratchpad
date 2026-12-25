@@ -98,6 +98,19 @@
     try { const data = await api('/api/brain'); state.brainEnabled = !!data.enabled; state.brainTasks = Array.isArray(data.tasks) ? data.tasks : []; const select = $('#brain-task'); select.replaceChildren(); state.brainTasks.forEach((task) => { const option = document.createElement('option'); option.value = task.id; option.textContent = task.title || task.id; select.append(option); }); $('#brain-panel').hidden = !state.brainEnabled; }
     catch (_) { state.brainEnabled = false; state.brainTasks=[]; $('#brain-panel').hidden = true; }
   }
+  $('#brian-json-file').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const raw = await file.text();
+      JSON.parse(raw);
+      await api('/api/brian/cache', { method: 'POST', body: raw });
+      notice('Brianin tiedot tallennettiin tälle laitteelle.');
+    } catch (error) {
+      notice(`Brian JSON -tuonti epäonnistui: ${error.message}`, true);
+    }
+  });
   function persistMeetingDraft() { const draft = { title: $('#meeting-title').value, date: $('#meeting-date').value, target: $('#meeting-target').value, private: $('#meeting-private').value, shared: $('#meeting-shared').value, next: $('#meeting-next').value }; sessionStorage.setItem('scratch-meeting-draft', JSON.stringify(draft)); }
   function restoreMeetingDraft() { try { const d = JSON.parse(sessionStorage.getItem('scratch-meeting-draft') || '{}'); $('#meeting-title').value = d.title || ''; $('#meeting-date').value = d.date || dateISO; $('#meeting-target').value = d.target || ''; $('#meeting-private').value = d.private || ''; $('#meeting-shared').value = d.shared || ''; $('#meeting-next').value = d.next || ''; } catch (_) { /* ignore malformed local draft */ } }
   function meetingItem() { return baseItem({ title: $('#meeting-title').value.trim() || 'Tapaamisen jatkotoimi', body: $('#meeting-private').value, next: $('#meeting-next').value.trim(), shared: $('#meeting-shared').value, target: $('#meeting-target').value.trim(), kind: 'meeting', source: 'meeting-draft', due: $('#meeting-date').value, status: 'open' }); }
@@ -183,7 +196,8 @@
       ]);
       if(state.view!==name||request!==dayRequest)return;
       state.items=local.items; state.token=local.token;
-      await loadBrain();
+      state.brainTasks=Array.isArray(local.brainTasks)?local.brainTasks:state.brainTasks;
+      if(name!=='morning') await loadBrain();
       if(state.view!==name||request!==dayRequest)return;
       const prior=local.items.filter(i=>i.updated && localDay(new Date(i.updated))===plan.previous);
       const yesterday={...previous.data,

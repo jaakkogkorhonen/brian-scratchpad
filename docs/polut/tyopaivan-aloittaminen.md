@@ -19,7 +19,7 @@ Kun aloitan työpäivän, haluan sovittaa edellisen työpäivän avoimet lupauks
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
 | Edellisen työpäivän tulos | Tarkistaa paikallisista kirjauksista avoimet työt, lupaukset ja esteet sekä viimeisen tuloksen ja seuraavan teon. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
-| Kalenterin päivänäkymä | Tarkistaa valitun työpäivän tapahtumat pääkalenterista. Päivänäkymä näyttää nimen ja osallistujan nimen sekä täsmällisen `person.email`-osoitteen. | Aamudaily ja SQLite-välimuisti | Tapahtuma luetaan pääkalenterista. Sille ei päätellä projektia eikä myyntitapaamista. | [Kalenterin liitos][kalenteriliitos] |
+| Kalenterin päivänäkymä | Tarkistaa valitun työpäivän tapahtumat paikallisesta kopiosta. Päivänäkymä näyttää nimen ja osallistujan nimen sekä täsmällisen `person.email`-osoitteen. | Aamudaily ja SQLite-välimuisti | Tapahtuma luetaan SQLitestä. Sille ei päätellä projektia eikä myyntitapaamista. | [Kalenterin liitos][kalenteriliitos] |
 | Kollegan asiat | Avaa tapahtuman osallistujan sähköpostiosoitteella kyseisen kollegan aiheet ja lupaukset. | Aamudaily ja Muistilehtiö | Osallistuja kohdistetaan täsmälliseen `person.email`-osoitteeseen. | [Keskustelu kollegan kanssa][kollega] |
 | Käytettävissä oleva aika | Arvioi kalenteritapahtumien väliin jäävän ajan ja sovittaa siihen päivän tavoitteet. | Aamudaily ja Muistilehtiö | Kalenterimerkinnät tulevat päivänäkymästä. | [Paikallinen työ][paikallinen] |
 | Tavoitteet | Kirjaa tai tarkistaa päivän tavoitteet ja vertaa niitä käytettävissä olevaan aikaan. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
@@ -28,7 +28,7 @@ Kun aloitan työpäivän, haluan sovittaa edellisen työpäivän avoimet lupauks
 
 ## Ongelmat
 
-Aamudaily tarkistaa pääkalenterin avattaessa ja näkyvillä ollessaan noin viiden minuutin välein. Jos lähde ei vastaa, tarkista näkyvä varoitus ja paikallisen kopion aika. Muut kalenterit ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy. Tapahtuman otsikkoa, aikaa tai osallistujia ei käytetä projektin tai myyntitapaamisen automaattiseen valintaan. Puuttuvaa tietoa ei täydennetä arvauksella.
+Aamudaily lukee vain SQLitea. Tarkista kopion aika ja valitse tarvittaessa **Päivitä kalenteri**. Etusivun **Tuo Brianin tietoja** tallentaa käsiteltävät rivit paikallisesti. Avaa Aamudaily nähdäksesi täsmäävien osallistujien asiakas- ja projektitiedot. Jos lähde ei vastaa, tarkista näkyvä varoitus ja paikallisen kopion aika. Muut kalenterit ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy. Tapahtuman otsikkoa, aikaa tai osallistujia ei käytetä projektin tai myyntitapaamisen automaattiseen valintaan. Puuttuvaa tietoa ei täydennetä arvauksella.
 
 ## Onnistuminen
 

@@ -50,7 +50,6 @@
     container.append(section);
 
     let latestData = null;
-    let lastAttemptAt = 0;
     let generation = 0;
     let disposed = false;
     let refreshInFlight = false;
@@ -110,6 +109,12 @@
             personHeading.append(catchup);
           }
           person.append(personHeading);
+          const context = Array.isArray(attendee.context) ? attendee.context.filter((line) => typeof line === 'string' && line.trim()) : [];
+          if (context.length) {
+            const contextList = node('ul', 'calendar-attendee-context');
+            context.forEach((line) => contextList.append(node('li', '', line)));
+            person.append(contextList);
+          }
           const topics = Array.isArray(attendee.topics) ? attendee.topics : [];
           const promises = topics.filter((topic) => commitmentKind(topic.kind));
           const openTopics = topics.filter((topic) => !commitmentKind(topic.kind));
@@ -150,78 +155,41 @@
         const data = await ctx.api(urlForDate('GET'), { method: 'GET' });
         if(current!==generation)return;
         renderData(data || {},ctx.plan.verified==='yes'?'verified':'cache',ctx.plan.warning||'');
-        if(data.live && ctx.manualDate)queueMicrotask(()=>refreshCalendar(true));
-        lastAttemptAt = Date.now();
       } catch (error) {
         if(current!==generation)return;
-        lastAttemptAt = Date.now();
         renderData({}, 'cache', error?.message || 'Kalenterin lukeminen epäonnistui.');
       } finally { if(current===generation)refresh.disabled = false; }
     };
-    const refreshCalendar = async (automatic = false) => {
-      if (disposed || !section.isConnected || section.closest('[hidden]') || document.hidden || refreshInFlight) return;
+    const refreshCalendar = async () => {
+      if (disposed || !section.isConnected || section.closest('[hidden]') || refreshInFlight) return;
       refreshInFlight = true;
       const current=++generation;
       refresh.disabled = true;
-      freshness.textContent = automatic ? 'Tarkistetaan lähdekalenteria…' : 'Päivitetään kalenteria…';
+      freshness.textContent = 'Päivitetään kalenteria…';
       try {
-        let result;
-        if(!ctx.manualDate && latestData?.live){
-          const plan=await ctx.api('/api/workday?date='+new Intl.DateTimeFormat('sv-SE').format(new Date()));
-          if(current!==generation||section.closest('[hidden]'))return;
-          if(plan.date!==date){
-            lastAttemptAt=Date.now();
-            if(ctx.canSwitch())ctx.changeDate('');
-            else renderStatus(latestData,'cache','Työpäivä vaihtui. Tallenna suunnitelma ja palaa oletuspäivään.');
-            return;
-          }
-          result=await ctx.api(urlForDate('GET'));
-          if(plan.verified!=='yes'){
-            lastAttemptAt=Date.now();
-            renderData(result,'cache',plan.warning||'Kalenteria ei voitu varmentaa.');
-            return;
-          }
-        }else result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
+        const result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
         if(current===generation) {
-          lastAttemptAt = Date.now();
           renderData(result || {}, 'refresh');
         }
       } catch (error) {
         if(current!==generation)return;
-        lastAttemptAt = Date.now();
         const detail = error?.message || 'Kalenterin päivitys epäonnistui.';
         renderData(error.data && Array.isArray(error.data.events) ? error.data : {}, 'cache', detail);
       } finally { refreshInFlight = false; if(current===generation)refresh.disabled = false; }
     };
-    refresh.addEventListener('click', () => { void refreshCalendar(false); });
+    refresh.addEventListener('click', () => { void refreshCalendar(); });
 
-    const scheduler = window.CalendarSchedule.createCalendarSchedule({
-      now: Date.now,
-      setInterval,
-      clearInterval,
-      periodMs: 30 * 1000,
-      refreshAfterMs: 5 * 60 * 1000,
-      getLastAttemptAt: () => lastAttemptAt,
-      isVisible: () => !document.hidden && !section.closest('[hidden]'),
-      isAttached: () => section.isConnected,
-      refresh: () => refreshCalendar(true),
-    });
-    const onVisibilityChange = () => scheduler.onVisibilityChange();
     const dispose = () => {
       if (disposed) return;
       disposed = true;
       generation += 1;
-      scheduler.dispose();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
       observer?.disconnect();
     };
     const observer = new MutationObserver(() => {
       if (!section.isConnected) dispose();
-      else scheduler.start();
+      // Calendar reads stay local. A Google refresh only follows the button click.
     });
     if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    scheduler.start();
     void load();
   };
 })();

@@ -137,11 +137,17 @@ Hae kaksi yritystä, joiden tunnuksen numero-osa on sama eri maissa. Tarkista, e
 
 Kenttä `kind` erottaa puheenaiheen `topic`, oman lupauksen `mine` ja kollegan lupauksen `theirs`. Aiheen muuttaminen lupaukseksi päivittää samaa kirjausta. Sovittu päivä on vapaaehtoinen. Aamudailyssa kaikki avoimet asiat näkyvät, mutta vain oma lupaus on oma määräaika ja kuuluu iltatarkistukseen. Käsitellyn asian voi avata uudelleen. Polku ei lähetä viestejä eikä siirrä kirjauksia Giteaan tai HubSpotiin.
 
-## Kalenterin automaattinen tarkistus
+## Brianin paikallinen tietomalli
 
-[Google-yhteys](../README.md#suoran-päivityksen-käyttöönotto) lukee käyttäjän pääkalenteria paikallisen päivän alusta seuraavaan keskiyöhön. Oletuspäivän haussa ohitetaan viikonloput ja paikallisesti tunnetut pyhät ennen verkkokutsua. Google-haulla tarkistetaan kunkin mahdollisen työpäivän poissaolot. Koko työpäivän kattava poissaolo siirtää haun sen päättymiseen. Haku rajataan viiteentoista lähdekyselyyn. Onnistunut haku korvaa päivän tiedot SQLite-tapahtumassa. Virhe palauttaa varoituksen ja aikaisemman paikallisen työpäiväarvion.
+Scratchpad tallentaa käyttäjän käsittelemät Gold-rivit SQLiteen avaimella `(entity, brian_id)`. Jokaisella 40 tietotyypillä on oma `gold_<entiteetti>`-näkymä. Kentät seuraavat [Brianin Gold-skeemoja](https://github.com/Gapps-Oy/brian/tree/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core). Generoi ne komennolla `python3 scripts/brian-schema.py /polku/brian`. Sisäkkäiset tiedot säilyvät JSON-muodossa. Tuonti päivittää annetut kentät yhdessä transaktiossa. Puuttuva kenttä säilyy, eksplisiittinen null tyhjentää kentän ja deleted-arvo true poistaa rivin avaimineen. Tuonti ei hae muita rivejä. Suhteet luetaan Goldin viitekentistä.
 
-Kalenterin tarkistus toistuu näkyvässä Aamudailyssa noin viiden minuutin välein. Muokattavaa suunnitelmaa ei vaihdeta kesken kirjoittamisen. Tunnisteapuohjelman määritys ilmaisee, että verkkohaku on mahdollinen. Vain onnistunut haku varmentaa tiedot. Selain ei saa Google-tunnuksia.
+[Täsmäytysavaimet][saannot] indeksoidaan tauluun `brian_keys`. Henkilö ja yhteyshenkilö löytyvät trimmatulla pienaakkosin kirjoitetulla sähköpostilla, projekti ja lasku trimmatulla numerolla. Organisaatiolla tunniste on ensisijainen ja verkkotunnus toissijainen. Maatunnus säilytetään ristiriitojen estämiseksi. Verkkotunnuksen alusta poistetaan www. Pelkkä nimi ei muodosta liitosta. Epäselvä päivitys hylkää koko erän.
+
+Kalenterin osallistujat näkyvät näkymässä `calendar_attendees`. Yksiselitteiset sähköpostiosumat näkyvät näkymässä `calendar_brian_matches`. Osallistujan yhteydessä näytetään henkilön omistamat projektit, myyntimahdollisuudet ja tapaamiset sekä osallistumiset tai yhteyshenkilön organisaatio ja sen projektit ja mahdollisuudet. Tapahtuma ei tällä perusteella muutu myyntitapaamiseksi. Kalenterihavainnosta ei luoda uutta Brianin henkilöä.
+
+## Kalenterin käyttö
+
+[Google-yhteys](../README.md#suoran-päivityksen-käyttöönotto) lukee valitun päivän vain käyttäjän painaessa **Päivitä kalenteri**. Aamudaily avautuu SQLite-tiedoilla ja näyttää kopion ajan. Päivää selattaessa ei käynnistetä verkkohakua eikä ajastinta. Etusivulla käsitelty Gitean paikallinen tehtävälista säilyy SQLitessä erillään Brianin liiketoimintatiedoista.
 
 ## Aamudaily ja päivän päättäminen
 

@@ -82,6 +82,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/state", srv.getState)
 	mux.HandleFunc("POST /api/save", srv.saveItem)
+	mux.HandleFunc("POST /api/brian/cache", srv.cacheGold)
 	installBrain(mux, db, token)
 	installDaily(mux, db, token)
 	installCalendar(mux, db, token)
@@ -152,7 +153,15 @@ func (s *Server) getState(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "database error", http.StatusInternalServerError)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "token": s.token})
+	tasks := json.RawMessage("[]")
+	var snapshot string
+	if err := s.db.QueryRowContext(r.Context(), "SELECT tasks FROM task_snapshot WHERE id=1").Scan(&snapshot); err == nil {
+		tasks = json.RawMessage(snapshot)
+	} else if err != sql.ErrNoRows {
+		http.Error(w, "database error", 500)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"brainTasks": tasks, "items": items, "token": s.token})
 }
 
 func (s *Server) saveItem(w http.ResponseWriter, r *http.Request) {
@@ -265,6 +274,10 @@ CREATE INDEX IF NOT EXISTS idx_items_updated ON items(updated DESC);`); err != n
 		return nil, err
 	}
 	if err := os.Chmod(path, 0600); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := initBrianCache(db); err != nil {
 		db.Close()
 		return nil, err
 	}

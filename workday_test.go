@@ -38,9 +38,8 @@ func TestPlanningDates(t *testing.T) {
 	}
 }
 
-func TestLiveWorkdaySkipsHolidaysThenJumpsLongAbsence(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "private", "calendar.db")
-	db, err := openDB(path)
+func TestWorkdayUsesCachedAbsencesAndNeverFetchesGoogle(t *testing.T) {
+	db, err := openDB(filepath.Join(t.TempDir(), "private", "calendar.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,58 +47,26 @@ func TestLiveWorkdaySkipsHolidaysThenJumpsLongAbsence(t *testing.T) {
 	if err := ensureCalendarSchema(db); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec("INSERT INTO holidays(day) VALUES(?)", "2026-12-25"); err != nil {
+	if _, err := db.Exec("INSERT INTO holidays(day) VALUES(?)", "2027-01-04"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO calendar_events(date,id,title,start_time,end_time,organizer,all_day,attendees) VALUES(?,?,?,?,?,?,?,?)`, "2027-01-05", "ooo", "Away", "2027-01-05", "2027-01-08", "", 1, "[]"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO calendar_absences(date,id) VALUES(?,?)`, "2027-01-05", "ooo"); err != nil {
 		t.Fatal(err)
 	}
 	oldFetch := calendarFetchGoogle
 	t.Cleanup(func() { calendarFetchGoogle = oldFetch })
-	var fetched []string
-	calendarFetchGoogle = func(_ context.Context, date string) ([]GoogleEvent, error) {
-		fetched = append(fetched, date)
-		if date == "2026-12-28" {
-			return []GoogleEvent{{ID: "long-ooo", EventType: "outOfOffice", Start: "2026-12-28", End: "2027-02-01", AllDay: true}}, nil
-		}
-		return []GoogleEvent{}, nil
+	calls := 0
+	calendarFetchGoogle = func(context.Context, string) ([]GoogleEvent, error) {
+		calls++
+		return nil, errors.New("must not be called")
 	}
-	t.Setenv("SCRATCHPAD_CALENDAR_TOKEN_HELPER", "/trusted/calendar-token")
-	mux := http.NewServeMux()
-	installWorkdays(mux, db)
-	r := httptest.NewRequest(http.MethodGet, "/api/workday?date=2026-12-25", nil)
-	r.Host = "127.0.0.1:8765"
-	w := httptest.NewRecorder()
-	mux.ServeHTTP(w, r)
-	if w.Code != http.StatusOK {
-		t.Fatalf("status %d: %s", w.Code, w.Body)
-	}
-	var result map[string]string
-	if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
-		t.Fatal(err)
-	}
-	if result["date"] != "2027-02-01" {
-		t.Fatalf("selected %q, want first day after long absence", result["date"])
-	}
-	if len(fetched) != 2 || fetched[0] != "2026-12-28" || fetched[1] != "2027-02-01" {
-		t.Fatalf("unexpected fetches: %#v", fetched)
-	}
-	if result["verified"] != "yes" {
-		t.Fatalf("successful fresh fetch not marked verified: %#v", result)
-	}
-}
-
-func TestLiveWorkdayWarnsWhenFreshCalendarFetchFails(t *testing.T) {
-	db, err := openDB(filepath.Join(t.TempDir(), "private", "calendar.db"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	oldFetch := calendarFetchGoogle
-	t.Cleanup(func() { calendarFetchGoogle = oldFetch })
-	calendarFetchGoogle = func(context.Context, string) ([]GoogleEvent, error) { return nil, errors.New("offline") }
 	t.Setenv("SCRATCHPAD_CALENDAR_TOKEN_HELPER", "/trusted/calendar-token")
 	mux := http.NewServeMux()
 	installWorkdays(mux, db)
 	r := httptest.NewRequest(http.MethodGet, "/api/workday?date=2027-01-04", nil)
-	r.Host = "127.0.0.1:8765"
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	if w.Code != http.StatusOK {
@@ -109,8 +76,11 @@ func TestLiveWorkdayWarnsWhenFreshCalendarFetchFails(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if result["date"] != "2027-01-04" || result["warning"] == "" || result["verified"] != "" {
-		t.Fatalf("error was hidden: %#v", result)
+	if result["date"] != "2027-01-08" || calls != 0 {
+		t.Fatalf("result=%#v fetches=%d", result, calls)
+	}
+	if result["verified"] != "" || result["warning"] != "" {
+		t.Fatalf("cached result advertised live state: %#v", result)
 	}
 }
 

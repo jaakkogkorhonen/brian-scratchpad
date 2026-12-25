@@ -21,9 +21,10 @@ type calendarTopic struct {
 	Due  string `json:"due"`
 }
 type calendarPerson struct {
-	Email  string          `json:"email"`
-	Name   string          `json:"name"`
-	Topics []calendarTopic `json:"topics"`
+	Context []string        `json:"context,omitempty"`
+	Email   string          `json:"email"`
+	Name    string          `json:"name"`
+	Topics  []calendarTopic `json:"topics"`
 }
 type calendarEvent struct {
 	ID        string           `json:"id"`
@@ -159,6 +160,15 @@ func ensureCalendarSchema(db *sql.DB) error {
 CREATE TABLE IF NOT EXISTS calendar_events(date TEXT NOT NULL,id TEXT NOT NULL,title TEXT NOT NULL,start_time TEXT NOT NULL,end_time TEXT NOT NULL,organizer TEXT NOT NULL,all_day INTEGER NOT NULL,attendees TEXT NOT NULL,PRIMARY KEY(date,id));
 CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS calendar_absences(date TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(date,id),FOREIGN KEY(date,id) REFERENCES calendar_events(date,id) ON DELETE CASCADE);
+CREATE VIEW IF NOT EXISTS calendar_attendees AS
+ SELECT e.date,e.id AS event_id,lower(trim(json_extract(a.value,'$.email'))) AS email,
+ json_extract(a.value,'$.name') AS display_name
+ FROM calendar_events e,json_each(e.attendees) a WHERE trim(json_extract(a.value,'$.email'))<>'';
+CREATE VIEW IF NOT EXISTS calendar_brian_matches AS
+ SELECT a.date,a.event_id,a.email,min(k.entity) AS entity,min(k.brian_id) AS brian_id
+ FROM calendar_attendees a JOIN brian_keys k ON k.field='email' AND k.value=a.email
+ WHERE k.entity IN ('person','contact') GROUP BY a.date,a.event_id,a.email
+ HAVING count(DISTINCT k.entity)=1 AND count(DISTINCT k.brian_id)=1;
 CREATE INDEX IF NOT EXISTS idx_person_email ON items(lower(trim(target))) WHERE status='open' AND kind IN ('topic','mine','theirs');
 CREATE INDEX IF NOT EXISTS idx_calendar_events_date_start ON calendar_events(date,start_time);`)
 	return err
@@ -205,6 +215,16 @@ FROM calendar_events WHERE date=? ORDER BY start_time,id`, date)
 	if err := rows.Close(); err != nil {
 		return calendarResponse{}, err
 	}
+	var emails []string
+	for _, event := range result.Events {
+		for _, p := range event.Attendees {
+			emails = append(emails, normalizeCalendarEmail(p.Email))
+		}
+	}
+	contexts, err := brianContexts(db, emails)
+	if err != nil {
+		return calendarResponse{}, err
+	}
 	for eventIndex := range result.Events {
 		for personIndex := range result.Events[eventIndex].Attendees {
 			person := &result.Events[eventIndex].Attendees[personIndex]
@@ -212,6 +232,7 @@ FROM calendar_events WHERE date=? ORDER BY start_time,id`, date)
 			if email == "" {
 				continue
 			}
+			person.Context = contexts[email]
 			topics, err := db.QueryContext(ctx, `SELECT kind,body,due FROM items
 WHERE status='open' AND kind IN ('topic','mine','theirs') AND lower(trim(target))=?
 ORDER BY updated,id`, email)

@@ -112,6 +112,16 @@ func installBrain(mux *http.ServeMux, db *sql.DB, token string) {
 				tasks = append(tasks, brainMap{"id": v.Task, "title": title, "ref": fmt.Sprintf("brain:%x", sha256.Sum256([]byte(v.Task+"_"+v.Event)))})
 			}
 		}
+		if bin != "" {
+			raw, err := json.Marshal(tasks)
+			if err == nil {
+				_, err = db.ExecContext(r.Context(), "INSERT OR REPLACE INTO task_snapshot VALUES(1,?)", string(raw))
+			}
+			if err != nil {
+				http.Error(w, "task cache unavailable", 500)
+				return
+			}
+		}
 		json.NewEncoder(w).Encode(brainMap{"enabled": bin != "", "tasks": tasks})
 	})
 	mux.HandleFunc("/api/brain/", func(w http.ResponseWriter, r *http.Request) {
