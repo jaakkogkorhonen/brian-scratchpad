@@ -188,13 +188,13 @@
       saveButton.disabled = true;
       try {
         const ok = await ctx.save?.();
-        if (ok) { status.textContent = 'Tallennettu'; status.hidden = false; setTimeout(() => { status.hidden = true; }, 2500); }
+        if (ok) { container.dataset.dirty='no'; status.textContent = 'Tallennettu'; status.hidden = false; setTimeout(() => { status.hidden = true; }, 2500); }
         else { status.textContent = 'Tallennus ei onnistunut'; status.hidden = false; }
       } finally { saveButton.disabled = false; }
     });
     footer.append(saveButton); wrap.append(footer); container.append(wrap);
 
-    function markDirty() { status.textContent = 'Tallentamattomia muutoksia'; status.hidden = false; }
+    function markDirty() { container.dataset.dirty='yes'; status.textContent = 'Tallentamattomia muutoksia'; status.hidden = false; }
     updateTotal();
 
   };

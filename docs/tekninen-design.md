@@ -137,6 +137,12 @@ Hae kaksi yritystä, joiden tunnuksen numero-osa on sama eri maissa. Tarkista, e
 
 Kenttä `kind` erottaa puheenaiheen `topic`, oman lupauksen `mine` ja kollegan lupauksen `theirs`. Aiheen muuttaminen lupaukseksi päivittää samaa kirjausta. Sovittu päivä on vapaaehtoinen. Aamudailyssa kaikki avoimet asiat näkyvät, mutta vain oma lupaus on oma määräaika ja kuuluu iltatarkistukseen. Käsitellyn asian voi avata uudelleen. Polku ei lähetä viestejä eikä siirrä kirjauksia Giteaan tai HubSpotiin.
 
+## Kalenterin automaattinen tarkistus
+
+[Google-yhteys](../README.md#suoran-päivityksen-käyttöönotto) lukee käyttäjän pääkalenteria paikallisen päivän alusta seuraavaan keskiyöhön. Oletuspäivän haussa ohitetaan viikonloput ja paikallisesti tunnetut pyhät ennen verkkokutsua. Google-haulla tarkistetaan kunkin mahdollisen työpäivän poissaolot. Koko työpäivän kattava poissaolo siirtää haun sen päättymiseen. Haku rajataan viiteentoista lähdekyselyyn. Onnistunut haku korvaa päivän tiedot SQLite-tapahtumassa. Virhe palauttaa varoituksen ja aikaisemman paikallisen työpäiväarvion.
+
+Kalenterin tarkistus toistuu näkyvässä Aamudailyssa noin viiden minuutin välein. Muokattavaa suunnitelmaa ei vaihdeta kesken kirjoittamisen. Tunnisteapuohjelman määritys ilmaisee, että verkkohaku on mahdollinen. Vain onnistunut haku varmentaa tiedot. Selain ei saa Google-tunnuksia.
+
 ## Aamudaily ja päivän päättäminen
 
 Suunnittelupäivä on paikallisen päivän kohdalla tai sen jälkeen ensimmäinen työpäivä. Palvelu ohittaa viikonloput, tuodut pyhäpäivät ja välimuistissa olevat Googlen `outOfOffice`-merkinnät, jotka kattavat paikallisen ajan kello 9–16. Osapäiväinen este tai tyhjä kokouslista ei yksin siirrä päivää. Suunnittelupäivän voi valita myös käsin. Edellisen työpäivän haku käyttää samoja sääntöjä taaksepäin. Päivän päättäminen tarkistaa aina kuluvan päivän.

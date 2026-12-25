@@ -35,25 +35,25 @@ Aamudaily käyttää pääkalenterin SQLite-välimuistia. Kalenterin osallistuja
 
 Avaa **Aamudaily**. Työpäivänä näet tämän päivän, viikonloppuna seuraavan työpäivän. Voit vaihtaa suunnittelupäivää ja selata työpäiviä molempiin suuntiin. Kalenteri ja tallennettava suunnitelma vaihtuvat yhdessä. Avaa osallistujan kohdalta **Avaa kollega**. Lisää puheenaihe tai lupaus ja palaa Aamudailyyn. Avoin asia näkyy niissä tapaamisissa, joissa sama sähköpostiosoite on osallistujana. Nimenä tallennetun asian voi kohdistaa muokkaamalla kollegan tunnisteeksi kalenterissa näkyvän sähköpostin.
 
-Paikallinen kopio näkyy heti. Päivitys käyttää [pääkalenterin tapahtumahakua](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) vain lukemiseen. Ilman suoraa yhteyttä nähtävissä ovat aiemmin tuodut päivät. Tarkista kopion aika. Lataamaton päivä ei ole tyhjä kalenteri.
+Haun epäonnistuessa sovellus ilmoittaa, jos käytössä on paikallinen kopio. Päivitys käyttää [pääkalenterin tapahtumahakua](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) vain lukemiseen. Ilman suoraa yhteyttä nähtävissä ovat aiemmin tuodut päivät. Tarkista kopion aika. Lataamaton päivä ei ole tyhjä kalenteri.
 
 ### Suoran päivityksen käyttöönotto
 
 Jos organisaatiolla on jo lukuoikeudellinen tunnisteapuohjelma, aseta `SCRATCHPAD_CALENDAR_TOKEN_HELPER` sen absoluuttiseen polkuun. Ohjelman pitää kirjoittaa vakiotulosteeseen pelkkä lyhytikäinen Google OAuth -käyttötunnus. Palvelin kutsuu ohjelmaa vain päivittäessään tapahtumia. Älä laita tunnuksia selaimeen, lähdekoodiin tai versionhallintaan.
 
-Vaihtoehtoisesti käytä mukana tulevaa apuohjelmaa ja [Google Cloud CLI:n paikallista valtuutusta](https://cloud.google.com/docs/authentication/set-up-adc-local-dev-environment). Tarvitset oman Google Cloud -projektin, jossa Calendar API on käytössä, ja työpöytäsovelluksen OAuth-asiakastiedoston. Säilytä tiedosto repon ulkopuolella. Valitse selaimessa oma työkalenterisi tili. Valtuutus käyttää erillistä asetushakemistoa.
+Mukana tuleva Google OAuth -apuohjelma pyytää vain oikeuden `calendar.events.readonly`. Ota Google Calendar API käyttöön omassa projektissasi ja lataa työpöytäsovelluksen OAuth-asiakastiedosto repon ulkopuolelle. Valitse omassa selaimessasi se Google-tili, jonka pääkalenteria haluat käyttää. Käytä eri Google-tileille eri paikallisia tietohakemistoja.
 
 ```sh
-export SCRATCHPAD_GOOGLE_CONFIG="$HOME/.config/brian-scratchpad/google"
-mkdir -p -m 700 "$SCRATCHPAD_GOOGLE_CONFIG"
-CLOUDSDK_CONFIG="$SCRATCHPAD_GOOGLE_CONFIG" gcloud auth application-default login \
-  --client-id-file="/absolute/path/to/desktop-client.json" \
-  --scopes="https://www.googleapis.com/auth/calendar.events.readonly"
+uv venv "$HOME/.config/brian-scratchpad/calendar-runtime"
+uv pip install --python "$HOME/.config/brian-scratchpad/calendar-runtime/bin/python" google-auth-oauthlib==1.6.0
+scripts/connect-calendar /absolute/path/to/desktop-client.json
 export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
 ./scratchpad
 ```
 
-Aamudaily hakee valitun päivän taustalla, kun apuohjelma on määritetty. **Päivitä kalenteri** tekee uuden haun. Käytä eri Google-tileille eri paikallisia tietohakemistoja. Älä vaihda tiliä saman tietokannan sisällä.
+Apuohjelma säilyttää päivitettävän valtuutuksen käyttäjän omassa tiedostossa `~/.config/brian-scratchpad/google/calendar-user.json` oikeuksilla `0600`. Se ei käytä tai korvaa gcloudin kirjautumisia. Jos Google peruu valtuutuksen, suorita yhteyden muodostus uudelleen. Valtuutuksen voi perua Google-tilin yhteyksistä. Paikallinen SQLite-kopio säilyy erikseen.
+
+Aamudaily tarkistaa työpäivän avattaessa ja näkyvillä ollessaan noin viiden minuutin välein. Kun palaat taustalla olleelle välilehdelle, vanhentuneet tiedot tarkistetaan. **Päivitä kalenteri** käynnistää tarkistuksen heti. Käsin valittu päivä pysyy valittuna. Oletuspäivä vaihtuu automaattisesti vain, jos muokkauksia ei ole kesken. **Varmennettu lähdekalenterista** tarkoittaa onnistunutta Google-hakua. Virhetilassa näkyy erikseen välimuistin tila.
 
 ### Päiväkohtainen tuonti toisesta valtuutetusta asiakkaasta
 

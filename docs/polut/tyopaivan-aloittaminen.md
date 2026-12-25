@@ -28,7 +28,7 @@ Kun aloitan työpäivän, haluan sovittaa edellisen työpäivän avoimet lupauks
 
 ## Ongelmat
 
-Päivänäkymä käyttää pääkalenterin tietoja SQLite-välimuistista. Muut kalenterit ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy. Tapahtuman otsikkoa, aikaa tai osallistujia ei käytetä projektin tai myyntitapaamisen automaattiseen valintaan. Puuttuvaa tietoa ei täydennetä arvauksella.
+Aamudaily tarkistaa pääkalenterin avattaessa ja näkyvillä ollessaan noin viiden minuutin välein. Jos lähde ei vastaa, tarkista näkyvä varoitus ja paikallisen kopion aika. Muut kalenterit ja Muistilehtiöön kirjaamattomat sitoumukset eivät näy. Tapahtuman otsikkoa, aikaa tai osallistujia ei käytetä projektin tai myyntitapaamisen automaattiseen valintaan. Puuttuvaa tietoa ei täydennetä arvauksella.
 
 ## Onnistuminen
 

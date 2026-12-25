@@ -49,15 +49,40 @@
     section.append(header, errorBox, body);
     container.append(section);
 
-    const renderData = (data) => {
+    let latestData = null;
+    let lastAttemptAt = 0;
+    let generation = 0;
+    let disposed = false;
+    let refreshInFlight = false;
+    const renderStatus = (data, origin, failure = '') => {
+      const verified = formatVerified(data?.verifiedAt);
+      const verifiedDetail = verified.replace(/^Varmennettu\s*/, '').replace('Päivää ei ole vielä haettu', 'aikaa ei ilmoitettu');
+      const explicitLive = origin === 'verified';
+      if (failure) {
+        const action = origin === 'refresh' ? 'Päivitys epäonnistui' : 'Kalenterin haku epäonnistui';
+        freshness.textContent = `${action} · ${latestData ? 'näytetään välimuistissa oleva tieto' : 'kalenteritietoa ei ole saatavilla'}`;
+        errorBox.textContent = failure;
+        errorBox.hidden = false;
+      } else if (data?.error) {
+        freshness.textContent = `Kalenterivirhe · ${latestData ? 'näytetään välimuistissa oleva tieto' : 'tietoja ei ole saatavilla'}`;
+        errorBox.textContent = data.error;
+        errorBox.hidden = false;
+      } else {
+        errorBox.hidden = true;
+        if (origin === 'refresh' || explicitLive) freshness.textContent = `Varmennettu lähdekalenterista · ${verifiedDetail}`;
+        else freshness.textContent = `Välimuistissa · ${verifiedDetail}`;
+      }
+    };
+
+    const renderData = (data, origin = 'cache', failure = '') => {
+      if (data && (Array.isArray(data.events) || data.verifiedAt)) latestData = data;
+      const shown = latestData || data || {};
+      renderStatus(shown, origin, failure);
       body.replaceChildren();
-      errorBox.hidden = !data.error;
-      errorBox.textContent = data.error || '';
-      freshness.textContent = formatVerified(data.verifiedAt);
-      const events = Array.isArray(data.events) ? data.events : [];
+      const events = Array.isArray(shown.events) ? shown.events : [];
       if (!events.length) {
         const empty = node('div', 'calendar-empty');
-        empty.append(node('span', 'calendar-empty-mark', '◷'), node('strong', '', data.verifiedAt ? 'Ei tapaamisia tälle päivälle' : 'Kalenteripäivää ei ole ladattu'), node('p', '', (!data.verifiedAt||data.error) ? 'Kalenteria ei saatu luettua. Päivitä tiedot tai tarkista yhteys.' : 'Valitulle päivälle ei löytynyt tapaamisia.'));
+        empty.append(node('span', 'calendar-empty-mark', '◷'), node('strong', '', shown.verifiedAt ? 'Ei tapaamisia tälle päivälle' : 'Kalenteripäivää ei ole ladattu'), node('p', '', (failure || shown.error || !shown.verifiedAt) ? 'Kalenteria ei saatu luettua. Päivitä tiedot tai tarkista yhteys.' : 'Valitulle päivälle ei löytynyt tapaamisia.'));
         body.append(empty);
         return;
       }
@@ -115,38 +140,88 @@
     };
 
     const urlForDate = (method) => `/api/calendar${method === 'POST' ? '/refresh' : ''}?date=${encodeURIComponent(selectedDate)}`;
-    let generation=0;
     const load = async () => {
       const current=++generation;
 
       refresh.disabled = true;
-      body.replaceChildren(node('p', 'calendar-loading', 'Haetaan valitun päivän kalenteria…'));
+      if (!latestData) body.replaceChildren(node('p', 'calendar-loading', 'Haetaan valitun päivän kalenteria…'));
       titleBlock.querySelector('.calendar-caption').textContent = `Kalenteripäivä ${selectedDate}`;
       try {
         const data = await ctx.api(urlForDate('GET'), { method: 'GET' });
         if(current!==generation)return;
-        renderData(data || {});
-        if(data.live) { refresh.disabled=false;refresh.click(); }
-      } catch (error) {
-        if(current!==generation)return;renderData({ events: [], error: error?.message || 'Kalenterin lukeminen epäonnistui.' });
-      } finally { if(current===generation)refresh.disabled = false; }
-    };
-    refresh.addEventListener('click', async () => {
-      const current=++generation;
-      refresh.disabled = true;
-      freshness.textContent = 'Päivitetään…';
-      errorBox.hidden = true;
-      try {
-        const result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
-        if(current===generation)renderData(result || {});
+        renderData(data || {},ctx.plan.verified==='yes'?'verified':'cache',ctx.plan.warning||'');
+        if(data.live && ctx.manualDate)queueMicrotask(()=>refreshCalendar(true));
+        lastAttemptAt = Date.now();
       } catch (error) {
         if(current!==generation)return;
-        if(error.data?.events){renderData(error.data);return;}
-        errorBox.textContent = error?.message || 'Kalenterin päivitys epäonnistui.';
-        errorBox.hidden = false;
-        freshness.textContent = 'Edellisen tiedon tila ei muuttunut';
+        lastAttemptAt = Date.now();
+        renderData({}, 'cache', error?.message || 'Kalenterin lukeminen epäonnistui.');
       } finally { if(current===generation)refresh.disabled = false; }
+    };
+    const refreshCalendar = async (automatic = false) => {
+      if (disposed || !section.isConnected || section.closest('[hidden]') || document.hidden || refreshInFlight) return;
+      refreshInFlight = true;
+      const current=++generation;
+      refresh.disabled = true;
+      freshness.textContent = automatic ? 'Tarkistetaan lähdekalenteria…' : 'Päivitetään kalenteria…';
+      try {
+        let result;
+        if(!ctx.manualDate && latestData?.live){
+          const plan=await ctx.api('/api/workday?date='+new Intl.DateTimeFormat('sv-SE').format(new Date()));
+          if(current!==generation||section.closest('[hidden]'))return;
+          if(plan.date!==date){
+            lastAttemptAt=Date.now();
+            if(ctx.canSwitch())ctx.changeDate('');
+            else renderStatus(latestData,'cache','Työpäivä vaihtui. Tallenna suunnitelma ja palaa oletuspäivään.');
+            return;
+          }
+          result=await ctx.api(urlForDate('GET'));
+          if(plan.verified!=='yes'){
+            lastAttemptAt=Date.now();
+            renderData(result,'cache',plan.warning||'Kalenteria ei voitu varmentaa.');
+            return;
+          }
+        }else result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
+        if(current===generation) {
+          lastAttemptAt = Date.now();
+          renderData(result || {}, 'refresh');
+        }
+      } catch (error) {
+        if(current!==generation)return;
+        lastAttemptAt = Date.now();
+        const detail = error?.message || 'Kalenterin päivitys epäonnistui.';
+        renderData(error.data && Array.isArray(error.data.events) ? error.data : {}, 'cache', detail);
+      } finally { refreshInFlight = false; if(current===generation)refresh.disabled = false; }
+    };
+    refresh.addEventListener('click', () => { void refreshCalendar(false); });
+
+    const scheduler = window.CalendarSchedule.createCalendarSchedule({
+      now: Date.now,
+      setInterval,
+      clearInterval,
+      periodMs: 30 * 1000,
+      refreshAfterMs: 5 * 60 * 1000,
+      getLastAttemptAt: () => lastAttemptAt,
+      isVisible: () => !document.hidden && !section.closest('[hidden]'),
+      isAttached: () => section.isConnected,
+      refresh: () => refreshCalendar(true),
     });
+    const onVisibilityChange = () => scheduler.onVisibilityChange();
+    const dispose = () => {
+      if (disposed) return;
+      disposed = true;
+      generation += 1;
+      scheduler.dispose();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      observer?.disconnect();
+    };
+    const observer = new MutationObserver(() => {
+      if (!section.isConnected) dispose();
+      else scheduler.start();
+    });
+    if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    scheduler.start();
     void load();
   };
 })();

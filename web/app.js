@@ -202,8 +202,8 @@
         }catch(e){notice(e.status===409?'Päivän tiedot muuttuivat muualla. Avaa näkymä uudelleen.':'Tallennus ei onnistunut.',true);return false;}
       };
       const render=name==='morning'?window.renderMorning:window.renderEvening;
-      root.replaceChildren();
-      render(root,{items:state.items,date,data:current.data,yesterday,save,open:openItem,api,plan,changeDate:value=>dailyView('morning',value),catchup:email=>catchup.person(email),
+      root.replaceChildren();root.dataset.dirty="no";
+      render(root,{items:state.items,date,data:current.data,yesterday,save,open:openItem,api,plan,manualDate:!!requested,canSwitch:()=>state.view==='morning'&&root.dataset.dirty!=='yes',changeDate:value=>dailyView('morning',value),catchup:email=>catchup.person(email),
         tasks:state.brainTasks.filter(t=>!local.items.some(i=>i.source===t.ref)),resume:id=>{$('#brain-task').value=id;$('#brain-resume').click();}});
     } catch(e){root.textContent='Päivän tietoja ei voitu avata. Yritä uudelleen.';console.error(e);}
   }
