@@ -32,7 +32,7 @@
 
   window.renderCalendar = function renderCalendar(container, ctx) {
     const date = ctx.date || new Intl.DateTimeFormat('sv-SE').format(new Date());
-    let selectedDate = ctx.calendarDate || date;
+    const selectedDate = date;
     container.replaceChildren();
     const section = node('section', 'panel calendar-panel');
     const header = node('div', 'panel-heading calendar-heading');
@@ -40,14 +40,9 @@
     titleBlock.append(node('h2', '', 'Päivän tapaamiset'), node('p', 'calendar-caption', 'Tapaamisten aiheet ja sovitut jatkotoimet.'));
     const controls = node('div', 'calendar-controls');
     const freshness = node('span', 'calendar-freshness', 'Haetaan päivän tapaamisia…');
-    const dateControls = node('div', 'calendar-date-controls');
-    const dateLabel = node('label', 'calendar-date-label', 'Kalenteripäivä');
-    const dateInput = node('input', 'calendar-date-input'); dateInput.type = 'date'; dateInput.value = selectedDate; dateInput.setAttribute('aria-label', 'Kalenteripäivä'); dateLabel.append(dateInput);
-    const todayButton = node('button', 'button secondary calendar-today', 'Tänään'); todayButton.type = 'button';
     const refresh = node('button', 'button secondary calendar-refresh', 'Päivitä kalenteri');
     refresh.type = 'button';
-    dateControls.append(dateLabel, todayButton);
-    controls.append(dateControls, freshness, refresh);
+    controls.append(freshness, refresh);
     header.append(titleBlock, controls);
     const errorBox = node('div', 'calendar-error'); errorBox.hidden = true;
     const body = node('div', 'calendar-events');
@@ -123,7 +118,7 @@
     let generation=0;
     const load = async () => {
       const current=++generation;
-      ctx.selectCalendarDate(selectedDate);
+
       refresh.disabled = true;
       body.replaceChildren(node('p', 'calendar-loading', 'Haetaan valitun päivän kalenteria…'));
       titleBlock.querySelector('.calendar-caption').textContent = `Kalenteripäivä ${selectedDate}`;
@@ -136,8 +131,6 @@
         if(current!==generation)return;renderData({ events: [], error: error?.message || 'Kalenterin lukeminen epäonnistui.' });
       } finally { if(current===generation)refresh.disabled = false; }
     };
-    dateInput.addEventListener('change', () => { if (!dateInput.value) return; selectedDate = dateInput.value; load(); });
-    todayButton.addEventListener('click', () => { selectedDate = new Intl.DateTimeFormat('sv-SE').format(new Date()); dateInput.value = selectedDate; load(); });
     refresh.addEventListener('click', async () => {
       const current=++generation;
       refresh.disabled = true;

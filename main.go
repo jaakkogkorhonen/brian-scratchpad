@@ -49,6 +49,12 @@ type Server struct {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "import-holidays" {
+		if err := importHolidays(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if len(os.Args) == 3 && os.Args[1] == "import-calendar" {
 		if err := importCalendar(os.Args[2]); err != nil {
 			log.Fatal(err)
@@ -79,6 +85,7 @@ func main() {
 	installBrain(mux, db, token)
 	installDaily(mux, db, token)
 	installCalendar(mux, db, token)
+	installWorkdays(mux, db)
 	static, err := fs.Sub(webFiles, "web")
 	if err != nil {
 		log.Fatal(err)

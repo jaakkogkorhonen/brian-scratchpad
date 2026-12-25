@@ -141,6 +141,11 @@ func replaceCalendarAt(ctx context.Context, db *sql.DB, date string, events []Go
 VALUES(?,?,?,?,?,?,?,?)`, date, event.ID, event.Title, event.Start, event.End, event.Organizer, allDay, string(attendees)); err != nil {
 			return err
 		}
+		if event.EventType == "outOfOffice" {
+			if _, err := tx.ExecContext(ctx, "INSERT INTO calendar_absences(date,id) VALUES(?,?)", date, event.ID); err != nil {
+				return err
+			}
+		}
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO calendar_days(date,verified_at) VALUES(?,?)
 ON CONFLICT(date) DO UPDATE SET verified_at=excluded.verified_at`, date, verifiedAt); err != nil {
@@ -152,6 +157,8 @@ ON CONFLICT(date) DO UPDATE SET verified_at=excluded.verified_at`, date, verifie
 func ensureCalendarSchema(db *sql.DB) error {
 	_, err := db.Exec(`CREATE TABLE IF NOT EXISTS calendar_days(date TEXT PRIMARY KEY,verified_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS calendar_events(date TEXT NOT NULL,id TEXT NOT NULL,title TEXT NOT NULL,start_time TEXT NOT NULL,end_time TEXT NOT NULL,organizer TEXT NOT NULL,all_day INTEGER NOT NULL,attendees TEXT NOT NULL,PRIMARY KEY(date,id));
+CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS calendar_absences(date TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(date,id),FOREIGN KEY(date,id) REFERENCES calendar_events(date,id) ON DELETE CASCADE);
 CREATE INDEX IF NOT EXISTS idx_person_email ON items(lower(trim(target))) WHERE status='open' AND kind IN ('topic','mine','theirs');
 CREATE INDEX IF NOT EXISTS idx_calendar_events_date_start ON calendar_events(date,start_time);`)
 	return err

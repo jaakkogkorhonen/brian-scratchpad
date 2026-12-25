@@ -20,6 +20,7 @@ type GooglePerson struct {
 	Name  string `json:"name"`
 }
 type GoogleEvent struct {
+	EventType string         `json:"eventType,omitempty"`
 	ID        string         `json:"id"`
 	Title     string         `json:"title"`
 	Start     string         `json:"start"`
@@ -47,7 +48,7 @@ func (r rawEvent) event() (GoogleEvent, bool) {
 	if r.Status == "cancelled" || r.EventType == "workingLocation" || r.ID == "" {
 		return GoogleEvent{}, false
 	}
-	e := GoogleEvent{ID: r.ID, Title: r.Summary, Start: r.Start.DateTime, End: r.End.DateTime, Organizer: r.Organizer.Email, Attendees: []GooglePerson{}}
+	e := GoogleEvent{EventType: r.EventType, ID: r.ID, Title: r.Summary, Start: r.Start.DateTime, End: r.End.DateTime, Organizer: r.Organizer.Email, Attendees: []GooglePerson{}}
 	if e.Title == "" {
 		e.Title = "Varattu"
 	}

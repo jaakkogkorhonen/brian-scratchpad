@@ -22,7 +22,7 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 
 ## Kokeile omaa työpäivää
 
-- [Suunnittele päivä Aamudailyssa](docs/polut/tyopaivan-aloittaminen.md). Näe pääkalenterin tapahtumat käyttäjän paikallisen päivän mukaan SQLite-välimuistista sekä eilisen avoimet lupaukset ja esteet. Avaa kollegan asiat tapahtuman osallistujan täsmällisellä sähköpostiosoitteella.
+- [Suunnittele päivä Aamudailyssa](docs/polut/tyopaivan-aloittaminen.md). Näe pääkalenterin tapahtumat valitun työpäivän mukaan SQLite-välimuistista sekä edellisen työpäivän avoimet lupaukset ja esteet. Avaa kollegan asiat tapahtuman osallistujan täsmällisellä sähköpostiosoitteella.
 - [Jatka työtä](docs/polut/kesken-jaaneen-tyon-jatkaminen.md). Hae otsikolla tai sisällöllä, muuta kirjausta ja tallenna. Avaa sivu uudelleen tarkistaaksesi tallennuksen.
 - [Keskustelu kollegan kanssa](docs/polut/keskustelu-kollegan-kanssa.md). Valitse **Kollegan kanssa** ja kirjaa puheenaiheet, omat lupaukset ja kollegan lupaukset erikseen.
 - [Kirjaa tapaaminen](docs/polut/asiakastapaamisen-kirjaaminen.md). Pidä omat havainnot erillään jaettavasta yhteenvedosta.
@@ -33,7 +33,7 @@ Aamudaily käyttää pääkalenterin SQLite-välimuistia. Kalenterin osallistuja
 
 ## Google Kalenteri Aamudailyssa
 
-Avaa **Aamudaily** ja valitse **Kalenteripäivä**. Päivän vaihtaminen selaa tapaamisia muuttamatta aamusuunnitelman päivää. Avaa osallistujan kohdalta **Avaa kollega**. Lisää puheenaihe tai lupaus ja palaa Aamudailyyn. Avoin asia näkyy niissä tapaamisissa, joissa sama sähköpostiosoite on osallistujana. Nimenä tallennetun asian voi kohdistaa muokkaamalla kollegan tunnisteeksi kalenterissa näkyvän sähköpostin.
+Avaa **Aamudaily**. Työpäivänä näet tämän päivän, viikonloppuna seuraavan työpäivän. Voit vaihtaa suunnittelupäivää ja selata työpäiviä molempiin suuntiin. Kalenteri ja tallennettava suunnitelma vaihtuvat yhdessä. Avaa osallistujan kohdalta **Avaa kollega**. Lisää puheenaihe tai lupaus ja palaa Aamudailyyn. Avoin asia näkyy niissä tapaamisissa, joissa sama sähköpostiosoite on osallistujana. Nimenä tallennetun asian voi kohdistaa muokkaamalla kollegan tunnisteeksi kalenterissa näkyvän sähköpostin.
 
 Paikallinen kopio näkyy heti. Päivitys käyttää [pääkalenterin tapahtumahakua](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) vain lukemiseen. Ilman suoraa yhteyttä nähtävissä ovat aiemmin tuodut päivät. Tarkista kopion aika. Lataamaton päivä ei ole tyhjä kalenteri.
 

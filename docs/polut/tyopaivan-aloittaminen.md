@@ -8,18 +8,18 @@ Työntekijä omassa työtilassaan.
 
 ## Tilanne
 
-Työntekijä aloittaa työpäivän Aamudailylla. Päivän suunnittelua varten hän tarkistaa eilisen avoimet lupaukset ja esteet, päivän kalenterin, käytettävissä olevan ajan sekä tavoitteet.
+Työntekijä valmistautuu työpäivään etukäteen tai saman päivän aamuna. Esimerkiksi sunnuntaina hän näkee maanantain suunnitelman, ellei maanantai ole pyhäpäivä tai poissaolopäivä. Päivän suunnittelua varten hän tarkistaa edellisen työpäivän avoimet lupaukset ja esteet, päivän kalenterin, käytettävissä olevan ajan sekä tavoitteet.
 
 ## Tavoite
 
-Kun aloitan työpäivän, haluan sovittaa eilisen avoimet lupaukset ja esteet tämän päivän kalenteriin, käytettävissä olevaan aikaan ja tavoitteisiin, jotta voin suunnitella päivän työt.
+Kun aloitan työpäivän, haluan sovittaa edellisen työpäivän avoimet lupaukset ja esteet suunnittelupäivän kalenteriin, käytettävissä olevaan aikaan ja tavoitteisiin, jotta voin suunnitella päivän työt.
 
 ## Vaiheet
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
-| Eilisen työ | Tarkistaa paikallisista kirjauksista avoimet työt, lupaukset ja esteet sekä viimeisen tuloksen ja seuraavan teon. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
-| Kalenterin päivänäkymä | Tarkistaa käyttäjän paikallisen päivän tapahtumat pääkalenterista. Päivänäkymä näyttää nimen ja osallistujan nimen sekä täsmällisen `person.email`-osoitteen. | Aamudaily ja SQLite-välimuisti | Tapahtuma luetaan pääkalenterista. Sille ei päätellä projektia eikä myyntitapaamista. | [Kalenterin liitos][kalenteriliitos] |
+| Edellisen työpäivän tulos | Tarkistaa paikallisista kirjauksista avoimet työt, lupaukset ja esteet sekä viimeisen tuloksen ja seuraavan teon. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
+| Kalenterin päivänäkymä | Tarkistaa valitun työpäivän tapahtumat pääkalenterista. Päivänäkymä näyttää nimen ja osallistujan nimen sekä täsmällisen `person.email`-osoitteen. | Aamudaily ja SQLite-välimuisti | Tapahtuma luetaan pääkalenterista. Sille ei päätellä projektia eikä myyntitapaamista. | [Kalenterin liitos][kalenteriliitos] |
 | Kollegan asiat | Avaa tapahtuman osallistujan sähköpostiosoitteella kyseisen kollegan aiheet ja lupaukset. | Aamudaily ja Muistilehtiö | Osallistuja kohdistetaan täsmälliseen `person.email`-osoitteeseen. | [Keskustelu kollegan kanssa][kollega] |
 | Käytettävissä oleva aika | Arvioi kalenteritapahtumien väliin jäävän ajan ja sovittaa siihen päivän tavoitteet. | Aamudaily ja Muistilehtiö | Kalenterimerkinnät tulevat päivänäkymästä. | [Paikallinen työ][paikallinen] |
 | Tavoitteet | Kirjaa tai tarkistaa päivän tavoitteet ja vertaa niitä käytettävissä olevaan aikaan. | Muistilehtiö | Ei ulkoista liitäntää. | [Työn tila][tila] |
@@ -32,11 +32,11 @@ Päivänäkymä käyttää pääkalenterin tietoja SQLite-välimuistista. Muut k
 
 ## Onnistuminen
 
-Työntekijällä on päivän suunnitelma, joka huomioi eilisen paikalliset avoimet lupaukset ja esteet, pääkalenterin paikallisen päivän tapahtumat ja osallistujat, käytettävissä olevan ajan sekä tavoitteet.
+Työntekijällä on päivän suunnitelma, joka huomioi edellisen työpäivän paikalliset avoimet lupaukset ja esteet, pääkalenterin valitun työpäivän tapahtumat ja osallistujat, käytettävissä olevan ajan sekä tavoitteet.
 
 ## Esimerkki
 
-Työntekijä tarkistaa Aamudailyssa eilisen avoimet lupaukset ja esteet, katsoo pääkalenterin päivänäkymän, arvioi vapaan työajan ja asettaa päivän tavoitteet. Tapahtuman osallistujan sähköpostiosoitteesta hän voi avata tämän kollegan aiheet ja lupaukset.
+Työntekijä tarkistaa Aamudailyssa edellisen työpäivän avoimet lupaukset ja esteet, katsoo pääkalenterin päivänäkymän, arvioi vapaan työajan ja asettaa päivän tavoitteet. Tapahtuman osallistujan sähköpostiosoitteesta hän voi avata tämän kollegan aiheet ja lupaukset.
 
 ## Oletukset
 

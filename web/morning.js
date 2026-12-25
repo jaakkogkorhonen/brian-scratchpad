@@ -74,12 +74,26 @@
     const wrap = el('div', 'morning-view');
     const heading = el('div', 'page-heading morning-heading');
     const headingCopy = el('div');
-    headingCopy.append(el('p', 'eyebrow', 'PÄIVÄN ALOITUS'), el('h1', '', 'Aamudaily'), el('p', 'lede', 'Katso mihin jäit, valitse päivän tärkeimmät työt ja varaa niille aikaa.'));
+    headingCopy.append(el('p', 'eyebrow', new Date(date+'T12:00:00').toLocaleDateString('fi-FI',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toLocaleUpperCase('fi')), el('h1', '', 'Aamudaily'), el('p', 'lede', 'Katso mihin jäit, valitse päivän tärkeimmät työt ja varaa niille aikaa.'));
     heading.append(headingCopy);
     const status = el('span', 'morning-save-status', 'Tallentamattomia muutoksia');
     status.hidden = true;
     heading.append(status);
     wrap.append(heading);
+    const dates=el('div','calendar-date-controls');
+    const picker=el('input','calendar-date-input');picker.type='date';picker.value=date;picker.setAttribute('aria-label','Suunnittelupäivä');
+    function change(target){
+      if(target===date)return;
+      if(status.textContent==='Tallentamattomia muutoksia'&&!status.hidden&&!window.confirm('Vaihda päivää tallentamatta muutoksia?')){picker.value=date;return;}
+      ctx.changeDate(target);
+    }
+    picker.onchange=()=>{if(picker.value)change(picker.value)};
+    for(const [text,target] of [['Edellinen työpäivä',ctx.plan.previous],['Seuraava työpäivä',ctx.plan.next],['Palaa oletuspäivään','']]){
+      const button=el('button','button secondary small',text);button.onclick=()=>change(target);dates.append(button);
+    }
+    dates.prepend(picker);wrap.append(dates);
+    wrap.append(el('p','work-result','Suunnitelma ja tapaamiset koskevat valittua päivää. Oletus huomioi viikonloput, tallennetut pyhäpäivät ja tiedossa olevat poissaolot.'));
+
 
     const grid = el('div', 'morning-grid');
     const main = el('div', 'morning-main');
@@ -89,24 +103,24 @@
     main.append(calendar);
     window.renderCalendar(calendar,ctx);
     const yesterdayPanel = el('section', 'panel morning-panel');
-    yesterdayPanel.append(el('div', 'panel-heading', 'Eilisen tulos'));
+    yesterdayPanel.append(el('div', 'panel-heading', 'Edellinen työpäivä · '+new Date(ctx.plan.previous+'T12:00:00').toLocaleDateString('fi-FI')));
     const yesterday = ctx.yesterday || {};
     const yBody = String(yesterday.body || yesterday.completed || yesterday.result || '').trim();
     const yNext = String(yesterday.next || '').trim();
     if (!yBody && !yNext) {
-      yesterdayPanel.append(el('p', 'morning-empty-copy', 'Eilisen päätöksestä ei löytynyt tallennettua tulosta.'));
+      yesterdayPanel.append(el('p', 'morning-empty-copy', 'Edelliseltä työpäivältä ei ole kirjattua tulosta.'));
     } else {
       if (yBody) { yesterdayPanel.append(el('p', 'morning-yesterday-body', yBody)); }
       if (yNext) { const next = el('p', 'work-next'); const label = el('b', '', 'Seuraavaksi: '); next.append(label, document.createTextNode(yNext)); yesterdayPanel.append(next); }
     }
-    for (const [label,lines] of [['Eiliset lupaukset',yesterday.morning?.promises],['Eiliset esteet',yesterday.morning?.blockers]]) {
+    for (const [label,lines] of [['Edellisen työpäivän lupaukset',yesterday.morning?.promises],['Edellisen työpäivän esteet',yesterday.morning?.blockers]]) {
       if(lines?.length)yesterdayPanel.append(el('p','',label+' · '+lines.filter(Boolean).join(' · ')));
     }
     main.append(yesterdayPanel);
 
     const openPanel = el('section', 'panel morning-panel');
     const openHead = el('div', 'panel-heading');
-    const openTitle = el('div'); openTitle.append(el('h2', '', 'Avoimet työt'), el('p', '', 'Valitse työt, joille varaat aikaa tänään.'));
+    const openTitle = el('div'); openTitle.append(el('h2', '', 'Avoimet työt'), el('p', '', 'Valitse työt, joille varaat aikaa.'));
     openHead.append(openTitle, el('span', 'subtle-count', `${openItems.length} työtä`)); openPanel.append(openHead);
     const taskRows = el('div', 'morning-task-list');
     const taskById = new Map(openItems.map((item) => [String(item.id), item]));
@@ -145,7 +159,7 @@
 
     const timePanel = el('section', 'panel morning-panel time-panel');
     const timeHead = el('div', 'panel-heading'); const timeTitle = el('div'); timeTitle.append(el('h2', '', 'Ajan käyttö'), el('p', '', 'Varaa aikaa vain valituille töille.')); timeHead.append(timeTitle); timePanel.append(timeHead);
-    const availableLabel = el('label', 'field-label', 'Käytettävissä tänään, minuuttia');
+    const availableLabel = el('label', 'field-label', 'Käytettävissä, minuuttia');
     const available = el('input', 'line-input'); available.type = 'number'; available.id='morning-available';availableLabel.htmlFor=available.id; available.min = '0'; available.step = '15'; available.value = baseMinutes ? String(baseMinutes) : ''; available.placeholder = 'Esimerkiksi 360'; availableLabel.htmlFor = 'morning-available-minutes'; available.id = 'morning-available-minutes';
     const total = el('div', 'morning-time-total');
     const updateTotal = () => {

@@ -167,32 +167,35 @@
       (a.due||'9999').localeCompare(b.due||'9999'));
   }
   const localDay = d => new Intl.DateTimeFormat('sv-SE').format(d);
-  let calendarDate;
-  async function dailyView(name) {
+  let dayRequest=0;
+  async function dailyView(name,requested='') {
+    const request=++dayRequest;
     showView(name);
     const root = $('#view-'+name);
-    root.textContent='Haetaan tämän päivän tiedot…';
-    const now=new Date(),date=localDay(now);
-    now.setDate(now.getDate()-1);
+    root.textContent='Haetaan päivän tiedot…';
+    const todayKey=localDay(new Date());
     try {
+      const plan=name==='morning' ? await api('/api/workday?date='+(requested||todayKey)+(requested?'&exact=1':'')) : {date:todayKey,previous:todayKey};
+      const date=plan.date;
+      if(request!==dayRequest||state.view!==name)return;
       const [current,previous,local]=await Promise.all([
-        api('/api/daily?date='+date),api('/api/daily?date='+localDay(now)),api('/api/state')
+        api('/api/daily?date='+date),api('/api/daily?date='+plan.previous),api('/api/state')
       ]);
-      if(state.view!==name)return;
+      if(state.view!==name||request!==dayRequest)return;
       state.items=local.items; state.token=local.token;
       await loadBrain();
-      if(state.view!==name)return;
-      const prior=local.items.filter(i=>i.updated && localDay(new Date(i.updated))===localDay(now));
+      if(state.view!==name||request!==dayRequest)return;
+      const prior=local.items.filter(i=>i.updated && localDay(new Date(i.updated))===plan.previous);
       const yesterday={...previous.data,
         body:prior.filter(i=>i.kind==='day'||i.status==='done').map(i=>[i.title,i.body].filter(Boolean).join(' · ')).join(' • '),
         next:prior.filter(i=>i.status!=='done'||i.kind==='day').map(i=>i.next).filter(Boolean).join(' • ')};
       const save=async()=>{
-        if(localDay(new Date())!==date){notice('Päivä vaihtui. Avaa näkymä uudelleen.',true);return false;}
+        if(name==='day-end' && localDay(new Date())!==date){notice('Päivä vaihtui. Avaa näkymä uudelleen.',true);return false;}
         try{
           const next=structuredClone(current);
           if(name==='day-end')next.data.evening.savedAt=new Date().toISOString();
           const saved=await api('/api/daily',{method:'POST',body:JSON.stringify(next)});
-          current.version=saved.version; selectedToday=saved.data.morning?.selected||[]; renderHome();
+          current.version=saved.version; if(date===localDay(new Date()))selectedToday=saved.data.morning?.selected||[]; renderHome();
           if(name==='day-end')current.data.evening.savedAt=saved.data.evening.savedAt;
           notice(name==='morning'?'Päivän suunnitelma tallennettu tälle laitteelle.':'Tarkistus tallennettu tälle laitteelle.');
           return true;
@@ -200,7 +203,7 @@
       };
       const render=name==='morning'?window.renderMorning:window.renderEvening;
       root.replaceChildren();
-      render(root,{items:state.items,date,data:current.data,yesterday,save,open:openItem,api,calendarDate,selectCalendarDate:value=>{calendarDate=value;},catchup:email=>catchup.person(email),
+      render(root,{items:state.items,date,data:current.data,yesterday,save,open:openItem,api,plan,changeDate:value=>dailyView('morning',value),catchup:email=>catchup.person(email),
         tasks:state.brainTasks.filter(t=>!local.items.some(i=>i.source===t.ref)),resume:id=>{$('#brain-task').value=id;$('#brain-resume').click();}});
     } catch(e){root.textContent='Päivän tietoja ei voitu avata. Yritä uudelleen.';console.error(e);}
   }
