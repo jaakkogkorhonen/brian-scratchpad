@@ -1,0 +1,209 @@
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const state = { items: [], token: '', current: null, baseline: null, view: 'home', brainTasks: [], brainEnabled: false, imported: false };
+  const today = new Date();
+  const dateISO = new Intl.DateTimeFormat('sv-SE').format(today);
+  const dateText = new Intl.DateTimeFormat('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' }).format(today);
+  $('#today-label').textContent = new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short' }).format(today);
+  $('#day-end-date').textContent = dateText;
+  $('#meeting-date').value = dateISO;
+  const escapeText = (value) => String(value || '');
+  const notice = (message, error = false) => { const el = $('#notice'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false; clearTimeout(notice.timer); notice.timer = setTimeout(() => { el.hidden = true; }, 3600); };
+  const api = async (path, options = {}) => {
+    const headers = { ...(options.headers || {}) };
+    if (options.body) headers['Content-Type'] = 'application/json';
+    if (state.token) headers['X-Scratchpad'] = state.token;
+    const response = await fetch(path, { ...options, headers });
+    let data = {};
+    try { data = await response.json(); } catch (_) { /* empty response */ }
+    if (!response.ok) { const error = new Error(data.message || data.error || `Pyyntö epäonnistui (${response.status})`); error.status = response.status; error.data = data; throw error; }
+    return data;
+  };
+  const asDate = (item) => item.updated ? new Date(item.updated) : new Date(0);
+  const formatDate = (value) => value ? new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : 'Ei vielä tallennettu';
+  const kindLabel = (kind) => ({ task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
+  function showView(name) {
+    state.view = name;
+    $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
+    $$('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
+    const labels = { home: 'Päivän näkymä', notes: 'Kaikki kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', 'day-end': 'Päivän päätös' };
+    $('#crumb-current').textContent = labels[name] || labels.home;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function sortedOpen() { return state.items.filter((item) => item.status !== 'done').sort((a, b) => asDate(b) - asDate(a)); }
+  function renderHome() {
+    const open = planned(); if (!dayPanel.hidden) startDay();
+    $('#open-count').textContent = open.length;
+    $('#work-total').textContent = `${open.length} ${open.length === 1 ? 'työ' : 'työtä'}`;
+    const nowHour = new Date().getHours();
+    $('#home-title').textContent = nowHour < 11 ? 'Hyvää huomenta' : nowHour < 17 ? 'Hyvää päivää' : 'Hyvää iltaa';
+    const list = $('#work-list'); list.replaceChildren();
+    if (!open.length) { list.append(empty('✓', 'Ei paikallisia keskeneräisiä töitä', 'Luo uusi kirjaus, niin löydät sen täältä myöhemmin.', 'Uusi kirjaus', () => newNote())); }
+    open.slice(0, 5).forEach((item, index) => {
+      const row = document.createElement('article'); row.className = 'work-item';
+      const num = document.createElement('span'); num.className = 'work-number'; num.textContent = '•';
+      const content = document.createElement('div'); const h = document.createElement('h3'); h.textContent = item.title || 'Nimetön kirjaus'; content.append(h);
+      const body = document.createElement('p'); body.className = 'work-result'; body.textContent = item.body || 'Ei vielä kirjattua tulosta'; content.append(body);
+      if (item.next) { const next = document.createElement('p'); next.className = 'work-next'; const b = document.createElement('b'); b.textContent = 'Seuraavaksi: '; next.append(b, document.createTextNode(item.next)); content.append(next); }
+      const btn = document.createElement('button'); btn.className = 'open-arrow'; btn.setAttribute('aria-label', `Avaa ${item.title || 'kirjaus'}`); btn.textContent = '›'; btn.addEventListener('click', () => openItem(item)); row.append(num, content, btn); list.append(row);
+    });
+    const priorities = $('#priority-list'); priorities.replaceChildren();
+    if (!open.length) { const p = document.createElement('p'); p.className = 'work-result'; p.textContent = 'Ei vielä valittuja painopisteitä.'; priorities.append(p); }
+    open.slice(0, 3).forEach((item) => { const row = document.createElement('div'); row.className = 'priority-row'; const check = document.createElement('button'); check.className = 'priority-check'; check.title = 'Merkitse valmiiksi'; check.setAttribute('aria-label', `Merkitse valmiiksi: ${item.title}`); check.addEventListener('click', () => markDone(item)); const text = document.createElement('div'); const title = document.createElement('b'); title.textContent = item.next || item.title || 'Seuraava teko'; const sub = document.createElement('small'); sub.textContent = item.title || 'Oma työ'; text.append(title, sub); row.append(check, text); priorities.append(row); });
+  }
+  function empty(icon, title, description, buttonLabel, onClick) { const box = document.createElement('div'); box.className = 'empty-state'; const sym = document.createElement('span'); sym.textContent = icon; const h = document.createElement('b'); h.textContent = title; const p = document.createElement('p'); p.textContent = description; box.append(sym, h, p); if (buttonLabel) { const b = document.createElement('button'); b.className = 'button secondary'; b.textContent = buttonLabel; b.addEventListener('click', onClick); box.append(b); } return box; }
+  function renderNotes() {
+    const q = $('#search-input').value.trim().toLocaleLowerCase('fi'); const filter = $('#filter-select').value;
+    const items = state.items.filter((i) => (filter === 'all' || (filter === 'done' ? i.status === 'done' : i.status !== 'done')) && (!q || [i.title, i.body, i.next, i.doneWhen, i.target, i.shared].some((v) => String(v || '').toLocaleLowerCase('fi').includes(q)))).sort((a, b) => asDate(b) - asDate(a));
+    const list = $('#notes-list'); list.replaceChildren();
+    if (!items.length) { list.append(empty('⌕', q ? 'Ei osumia' : 'Kirjauksia ei vielä ole', q ? 'Kokeile toista hakusanaa.' : 'Aloita kirjaamalla havainto, seuraava teko ja valmistumisehto.', q ? '' : 'Uusi kirjaus', () => newNote())); return; }
+    items.forEach((item) => { const row = document.createElement('article'); row.className = 'note-row'; const copy = document.createElement('div'); const h = document.createElement('h2'); h.textContent = item.title || 'Nimetön kirjaus'; const body = document.createElement('p'); body.textContent = item.body || 'Ei vielä tuloskuvausta'; copy.append(h, body); if (item.next) { const n = document.createElement('p'); n.className = 'note-next'; n.textContent = `Seuraavaksi: ${item.next}`; copy.append(n); } const actions = document.createElement('div'); actions.className = 'note-actions'; const pill = document.createElement('span'); pill.className = `kind-pill${item.status === 'done' ? ' done' : ''}`; pill.textContent = item.status === 'done' ? 'VALMIS' : kindLabel(item.kind); const b = document.createElement('button'); b.className = 'button secondary'; b.textContent = 'Avaa'; b.addEventListener('click', () => openItem(item)); actions.append(pill, b); row.append(copy, actions); list.append(row); });
+  }
+  function baseItem(overrides = {}) { return { id: '', title: '', body: '', next: '', doneWhen: '', source: 'scratchpad', kind: 'task', shared: '', target: '', previous: '', status: 'open', updated: '', version: 0, due: '', ...overrides }; }
+  function setEditor(item, options = {}) {
+    state.current = structuredClone(item); state.baseline = structuredClone(item); state.imported = item.kind==='task' && item.source.startsWith('brain:');
+    $('#shared-block').hidden = item.kind !== 'meeting';
+    $('#field-shared').value = item.shared || '';
+    $('#field-due').value = item.due || ''; $('#field-title').value = item.title || ''; $('#field-body').value = item.body || ''; $('#field-next').value = item.next || ''; $('#field-done').value = item.doneWhen || '';
+    $('#editor-kind-pill').textContent = kindLabel(item.kind); $('#editor-kind-pill').classList.toggle('done', item.status === 'done'); $('#editor-date').textContent = item.updated ? `Päivitetty ${formatDate(item.updated)}` : 'Uusi luonnos'; $('#edit-time').textContent = item.updated ? formatDate(item.updated) : 'Ei vielä tallennettu';
+    $('#complete-button').textContent = item.status === 'done' ? '↶ Avaa uudelleen' : '✓ Merkitse valmiiksi';
+    const details = $('#detail-list'); details.replaceChildren(); [['Tila', item.status === 'done' ? 'Valmis' : 'Kesken'], ['Kohde', item.target || 'Ei kohdistettu'], ['Lähde', item.source || 'Oma kirjaus'], ['Tunniste', item.id || 'Luodaan tallennettaessa'], ['Versio', item.version || 'Uusi']].forEach(([key, value]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = key; const dd = document.createElement('dd'); dd.textContent = String(value); d.append(dt, dd); details.append(d); });
+    $('#brain-panel').hidden = !state.brainEnabled; $('#checkpoint-panel').hidden = !state.imported || !state.brainEnabled; $('#checkpoint-message').textContent=''; $('#brain-info').replaceChildren();
+    setDirty(!item.id); showView('editor');
+  }
+  function readForm() { return { ...state.current, shared: $('#field-shared').value, due: $('#field-due').value, title: $('#field-title').value.trim(), body: $('#field-body').value, next: $('#field-next').value.trim(), doneWhen: $('#field-done').value.trim() }; }
+  function setDirty(dirty) { $('#save-indicator').classList.toggle('dirty', dirty); $('#save-label').textContent = dirty ? 'Tallentamattomia muutoksia' : 'Tallennettu'; }
+  function openItem(item) { setEditor(item); }
+  function newNote() { setEditor(baseItem()); }
+  async function saveItem(item, options = {}) {
+    try {
+      const saved = await api('/api/save', { method: 'POST', body: JSON.stringify(item) });
+      const index = state.items.findIndex((i) => i.id && i.id === saved.id); if (index >= 0) state.items[index] = saved; else state.items.unshift(saved);
+      if (!options.keepEditor) setEditor(saved, { imported: state.imported }); else { state.current = structuredClone(saved); state.baseline = structuredClone(saved); }
+      renderHome(); renderNotes(); notice('Tallennettu tälle laitteelle.'); return saved;
+    } catch (error) {
+      if (error.status === 409) notice('Kirjausta muutettiin muualla. Päivitä näkymä ja vertaa muutoksia ennen tallennusta.', true);
+      else notice(`Tallennus ei onnistunut: ${error.message}`, true);
+      return null;
+    }
+  }
+  async function markDone(item) { const saved = await saveItem({ ...item, status: item.status === 'done' ? 'open' : 'done' }, { keepEditor: state.view === 'editor' }); if (saved && state.view === 'editor') setEditor(saved, { imported: state.imported }); }
+  async function loadState() {
+    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); await loadBrain(); remoteWork(); }
+    catch (error) { $('#connection-label').textContent = 'Työtilaa ei saatu avattua'; $('#connection-dot').classList.remove('online'); notice(`Työtilaa ei saatu avattua: ${error.message}`, true); }
+  }
+  async function loadBrain() {
+    try { const data = await api('/api/brain'); state.brainEnabled = !!data.enabled; state.brainTasks = Array.isArray(data.tasks) ? data.tasks : []; const select = $('#brain-task'); select.replaceChildren(); state.brainTasks.forEach((task) => { const option = document.createElement('option'); option.value = task.id; option.textContent = task.title || task.id; select.append(option); }); $('#brain-panel').hidden = !state.brainEnabled; }
+    catch (_) { state.brainEnabled = false; $('#brain-panel').hidden = true; }
+  }
+  function persistMeetingDraft() { const draft = { title: $('#meeting-title').value, date: $('#meeting-date').value, target: $('#meeting-target').value, private: $('#meeting-private').value, shared: $('#meeting-shared').value, next: $('#meeting-next').value }; sessionStorage.setItem('scratch-meeting-draft', JSON.stringify(draft)); }
+  function restoreMeetingDraft() { try { const d = JSON.parse(sessionStorage.getItem('scratch-meeting-draft') || '{}'); $('#meeting-title').value = d.title || ''; $('#meeting-date').value = d.date || dateISO; $('#meeting-target').value = d.target || ''; $('#meeting-private').value = d.private || ''; $('#meeting-shared').value = d.shared || ''; $('#meeting-next').value = d.next || ''; } catch (_) { /* ignore malformed local draft */ } }
+  function meetingItem() { return baseItem({ title: $('#meeting-title').value.trim() || 'Tapaamisen jatkotoimi', body: $('#meeting-private').value, next: $('#meeting-next').value.trim(), shared: $('#meeting-shared').value, target: $('#meeting-target').value.trim(), kind: 'meeting', source: 'meeting-draft', due: $('#meeting-date').value, status: 'open' }); }
+  function previewMeeting() { persistMeetingDraft(); if (!$('#meeting-shared').value.trim()) { notice('Kirjoita ensin tiimille tarkoitettu sovittu asia.', true); return; } $('#preview-meeting-title').textContent = $('#meeting-title').value.trim() || 'Tapaamisen yhteenveto'; $('#preview-meeting-target').textContent = [$('#meeting-target').value.trim() || 'Tapaamista ei ole valittu', $('#meeting-date').value].filter(Boolean).join(' · '); $('#preview-meeting-body').textContent = $('#meeting-shared').value.trim(); $('#meeting-preview-card').hidden = false; $('#meeting-preview-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  function meetingPivot() { persistMeetingDraft(); const item = meetingItem(); item.kind = 'task'; item.title = item.next || item.title; item.body = [item.body, item.shared ? `Tiimille sovittu: ${item.shared}` : ''].filter(Boolean).join('\n\n'); item.shared = ''; item.target = ''; setEditor(item); notice('Luonnos säilyi. Muokkaa sitä nyt omaksi jatkotehtäväksi.'); }
+  async function saveMeetingDraft() { persistMeetingDraft(); const item = meetingItem(); item.title = item.title || 'Tapaamisen muistiinpanot'; const saved = await saveItem(item); if (saved) { sessionStorage.removeItem('scratch-meeting-draft'); $('#meeting-preview-card').hidden = true; showView('notes'); } }
+  async function saveDay() { const completed = $('#end-completed').value.trim(); const next = $('#end-next').value.trim(); if (!completed && !next) { notice('Kirjaa päivän tulos tai seuraava teko ennen tallennusta.', true); return; } const item = baseItem({ title: `Päivän päätös · ${dateText}`, body: completed, next, doneWhen: $('#end-done').value.trim(), kind: 'day', due: dateISO, status: 'done' }); const saved = await saveItem(item); if (saved) { $('#end-completed').value = ''; $('#end-next').value = ''; $('#end-done').value = ''; showView('home'); } }
+  function previewCorrection() {
+    const company = $('#corr-company').value.trim(), country = $('#corr-country').value, source = $('#corr-source').value.trim(), field = $('#corr-field').value.trim(), oldValue = $('#corr-old').value.trim(), newValue = $('#corr-new').value.trim();
+    const card = $('#comparison-card'); card.replaceChildren();
+    if (![company, country, source, field, oldValue, newValue].every(Boolean)) { const error = document.createElement('div'); error.className = 'comparison-warning'; error.textContent = 'Täytä yritys, maa, lähdeviite, kenttä sekä nykyinen ja ehdotettu arvo.'; card.append(error); return; }
+    const head = document.createElement('span'); head.className = 'comparison-head'; head.textContent = 'EHDOTETTU MUUTOS'; const name = document.createElement('h2'); name.className = 'comparison-company'; name.textContent = company; const meta = document.createElement('p'); meta.className = 'comparison-detail'; meta.textContent = `${country} · ${field}`; card.append(head, name, meta);
+    if (oldValue === newValue) { const warning = document.createElement('p'); warning.className = 'comparison-warning'; warning.textContent = 'Arvot ovat samat. Tarkista lähde ennen kuin jatkat.'; card.append(warning); }
+    const values = document.createElement('div'); values.className = 'compare-values'; [[`Nykyinen ${field}`, oldValue], ['', '→'], [`Ehdotettu ${field}`, newValue]].forEach(([label, value], i) => { if (i === 1) { const arrow = document.createElement('span'); arrow.className = 'compare-arrow'; arrow.textContent = value; values.append(arrow); } else { const box = document.createElement('div'); box.className = 'compare-value'; const small = document.createElement('small'); small.textContent = label; const strong = document.createElement('b'); strong.textContent = value; box.append(small, strong); values.append(box); } }); card.append(values);
+    const ref = document.createElement('p'); ref.className = 'compare-source'; ref.textContent = `Lähdeviite: ${source}`; card.append(ref); const warning = document.createElement('div'); warning.className = 'comparison-warning'; warning.textContent = 'Tämä on paikallinen vertailu. Tarkista yritys suoraan lähdejärjestelmästä ja tee korjaus siellä omalla asiakkaallasi.'; card.append(warning);
+    const save = document.createElement('button');
+    save.className = 'button secondary';
+    save.textContent = 'Tallenna vertailu tälle laitteelle';
+    save.onclick = async () => {
+      save.disabled = true;
+      const result = await saveItem(baseItem({kind:'customer',title:company+' · '+field, target:company, previous:oldValue, body:country+' · '+field+' · '+oldValue+' → '+newValue+'\nLähde: '+source, next:'Tarkista muutos lähdejärjestelmässä.'}));
+      save.disabled = !!result;
+    };
+    card.append(save);
+  }
+  $$('.nav-item').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
+  $$('[data-action="back"]').forEach((button) => button.addEventListener('click', () => showView('notes')));
+  $$('[data-action="start-day"]').forEach((button) => button.addEventListener('click', () => { showView('home'); startDay(); notice('Päivän aloitus: valitse tärkein seuraava teko ja avaa työ jatkettavaksi.'); }));
+  $$('[data-action="end-day"]').forEach((button) => button.addEventListener('click', () => {endDay(); showView('day-end');}));
+  $$('[data-action="new-task"]').forEach((button) => button.addEventListener('click', newNote));
+  $('#new-note-button').addEventListener('click', newNote); $('#notes-new-button').addEventListener('click', newNote);
+  $('#search-input').addEventListener('input', renderNotes); $('#filter-select').addEventListener('change', renderNotes); $('#refresh-button').addEventListener('click', loadState);
+  ['#field-title', '#field-body', '#field-next', '#field-done', '#field-due', '#field-shared'].forEach((selector) => $(selector).addEventListener('input', () => { setDirty(true); state.current = readForm(); }));
+  $('#save-button').addEventListener('click', async () => { const saved = await saveItem(readForm(), { keepEditor: true }); if (saved) setEditor(saved, { imported: state.imported }); });
+  $('#complete-button').addEventListener('click', async () => { const item = readForm(); item.status = item.status === 'done' ? 'open' : 'done'; const saved = await saveItem(item, { keepEditor: true }); if (saved) setEditor(saved, { imported: state.imported }); });
+  $('#save-day-button').addEventListener('click', saveDay);
+  ['#meeting-title', '#meeting-date', '#meeting-target', '#meeting-private', '#meeting-shared', '#meeting-next'].forEach((selector) => $(selector).addEventListener('input', () => { $('#meeting-preview-card').hidden=true; persistMeetingDraft(); }));
+  $('#meeting-preview').addEventListener('click', previewMeeting); $('#close-meeting-preview').addEventListener('click', () => { $('#meeting-preview-card').hidden = true; }); $('#meeting-pivot').addEventListener('click', meetingPivot); $('#meeting-save-draft').addEventListener('click', saveMeetingDraft);
+  $('#meeting-cancel').addEventListener('click', () => { sessionStorage.removeItem('scratch-meeting-draft'); ['#meeting-title', '#meeting-target', '#meeting-private', '#meeting-shared', '#meeting-next'].forEach((s) => { $(s).value = ''; }); $('#meeting-date').value = dateISO; $('#meeting-preview-card').hidden = true; notice('Paikallinen luonnos tyhjennettiin. Tapaamista ei muutettu.'); });
+  $$('#view-correction input, #view-correction select').forEach(field=>field.addEventListener('input',()=>$('#comparison-card').replaceChildren()));
+  $('#correction-preview').addEventListener('click', previewCorrection);
+  $('#brain-resume').addEventListener('click', async () => { const beforeView=state.view,beforeItem=state.current; const task = $('#brain-task').value; if (!task) { notice('Valitse ensin työtilan tehtävä.', true); return; } try { const data = await api('/api/brain/resume', { method: 'POST', body: JSON.stringify({ task }) }); const imported = baseItem({ ...data.item, source: data.item.source || 'brain', status: data.item.status || 'open' }); if (state.view!==beforeView || state.current!==beforeItem) return; const action = data.action || data.item.next || 'Ei kirjattua seuraavaa tekoa'; setEditor(imported, { imported: true }); const info = $('#brain-info'); info.replaceChildren(); const verified = document.createElement('p'); verified.textContent = `Varmennettu: ${data.verified || 'aikaa ei ilmoitettu'} · Odottavia kirjauksia: ${Number(data.pending) || 0}`; const next = document.createElement('p'); next.textContent = `Jatkotoimi: ${action}`; info.append(verified, next); notice('Työn paikallinen kopio avattiin. Muutokset eivät synkronoidu automaattisesti.'); } catch (error) { notice(`Työtä ei voitu avata: ${error.message}`, true); } });
+  $('#brain-checkpoint').addEventListener('click', async () => { const item = readForm(); const payload = { kind:item.kind, source:item.source, body: item.body, next: item.next }; try { const data = await api('/api/brain/checkpoint', { method: 'POST', body: JSON.stringify({ item: payload }) }); $('#checkpoint-message').textContent = data.message || 'Jatkotoimi tallennettu yksityiseen Giteaan.'; notice(data.message); } catch (error) { $('#checkpoint-message').textContent = error.message; notice(`Jatkotoimea ei voitu tallentaa: ${error.message}`, true); } });
+  // Daily planning remains local. Only the explicit checkpoint action writes to Gitea.
+  const dayPanel = document.createElement('section');
+  dayPanel.className = 'panel start-day';
+  dayPanel.hidden = true;
+  $('.home-layout').before(dayPanel);
+  const remotePanel = document.createElement('section');
+  remotePanel.className = 'panel remote-panel';
+  remotePanel.hidden = true;
+  $('.work-panel').after(remotePanel);
+  function node(tag, text, cls) {
+    const n = document.createElement(tag); n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function remoteWork() {
+    remotePanel.replaceChildren(node('h2','Jatka Giteaan tallennettua työtä'),
+      node('p','Yksityisen muistivaraston paikalliset kopiot. Avaa tehtävä tarkistaaksesi varmennusajan.', 'work-result'));
+    remotePanel.hidden = !state.brainTasks.length;
+    for (const task of state.brainTasks) {
+      const btn = node('button',task.title,'remote-task');
+      btn.addEventListener('click', () => {
+        $('#brain-task').value = task.id;
+        $('#brain-resume').click();
+      });
+      remotePanel.append(btn);
+    }
+  }
+  const planKey = 'muistilehtio-priority-' + dateISO;
+  function planned() {
+    const focus = localStorage.getItem(planKey);
+    return sortedOpen().sort((a,b) => Number(b.id===focus)-Number(a.id===focus) ||
+      (a.due||'9999').localeCompare(b.due||'9999'));
+  }
+  function startDay() {
+    dayPanel.hidden = false;
+    dayPanel.replaceChildren(node('h2','Mistä aloitat tänään?'));
+    const last = state.items.find(i => i.kind==='day' && i.next);
+    if (last) dayPanel.append(node('p','Viimeisin päivän päätös · '+last.next, 'work-next'));
+    const work = planned();
+    if (!work.length) dayPanel.append(node('p','Avaa työ Giteasta tai kirjaa päivän ensimmäinen tehtävä.', 'work-result'));
+    for (const item of work) {
+      const row = node('div','','plan-row');
+      const open = node('button',item.title,'remote-task');
+      open.onclick = () => openItem(item);
+      const info = node('div','');
+      info.append(open,node('p',(item.due ? 'Määräpäivä '+new Date(item.due+'T12:00:00').toLocaleDateString('fi-FI') : 'Ei määräpäivää')+' · '+(item.next || 'Seuraava teko puuttuu'),'work-result'));
+      const active = localStorage.getItem(planKey)===item.id;
+      const focus = node('button',active?'✓ Päivän tärkein':'Valitse tärkeimmäksi','button secondary small');
+      focus.onclick = () => { if(active) localStorage.removeItem(planKey); else localStorage.setItem(planKey,item.id); renderHome(); startDay(); };
+      row.append(info,focus);dayPanel.append(row);
+    }
+    const add = node('button','Uusi tehtävä','text-button'); add.onclick = () => newNote();dayPanel.append(add);
+  }
+  const recap = node('div','','daily-recap');
+  $('#day-end-date').after(recap);
+  function endDay() {
+    recap.replaceChildren();
+    const updated = state.items.filter(i=>i.kind!=='day' && new Date(i.updated).toDateString()===new Date().toDateString());
+    for (const [label, rows] of [['Tänään valmistuneet',updated.filter(i=>i.status==='done')],['Tänään käsitellyt ja vielä avoimet',updated.filter(i=>i.status!=='done')],['Muut avoimet työt', planned().filter(i=>!updated.includes(i))]]) {
+      recap.append(node('h3',label));
+      if (!rows.length) recap.append(node('p','Ei kirjauksia.', 'work-result'));
+      for (const item of rows) recap.append(node('p',item.title+' · '+(item.status==='done'?item.body:item.next||item.body),'work-result'));
+    }
+  }
+  restoreMeetingDraft(); loadState();
+})();

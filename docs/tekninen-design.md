@@ -131,7 +131,26 @@ Käytä kahta samannimistä tapaamista eri yrityksillä. Tallenna valitulle tapa
 
 Hae kaksi yritystä, joiden tunnuksen numero-osa on sama eri maissa. Tarkista, ettei epäselvää kohdetta valita valmiiksi. Valitse lähteestä varmennettu yritys ja muuta sen nimeä. Lue molemmat uudelleen. Vain valitun yrityksen nimi muuttui.
 
+## Paikallinen selainversio
+
+[Asennus ja käyttäjän ohje](../README.md) kuvaa ajettavan version. Seuraava vertailu erottaa paikallisen toteutuksen tavoitetilasta. Go-palvelu tarjoaa HTML:n samasta osoitteesta kuin paikalliset toiminnot. Selain lukee työtilan käynnistyksessä. Haku ja luonnoksen muokkaus tapahtuvat selaimessa. SQLite tallentaa kirjauksen ja sen version samassa tapahtumassa. Virhe vanhalla versiolla jättää tietokannan ennalleen.
+
+| Toiminto | Toteutus | Raja |
+|---|---|---|
+| [Työpäivän aloittaminen](polut/tyopaivan-aloittaminen.md) | Avoimet työt, määräajat ja päivän painopisteet. | Näkymä perustuu paikallisiin tietoihin. |
+| [Työpäivän päättäminen](polut/tyopaivan-paattaminen.md) | Päivän tulokset ja seuraava teko tallennetaan päiväkoosteeseen. | Tallennus omaan SQLiteen ei muuta yhtiön tietoja. |
+| Kesken jääneen työn jatkaminen | Paikalliset kirjaukset sekä valinnainen Gitean tehtävän avaus ja jatkotoimen lähetys. | Gitean lista käyttää olemassa olevan ytimen paikallista hakua. Se ei ole koko kehityssalkun luettelo. |
+| Tapaamisen kirjaaminen ja asiakastiedon korjaaminen | Käyttäjä valitsee sisällön ja tarkistaa ehdotuksen paikallisesti. | Sovellus ei sisällä Brianin tai HubSpotin verkkoliitäntää. |
+
+### Paikallisen asiakkaan sopimus
+
+Selain hakee kirjaukset ja käynnistyskohtaisen tunnisteen pyynnöllä `GET /api/state`. Tallennus käyttää pyyntöä `POST /api/save` ja otsaketta `X-Scratchpad`. Uusi kirjaus saa palvelimelta avaimen ja version. Muokkaukseen kuuluu luettu versio. Ristiriita palauttaa tilan `409`.
+
+Gitean yhteys valitaan käynnistyksessä. Selain ei voi vaihtaa suoritettavaa ohjelmaa tai osoittaa omaa tietovarastoa. `GET /api/brain` luettelee paikalliset tehtävät. `POST /api/brain/resume` sitoo luetun tehtävän ja etäversion paikalliseen lähdeviitteeseen. `POST /api/brain/checkpoint` muodostaa saman tapahtumatunnisteen samasta tehtävästä, pohjaversiosta ja sisällöstä. Uusinta saa uuden pyyntötunnisteen. Vain varmennettu kuitti osoittaa etätallennuksen.
+
 ## Toteuman vertailu
+
+Seuraava taulukko kuvaa aiempaa Mac-pilottia ennen selainversion toteutusta.
 
 | Polku | Pilotin havainto | Tavoitteesta puuttuu |
 |---|---|---|
