@@ -1,0 +1,56 @@
+# Kesken jääneen työn jatkaminen
+
+Tila. Ehdotus. Pääpolku.
+
+## Toimija
+
+Työntekijä omassa työtilassaan. [Luvitusmatriisi][matriisi] ja [luvitusmalli][luvitus] koskevat Brianista haettavaa tietoa.
+
+## Tilanne
+
+Työ keskeytyy tai työpäivä päättyy. Työntekijä haluaa palata asiaan myös eri työvälineellä ilman vanhaa keskustelua.
+
+## Tavoite
+
+Kun palaan tehtävään, haluan nähdä viimeisen tuloksen ja seuraavan teon, jotta voin jatkaa selvittämättä kaikkea uudelleen.
+
+## Vaiheet
+
+| Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
+|---|---|---|---|---|
+| Haku | Etsii asiaa omin sanoin tai avaa keskeneräiset työt. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
+| Rajaus | Valitsee työn tai kirjaa uuden havainnon ilman kohdistusta. | Muistilehtiö | Ei kutsua. | [Työn tila][tila] |
+| Kirjaus | Kirjaa tuloksen, lähteen, seuraavan teon ja valmistumisehdon. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
+| Katko | Tarkistaa kopion ajan. Jättää kirjauksen paikalliseen jonoon ja palaa yhteyden jälkeen. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
+| Ristiriita | Vertaa toisen asiakkaan muutosta omaan tekstiinsä ja valitsee säilytettävän sisällön. | Muistilehtiö | Ei kutsua. | [Tallennus][tallennus] |
+| Jatkaminen | Avaa tallennetun työn toisessa asiakkaassa ja tarkistaa seuraavan teon. | Muistilehtiö | Ei kutsua. | [Jatkamisen koe][koe] |
+
+## Ongelmat
+
+[Pilotissa](../tekninen-design.md#toteuman-vertailu) tekninen tunniste peitti työn sisällön. Paikallisesta kopiosta puuttui ensin valmistumisehto. Molemmat havainnot koskivat jatkamista.
+
+## Onnistuminen
+
+Toinen asiakas näyttää saman varmennetun jatkotoimen ja valmistumisehdon kerran myös katkon jälkeen.
+
+## Esimerkki
+
+Asiantuntija kirjaa tarkistaneensa istuntoasetukset. Seuraavana aamuna hän näkee tehtävänä verrata avoimen istunnon päättymistä uuteen kirjautumiseen. Tehtävän avaaminen ei aja testiä.
+
+## Oletukset
+
+Selaimella ja avustajalla pääsee samaan työtilaan. Tämän osoittaa jatkamisen koe kahdessa käyttäjän sovelluksessa.
+
+## Tarvittava tieto
+
+[Työn tila][tila] riittää. Polku ei tarvitse goldin kenttiä.
+
+## Testit
+
+[Jatkamisen koe][koe] määrittelee odotetun tuloksen. Polun omaa automatisoitua käyttöliittymätestiä ei ole tässä repossa.
+
+[tila]: ../tekninen-design.md#työn-tila
+[tallennus]: ../tekninen-design.md#tallennus-ja-uusinta
+[koe]: ../tekninen-design.md#jatkamisen-koe
+[luvitus]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/luvitus.md
+[matriisi]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/luvitus.yaml

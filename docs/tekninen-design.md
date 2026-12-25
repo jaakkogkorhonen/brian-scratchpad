@@ -1,0 +1,142 @@
+# Scratchpadin tekninen suunnitelma
+
+Tila. Ehdotus. Suunnitelma soveltaa [Brianin design-periaatteita][design] ja [toimintaohjetta][ohje] työntekijän Muistilehtiöön. [Käyttäjän polut](polut/README.md) määrittävät tarvittavat toiminnot.
+
+## Tarkoitus ja rajaus
+
+Työntekijä löytää kesken jääneen työn, kirjaa seuraavan teon ja julkaisee valitsemansa tiedon sen omistavaan järjestelmään. Onnistuminen näkyy siinä, että työn voi avata toisessa asiakkaassa ilman keskusteluhistoriaa ja tiimi löytää sovitun asian oikealta tapaamiselta.
+
+Muistilehtiö säilyttää lyhyet omasanaiset faktat ja työskentelyn tilan. Kun luonnoksesta kehittyy yhteistä materiaalia tai alkuperäinen ilmaisu on tärkeä, asiakas ehdottaa sopivaa kohdetta ja säilyttää viitteen. Tekstin pituudesta ei päätellä käyttöoikeutta. Sisäinen kokous ilman myyntitapaamista jää tämän HubSpot-polun ulkopuolelle.
+
+## Design-periaatteet
+
+- Käyttäjä näkee ensin työn aiheen, viimeisen tuloksen, seuraavan teon ja valmistumisehdon. Tekniset avaimet kuuluvat lisätietoihin.
+- Haku kohdistuu käyttäjän sallittuun aineistoon. Lähteen sisältö käsitellään tietona. Kirjattu teksti ei käynnistä toimintoa.
+- Työn tilan tallentaminen ja yrityksen tietojen julkaisu ovat eri tapahtumia. Käyttäjä päättää masterin muutoksesta omassa asiakkaassaan.
+- Johdettu indeksi voidaan rakentaa uudelleen. Yhdelle tiedolle säilyy yksi omistaja.
+- Uusi kenttä edellyttää käyttäjän tarvetta. Uutta hyväksyjäroolia ei synny polusta.
+
+## Arkkitehtuurin yleiskuva
+
+```mermaid
+flowchart TD
+    U[Työntekijä] --> C[Selain tai avustaja]
+    C --> A[Scratchpadin sovitin]
+    A --> G[Go-ydin]
+    G --> L[(Paikallinen SQLite ja jono)]
+    G --> R[(Työtilan yksityinen Gitea)]
+    C -->|Luku käyttäjänä| B[Brian MCP]
+    B --> Q[(Luvitettu gold)]
+    C -->|Käyttäjän valitsema muutos| M[Oma MCP-asiakas]
+    M -->|Luku ja kirjoitus| H[HubSpot]
+    H -.->|Tapaamisten lukupolku puuttuu| Q
+```
+
+Katkoviiva kuvaa suunniteltua lähdeketjua. Brianin lähdesovitin lukee muutokset bronzeen, mallinnus tuottaa silverin kautta goldin. Scratchpad ei kirjoita näihin kerroksiin.
+
+## Komponentit ja vastuut
+
+| Komponentti | Vastuu | Rajapinta |
+|---|---|---|
+| Selain ja avustaja | Haku, esikatselu, valinta ja tallennuksen tila. | Sama sovitinsopimus kummallekin. |
+| Paikallinen sovitin | Tarkistaa viestin ja rajaa työtilan. | Versioitu JSON. Nykyinen kuljetus on prosessin vakiosyöte ja tuloste. |
+| Itsenäinen Go-ydin | Kirjaa tapahtumat, tarkistaa version ja palauttaa kuitin. | Ei riippuvuutta tietystä avustajasta tai orkestrointityökalusta. |
+| SQLite | Rakentaa hakuindeksin ja vertailee luvitettuja ehdokkaita erillisessä tilapäisessä kannassa. | Ehdokkaat poistuvat vertailun päättyessä. |
+| Yksityinen Gitea | Säilyttää työtilan varmennetut tapahtumat ja versiot. | Käyttäjän rajattu tietovarasto erillään julkisesta lähdekoodista. |
+| Brian | Hakee liiketoimintatiedot ja ehdottaa kohdetta. | [Brianin polut][polut] ja käyttöoikeudet. |
+| Käyttäjän oma MCP-asiakas | Lukee masterin, näyttää muutoksen ja kirjoittaa käyttäjän päätöksellä. | Kohdejärjestelmän oma liitäntä. |
+
+### Selainkäyttö
+
+Ehdotus on tarjota HTML ja paikallinen sovitin samasta vain tämän laitteen osoitteesta. Käynnistin avaa käyttäjän selaimen. Paikallinen palvelu tarkistaa istunnon, sallitun alkuperän ja kirjoituspyynnön aitouden. Selain ei saa Git-tunnuksia, komentotulkkia eikä suoraa pääsyä tietokantaan. Staattinen HTML-vienti näyttää kopion ajan ja toimii lukutilassa.
+
+Sovitin tuntee operaatiot `resume`, `capture`, `checkpoint`, `close`, `match` ja `publish_proposal`. Viimeinen tuottaa ehdotuksen. Avoimien töiden luettelointi tarvitsee ydinhaun tuomisen sovittimeen. Ehdotettu `list_open` palauttaa sallitut otsikot, jatkotoimet ja ajat sivutettuna. Asiakas tarkistaa tuen ennen kutsua. Yhden kortin virhe ei tyhjennä muita kortteja.
+
+## Työn tila
+
+| Tieto | Omistaja | Näkyminen |
+|---|---|---|
+| Työtila, tehtävä ja istunto | Scratchpad | Työtilan nimi näkyy aina. Avaimet ovat lisätiedoissa. |
+| Havainto, seuraava teko ja valmistumisehto | Työntekijä | Tehtäväkortin pääsisältö. Puuttuva tieto merkitään tuntemattomaksi. |
+| Lähdeviite, lähdeversio ja havaintoaika | Lähdejärjestelmä | Historiallinen havainto erotetaan juuri tarkistetusta tiedosta. |
+| Viimeinen varmennus ja odottavat kirjaukset | Paikallinen asiakas | Kortin oma varmennusaika ja jonon laajuus näytetään erikseen. |
+| Jaettava yhteenveto | Työntekijä ja julkaisun jälkeen master | Vain valittu teksti lähetetään. Omat ajatukset ja koko keskustelu jäävät pois. |
+| Julkaisukuitti | Kohdejärjestelmä | Scratchpad säilyttää kohdeviitteen, ajan ja tuloksen. |
+
+## Tallennus ja uusinta
+
+Pyyntö yksilöidään kentällä `request_id`. Kirjoitus sitoo kentät `workspace_id`, `task_id`, `session_id`, `event_id`, `expected_version` ja `payload` tunnistettuun käyttäjään. Sama tapahtuma säilyttää tunnisteensa uusinnassa. Sama tunniste eri sisällöllä hylätään. Aiemmin vahvistettu sama tapahtuma palauttaa alkuperäisen kuitin. Uusi tapahtuma vanhalla versiolla avaa vertailun. Suljettu istunto ei vastaanota uusia kirjauksia.
+
+Yhteyskatkossa pysyvä paikallinen jono säilyttää julkaisemattoman työn. Indeksin uudelleenrakennus ei saa poistaa jonoa. Käyttäjä näkee viimeisen varmennusajan ja odottavat muutokset. Yhteyden palatessa oikeudet tarkistetaan tapahtumittain ennen lähetystä. Oikeuden menetys estää suojatun tiedon näyttämisen ja synkronoinnin. Masterin muutosta ei lähetetä automaattisesti jonosta.
+
+## Tapaamisen kohdistus
+
+[Asiakastapaamisen kirjaaminen](polut/asiakastapaamisen-kirjaaminen.md) käyttää olemassa olevaa [myyntitapaamista][skeema]. [Masterimääritys][masterit] nimeää HubSpotin. [HubSpotin tapaamisrajapinta][hubspot] erottaa sisäiset muistiinpanot osallistujien kuvauksesta.
+
+| Käyttö | HubSpot | Brianin gold tai ehdotus |
+|---|---|---|
+| Otsikko ja alkuaika | `hs_meeting_title`, `hs_meeting_start_time` | `sales_meeting.name`, `sales_meeting.starts_at` [täsmäytyssääntöjen][saannot] mukaan. |
+| Tapaamisen tunnistus | Tapaamisen oma `id` oikealla HubSpot-tilillä. | `sources.source` ja `sources.source_id` valitusta HubSpot-viitteestä. `brian_id` yksilöi goldin rivin. |
+| Asiakas | Tapaamisen liitos yritykseen. | Asiakaskenttä puuttuu. Tarkista liitos HubSpotista. |
+| Tiimille julkaistava teksti | `meetings.hs_internal_meeting_notes` | Ei nykyistä kenttää. Ehdollinen laajennus on `sales_meeting.internal_notes`. |
+| Osallistujille tarkoitettu kuvaus | `hs_meeting_body` | Ei sisäisen tekstin kohde. |
+
+Ensisijainen ratkaisu on julkaista HubSpotin olemassa olevaan kenttään. Käyttäjä voi avata sisäisen merkinnän lähteestä. Tämä ei edellytä tekstin kopioimista goldiin. Jos polku edellyttää itse tekstin hakua Brianilla, ehdotettu kenttä on valinnainen `STRING`, lähteenä vain HubSpot. Puuttuva arvo pysyy tyhjänä. Kalenterikuvaus ei korvaa sitä. Ennen lisäämistä tarkistetaan [luvitusmatriisin][matriisi] kaikki kentät kattavat säännöt, luokittelu ja näkyvyys. Skeema, lähdekartta, omistajuus, luvitus ja testit muuttuvat yhdessä Brianissa.
+
+[HubSpotin lähdeadapterin kysymykset][adapteri] koskevat lukua ja liitoksia. [Polkujen tarvitsemat goldin kentät][kentat] ovat erillinen keskustelu. Näillä viitteillä ei väitetä, että muistiinpanokentästä olisi päätetty.
+
+## Täsmäytys
+
+[Asiakastiedon korjaaminen](polut/asiakastiedon-korjaaminen.md) vertaa [yrityksen][yritys] kenttiä `business_id`, `vat_id`, `domain` ja lähdeviitteitä. SQLite saa vain luvitetun haun ehdokkaat. Eri maa sulkee pois varman tunnusosuman. Puuttuva maa vaatii lähteen tarkistuksen. Nimi tai verkkotunnus voi rajata ehdokkaita. Tapaamisen otsikko, aika ja osallistujat eivät yksin osoita yritystä. Jos oikeaa tapaamista ei löydy, säilytetään luonnos. Uutta tapaamista ei luoda uusinnan sivuvaikutuksena.
+
+## Julkaisu ja tarkistus
+
+Käyttäjän asiakas lukee valitun tietueen ja näyttää kohteen, näkyvyyden sekä nykyisen ja ehdotetun arvon rinnakkain. Tapaamisella se muodostaa vanhasta sisällöstä ja valitusta lisäyksestä yhden esikatseltavan lopputuloksen. Muut kentät jätetään pois päivityksestä.
+
+Käyttäjän valinnan jälkeen asiakas tarkistaa lähteen uudelleen. Muuttunut sisältö palauttaa vertailuun. Asiakas päivittää valitun tietueen ja lukee sen takaisin. Jos vastaus katoaa, asiakas lukee ensin kohteen. Kun tulos jo täsmää, se kuittaa onnistumisen. Epäselvässä tilanteessa käyttäjä näkee erot ennen uutta yritystä. Scratchpadin tapahtumatunniste ei takaa ulkoisen rajapinnan kertakirjoitusta. Ilman ehdollista päivitystä luku ja kirjoitus voivat kilpailla.
+
+## Tunnistus, havainnointi ja palautuminen
+
+Brian käyttää käyttäjän identiteettiä ja [luvitusmallia][luvitus]. Sovitin ei hyväksy pyynnöstä väitettä käyttäjän oikeuksista. Projektisuodatin ei eristä käyttäjiä. Työtilat ja lukijaryhmät erotetaan myös tallennuksessa. Lokissa riittävät operaation laji, pyyntötunniste, kesto ja tulosluokka. Muistiinpanot ja liiketoimintarivit jätetään pois.
+
+Poisto hausta ei tyhjennä Git-historiaa, vientikopioita tai varmistuksia. Käyttöoikeuden päättyessä palvelin estää pääsyn, asiakas eristää odottavan jonon ja paikalliskopiot käsitellään työtilan säilytysohjeen mukaan. Palautuksessa verrataan tapahtumia, viitteitä, poistoja ja avoimia töitä ennen indeksin avaamista.
+
+## Sopimuskokeet
+
+### Jatkamisen koe
+
+Katkaise yhteys tallennuksen vastauksen aikana. Uusi sama kirjaus ja avaa työ toisella asiakkaalla tyhjästä indeksistä. Yksi tapahtuma, sama kuitti ja alkuperäinen valmistumisehto osoittavat onnistumisen. Estä yhden kortin luku ja tarkista, että muut sallitut työt avautuvat.
+
+### Tapaamisen koe
+
+Käytä kahta samannimistä tapaamista eri yrityksillä. Tallenna valitulle tapaamiselle ennestään sisäinen merkintä ja erillinen osallistujakuvaus. Peruuta ensin, julkaise sitten ja simuloi puuttuva vastaus. Uudelleenluennassa vain valitun tapaamisen sisäinen kenttä on muuttunut. Vanha teksti säilyy ja lisäys esiintyy kerran. Oma luonnos puuttuu molemmista tapaamisista. Muuta kenttää esikatselun jälkeen ja varmista paluu vertailuun.
+
+### Korjauksen koe
+
+Hae kaksi yritystä, joiden tunnuksen numero-osa on sama eri maissa. Tarkista, ettei epäselvää kohdetta valita valmiiksi. Valitse lähteestä varmennettu yritys ja muuta sen nimeä. Lue molemmat uudelleen. Vain valitun yrityksen nimi muuttui.
+
+## Toteuman vertailu
+
+| Polku | Pilotin havainto | Tavoitteesta puuttuu |
+|---|---|---|
+| [Kesken jääneen työn jatkaminen](polut/kesken-jaaneen-tyon-jatkaminen.md) | Mac-pilotissa kahden tehtävän sisältö ja offline-kopion valmistumisehto palautuivat. Selkokieliset kuvaukset on sidottu esimerkkitehtäviin. | Dynaaminen lista, korttikohtainen virheenkäsittely, selaimessa tallennus ja jatkaminen toisessa sovelluksessa. |
+| [Asiakastapaamisen kirjaaminen](polut/asiakastapaamisen-kirjaaminen.md) | [Lähdesovitin][lahde] ei lue tapaamisia. Goldin skeemassa ei ole muistiinpanotekstiä. | Kohdistus, sisäisen kentän päivitys ja uudelleenluku käyttäjän liitännällä. |
+| [Asiakastiedon korjaaminen](polut/asiakastiedon-korjaaminen.md) | Paikallinen vertailu erottaa maat. [Brianin muutos][maa] on erillinen. | Luvitetun haun ja masterin korjauksen yhteinen koe. |
+
+## Avoimet ratkaisut
+
+Selvitettäväksi jää, riittääkö tiimille linkki HubSpotin tapaamiseen vai tarvitaanko sisällön hakua Brianista. Lähdelinkki riittää kuvattuun kirjaamiseen. Selainkuljetus ja luettelointi ovat ehdotuksia. Palautus samalla Macilla ei osoita palautumista laitteen menetyksestä. Polut eivät määrää jakelukanavaa tai uusia hyväksyjiä.
+[adapteri]: https://github.com/Gapps-Oy/brian/issues/31
+[design]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/tekninen-design.md
+[hubspot]: https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/meetings/guide
+[kentat]: https://github.com/Gapps-Oy/brian/issues/48
+[lahde]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/lahteet/hubspot.md
+[luvitus]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/luvitus.md
+[maa]: https://github.com/Gapps-Oy/brian/pull/69
+[masterit]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/masterit.yaml
+[matriisi]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/luvitus.yaml
+[ohje]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/AGENTS.md
+[polut]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/polut/README.md
+[saannot]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/tasmaytys.yaml
+[skeema]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/sales_meeting.json
+[yritys]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/organization.json
