@@ -2,7 +2,7 @@
 
 Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatus, valmistaudu seuraavaan tapaamiseen tai tee muistiinpanosta jatkotehtävä. Go-palvelu ja SQLite toimivat omalla koneella.
 
-**Aloitamme ilman Briania.** Kehitysversio toimii myös ilman Google-tiliä, Giteaa ja tekoälyavustajaa. Google Kalenterin voi kytkeä erikseen. Tuntikirjaukset, asiakastiedon korjaukset ja tapaamisyhteenvedot jäävät omalle laitteelle. Sovellus ei lähetä niitä Severaan, Brianiin tai HubSpotiin.
+**Aloitamme ilman Briania.** Kehitysversio toimii myös ilman Google-tiliä, Giteaa ja tekoälyavustajaa. Google Kalenterin voi kytkeä erikseen. Tuntikirjaukset, asiakastiedon korjaukset ja tapaamisyhteenvedot jäävät omalle laitteelle. Toteutuneet tunnit kirjataan 1.1.2027 alkaen Odoohon. Scratchpad ei lähetä tietoja automaattisesti Odoohon, Brianiin tai HubSpotiin.
 
 [Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
@@ -32,7 +32,7 @@ Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin
 - [Keskustelu kollegan kanssa](docs/polut/keskustelu-kollegan-kanssa.md). Valitse **Kollegan kanssa** ja kirjaa puheenaiheet, omat lupaukset ja kollegan lupaukset erikseen.
 - [Kirjaa tapaaminen](docs/polut/asiakastapaamisen-kirjaaminen.md). Pidä omat havainnot erillään jaettavasta yhteenvedosta.
 - [Tarkista asiakastieto](docs/polut/asiakastiedon-korjaaminen.md). Vertaa nykyistä ja ehdotettua arvoa ennen jatkoa.
-- [Luonnostele tuntikirjaukset](docs/polut/tuntikirjaukset.md). Valitse **Tuntikirjaukset**, avaa päivä ja tarkista työ, asiakas, projekti ja toteutunut kesto.
+- [Luonnostele tuntikirjaukset](docs/polut/tuntikirjaukset.md). Valitse **Tuntikirjaukset**, avaa päivä ja tarkista asiakas, Odoo-projekti, mahdollinen tehtävä, kuvaus ja toteutuneet minuutit. [Odoo MCP](https://github.com/Gapps-Oy/gapps-odoo-mcp#timesheets) toimii erillisessä MCP-asiakkaassa ilman Briania.
 - [Päätä päivä](docs/polut/tyopaivan-paattaminen.md). Tarkista paikallisista kirjauksista tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. Yhteenvetoa tai huomisen suunnitelmaa ei vaadita.
 
 Aamudaily käyttää pääkalenterin SQLite-välimuistia. Scratchpad etsii kalenteriosoitteella erikseen henkilön ja asiakaskontaktin. Samassa tapaamisessa voi olla molempia. HubSpotin yhteyshenkilöliitos kertoo, keneen tapaaminen liittyy. Se ei yksin osoita läsnäoloa. Päivän päättämisessä kalenterimerkinnät ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan käsin.

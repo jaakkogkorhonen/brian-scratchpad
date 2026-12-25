@@ -87,6 +87,15 @@ Pyyntö yksilöidään kentällä `request_id`. Kirjoitus sitoo kentät `workspa
 
 Yhteyskatkossa pysyvä paikallinen jono säilyttää julkaisemattoman työn. Indeksin uudelleenrakennus ei saa poistaa jonoa. Käyttäjä näkee viimeisen varmennusajan ja odottavat muutokset. Yhteyden palatessa oikeudet tarkistetaan tapahtumittain ennen lähetystä. Oikeuden menetys estää suojatun tiedon näyttämisen ja synkronoinnin. Masterin muutosta ei lähetetä automaattisesti jonosta.
 
+## Tuntikirjausten kohde 1.1.2027 alkaen
+
+Odoo on toteutuneiden tuntien kirjauspaikka. SQLite säilyttää luonnokset. [Odoo MCP](https://github.com/Gapps-Oy/gapps-odoo-mcp#timesheets) ei edellytä Briania. Seuraava sopimus koskee erillistä MCP-asiakasta. Scratchpadin selainversiossa ei ole suoraa Odoo-yhteyttä.
+
+1. Varmista oikea ympäristö, työntekijä ja käytettävissä olevat toiminnot kutsuilla `odoo_get_my_profile` ja `odoo_get_capabilities`.
+2. Hae Odoo-tunnisteet kutsuilla `odoo_search_projects` ja `odoo_search_tasks`. Lue olemassa olevat rivit kutsulla `odoo_list_my_timesheets`.
+3. Muodosta toteumasta `date`, `project_id`, mahdollinen `task_id`, `minutes` ja `description`. Kalenterivarauksesta ei päätellä toteumaa. Tarkista enintään 50 riviä kerralla kutsulla `odoo_preview_timesheet_batch`.
+4. Vain erikseen pyydetty kirjaus käyttää `odoo_create_timesheet_batch`-kutsua samalla rivijärjestyksellä ja esikatselutunnuksella. Tarkista tulos uudelleenluvulla. Noudata [epäselvän kirjoituksen selvitysohjetta](https://github.com/Gapps-Oy/gapps-odoo-mcp/blob/main/docs/mcp-write-reconciling.md).
+
 ## Tapaamisen kohdistus
 
 [Asiakastapaamisen kirjaaminen](polut/asiakastapaamisen-kirjaaminen.md) käyttää olemassa olevaa [myyntitapaamista][skeema]. [Masterimääritys][masterit] nimeää HubSpotin. [HubSpotin tapaamisrajapinta][hubspot] erottaa sisäiset muistiinpanot osallistujien kuvauksesta.
@@ -187,7 +196,7 @@ Selain lukee paikallisen kalenteripäivän tiedot pyynnöllä `GET /api/daily?da
 |---|---|---|
 | [Työpäivän aloittaminen](polut/tyopaivan-aloittaminen.md) | Aamudaily näyttää pääkalenterin valitun työpäivän tapahtumat SQLite-välimuistista sekä edellisen työpäivän paikalliset lupaukset ja esteet. | Osallistujan sähköposti kohdistetaan erikseen henkilön ja yhteyshenkilön sähköpostiin. Projektiin tai myyntitapaamiseen ei tehdä automaattista liitosta. |
 | [Työpäivän päättäminen](polut/tyopaivan-paattaminen.md) | Tarkistaa paikallisesti kirjatut tänään erääntyvät ja myöhässä olevat kiireelliset velvoitteet, vastaukset, toimitukset ja esteet. | Kalenteritapahtumat ja kirjaamattomat sitoumukset tarkistetaan käsin. Ei pakollista yhteenvetoa tai huomisen suunnitelmaa. |
-| [Tuntikirjaukset](polut/tuntikirjaukset.md) | Päivän luonnos säilyy omalla laitteella. | Käyttäjä kirjaa toteuman erikseen. |
+| [Tuntikirjaukset](polut/tuntikirjaukset.md) | Päivän luonnos säilyy omalla laitteella. | Käyttäjä kirjaa toteuman Odoohon 1.1.2027 alkaen. |
 | Kesken jääneen työn jatkaminen | Paikalliset kirjaukset sekä valinnainen Gitean tehtävän avaus ja jatkotoimen lähetys. | Gitean lista käyttää olemassa olevan ytimen paikallista hakua. Se ei ole koko kehityssalkun luettelo. |
 | Tapaamisen kirjaaminen ja asiakastiedon korjaaminen | Käyttäjä valitsee sisällön ja tarkistaa ehdotuksen paikallisesti. | Sovellus ei sisällä Brianin tai HubSpotin verkkoliitäntää. |
 
