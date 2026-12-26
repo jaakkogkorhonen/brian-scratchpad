@@ -85,6 +85,9 @@ func main() {
 	mux.HandleFunc("POST /api/brian/cache", srv.cacheGold)
 	odooHelper := os.Getenv("SCRATCHPAD_ODOO_TEST_HELPER")
 	// Legacy day text is a read-only source after migration.
+	if err := installDrive(mux, db, token); err != nil {
+		log.Fatal(err)
+	}
 	installLocalMatch(mux, db, token)
 	installConnections(mux, token, os.Getenv("SCRATCHPAD_CALENDAR_CONNECT_HELPER"), odooHelper)
 	installLocalCatalog(mux, db, token, odooHelper)

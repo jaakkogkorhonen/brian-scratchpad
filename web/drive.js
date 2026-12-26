@@ -1,0 +1,461 @@
+"use strict";
+(function (global) {
+  const txt = (value) => String(value == null ? "" : value);
+  function fileTypeLabel(mime) {
+    return (
+      {
+        "application/vnd.google-apps.document": "Google Docs -asiakirja",
+        "application/vnd.google-apps.folder": "Kansio",
+        "text/plain": "Tekstitiedosto",
+        "text/markdown": "Markdown-tiedosto",
+        "application/pdf": "PDF-tiedosto",
+      }[mime] || "Drive-tiedosto"
+    );
+  }
+  function isFolder(file) {
+    return file?.mimeType === "application/vnd.google-apps.folder";
+  }
+  function compareText(a, b) {
+    const left = txt(a).split("\n"),
+      right = txt(b).split("\n"),
+      rows = [];
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+      if (left[i] === right[i])
+        rows.push({ kind: "same", text: left[i] ?? "" });
+      else {
+        if (left[i] !== undefined)
+          rows.push({ kind: "removed", text: left[i] });
+        if (right[i] !== undefined)
+          rows.push({ kind: "added", text: right[i] });
+      }
+    }
+    return rows;
+  }
+  function createDrive(root, api) {
+    let files = [],
+      current = null,
+      versions = [],
+      busy = false,
+      q = "",
+      savedDraft = null,
+      baseVersion = "",
+      unsaved = new Map(),
+      currentRevision = 0,
+      visibleCount = 50;
+    const add = (parent, tag, content = "", cls = "") => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (content !== undefined) node.textContent = content;
+      parent.append(node);
+      return node;
+    };
+    const btn = (parent, label, fn, cls = "button secondary") => {
+      const node = add(parent, "button", label, cls);
+      node.type = "button";
+      node.addEventListener("click", fn);
+      return node;
+    };
+    let notice;
+    const status = (message, error = false) => {
+      notice.textContent = message;
+      notice.classList.toggle("is-error", error);
+    };
+    root.replaceChildren();
+    root.classList.add("drive-view");
+    add(root, "p", "OMAT TIEDOSTOT", "eyebrow");
+    add(root, "h1", "Google Drive");
+    add(
+      root,
+      "p",
+      "Paikalliset tiedostot näkyvät heti. Hae Driveen tallennettuja muutoksia erillisellä päivityksellä.",
+      "lede",
+    );
+    notice = add(
+      root,
+      "p",
+      "Drive-yhteys muodostetaan Yhteydet-näkymässä. Ulkoinen haku käynnistyy vain Päivitä-painikkeesta.",
+      "drive-notice",
+    );
+    notice.setAttribute("aria-live", "polite");
+    const controls = add(root, "form", "", "drive-search");
+    const search = add(controls, "input", "", "line-input");
+    search.type = "search";
+    search.placeholder = "Hae tiedostoja";
+    search.setAttribute("aria-label", "Hae Drive-tiedostoja");
+    const find = add(controls, "button", "Hae", "button primary");
+    find.type = "submit";
+    btn(controls, "Päivitä luettelo", () => list("refresh"));
+    controls.addEventListener("submit", (event) => {
+      event.preventDefault();
+      q = search.value;
+      list("list");
+    });
+    const listing = add(root, "section", "", "drive-files"),
+      editor = add(root, "section", "", "drive-editor");
+    async function call(action, data = {}) {
+      busy = true;
+      try {
+        return await api("/api/drive", {
+          method: "POST",
+          body: JSON.stringify({ action, ...data }),
+        });
+      } finally {
+        busy = false;
+      }
+    }
+    async function list(action) {
+      if (busy) return;
+      status(
+        action === "refresh"
+          ? "Päivitetään tiedostoluetteloa…"
+          : "Haetaan tiedostoja…",
+      );
+      try {
+        const result = await call(action, { q });
+        files = result.files || [];
+        visibleCount = 50;
+        renderList();
+        status(
+          result.updated
+            ? files.length +
+                " osumaa · Luettelo päivitetty " +
+                new Date(result.updated).toLocaleString("fi-FI")
+            : "Yhdistä Google Drive Yhteydet-näkymässä ja valitse Päivitä luettelo.",
+        );
+      } catch (error) {
+        status(txt(error.message || "Tiedostoja ei voitu hakea."), true);
+      }
+    }
+    function renderList() {
+      listing.replaceChildren();
+      add(listing, "h2", "Tiedostot");
+      if (!files.length) {
+        add(listing, "p", "Ei tiedostoja. Tarkista haku tai päivitä luettelo.");
+        return;
+      }
+      for (const file of files.slice(0, visibleCount)) {
+        const card = add(listing, "article", "", "drive-file panel");
+        add(card, "h3", file.name || "Nimetön tiedosto");
+        add(
+          card,
+          "p",
+          [
+            fileTypeLabel(file.mimeType),
+            file.modifiedTime ? "Muokattu " + file.modifiedTime : "",
+            file.dirty ? "Paikallisia muutoksia" : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          "drive-meta",
+        );
+        if (isFolder(file)) {
+          add(card, "p", "Kansiota ei voi avata tiedostona.", "drive-meta");
+        } else btn(card, "Avaa paikallinen sisältö", () => open(file));
+        if (
+          /^https:\/\/(docs|drive)\.google\.com\//.test(file.webViewLink || "")
+        ) {
+          const a = add(card, "a", "Avaa Google Drivessa");
+          a.href = file.webViewLink;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+      }
+      if (files.length > visibleCount)
+        btn(listing, "Näytä lisää tiedostoja", () => {
+          visibleCount += 50;
+          renderList();
+        });
+    }
+    async function open(file) {
+      if (busy) return;
+      try {
+        const result = await call("open", { id: file.id });
+        current = result.file || file;
+        versions = result.versions || [];
+        savedDraft = result.draft;
+        baseVersion = result.baseVersion || "";
+        currentRevision = 0;
+        renderEditor(result.text || "", result.revision || 0);
+        editor.scrollIntoView({ block: "start" });
+      } catch (error) {
+        status(txt(error.message || "Tiedostoa ei voitu avata."), true);
+      }
+    }
+    function renderEditor(content, revision) {
+      currentRevision = revision;
+      editor.replaceChildren();
+      add(editor, "h2", current.name || "Tiedosto");
+      add(
+        editor,
+        "p",
+        "Muokkaus on paikallinen luonnos. Tallenna Giteaan tai julkaise Google Docsiin vain erillisellä toiminnolla.",
+        "drive-meta",
+      );
+      if (
+        current.version != null &&
+        baseVersion &&
+        String(current.version) !== String(baseVersion)
+      )
+        add(
+          editor,
+          "p",
+          "Lähde on muuttunut luonnoksen pohjaversiosta. Voit silti tallentaa oman tekstisi; tarkista vertailu ennen julkaisua.",
+          "drive-notice is-error drive-stale",
+        );
+      const sourceReady = Boolean(current.savedVersion);
+      const area = add(editor, "textarea", "", "drive-text");
+      area.value = unsaved.has(current.id)
+        ? unsaved.get(current.id)
+        : savedDraft == null
+          ? content
+          : savedDraft;
+      area.disabled = !sourceReady;
+      area.setAttribute("aria-label", "Tiedoston luonnosteksti");
+      area.addEventListener("input", () => unsaved.set(current.id, area.value));
+      const actions = add(editor, "div", "", "drive-actions");
+      if (sourceReady) {
+        btn(actions, "Tallenna paikallinen luonnos", () =>
+          mutate("draft", area, currentRevision),
+        );
+        btn(actions, "Arkistoi versio Giteaan", () =>
+          mutate("save", area, currentRevision),
+        );
+      } else
+        add(
+          actions,
+          "p",
+          "Hae lähteen sisältö ennen luonnoksen tekemistä.",
+          "drive-meta",
+        );
+      if (
+        sourceReady &&
+        /google.?apps\.document|google.?docs/i.test(current.mimeType || "")
+      )
+        btn(actions, "Julkaise Google Docsiin", () => {
+          if (savedDraft !== area.value) {
+            status("Tallenna muokattu teksti ensin luonnokseksi.", true);
+            return;
+          }
+          if (
+            current.version != null &&
+            baseVersion &&
+            String(current.version) !== String(baseVersion)
+          ) {
+            status(
+              "Julkaisua ei voi tehdä, koska Google Docs -lähde on muuttunut luonnoksen pohjaversiosta.",
+              true,
+            );
+            return;
+          }
+          if (
+            !confirm(
+              "Julkaistaanko muutokset alkuperäiseen Google Docs -asiakirjaan?",
+            )
+          )
+            return;
+          mutate("publish", area, currentRevision);
+        });
+      btn(actions, "Hae tiedosto Giteaan", async () => {
+        if (
+          !confirm(
+            "Tallennetaanko tiedoston uusin Drive-versio yksityiseen Giteaan?",
+          )
+        )
+          return;
+        await mutate("fetch", area, currentRevision);
+      });
+      if (
+        current.version != null &&
+        baseVersion &&
+        String(current.version) !== String(baseVersion)
+      )
+        btn(actions, "Sovita luonnos haettuun versioon", () => {
+          if (
+            !confirm(
+              "Oletko tarkistanut erot ja sovittanut luonnostekstin haettuun uusimpaan lähteeseen?",
+            )
+          )
+            return;
+          mutate("rebase", area, currentRevision);
+        });
+      btn(actions, "Jatka tehtävänä", () =>
+        global.openWorkspace({
+          kind: "task",
+          title: current.name || "",
+          target: "Google Drive",
+          sourceId: current.id,
+          sourceTitle: current.name || "",
+          sourceVersion:
+            Number(baseVersion || current.savedVersion || current.version) || 0,
+          refs: [{ system: "google_drive", kind: "document", id: current.id }],
+          sourceUrl: current.webViewLink || "",
+          body: area.value,
+        }),
+      );
+      btn(actions, "Kirjaa työtuntina", () =>
+        global.openWorkspace({
+          kind: "hours",
+          title: current.name || "",
+          target: "Google Drive",
+          sourceId: current.id,
+          sourceTitle: current.name || "",
+          sourceVersion:
+            Number(baseVersion || current.savedVersion || current.version) || 0,
+          refs: [{ system: "google_drive", kind: "document", id: current.id }],
+          sourceUrl: current.webViewLink || "",
+          body: area.value,
+        }),
+      );
+      if (!versions.length) return;
+      const compare = add(editor, "section", "", "drive-compare");
+      add(compare, "h3", "Versiovertailu");
+      const pick = add(compare, "select", "", "line-input");
+      pick.setAttribute("aria-label", "Valitse tallennettu versio");
+      for (const v of versions) {
+        const option = add(
+          pick,
+          "option",
+          `${new Date(v.created).toLocaleString("fi-FI")} · ${{ source: "Alkuperäinen", draft: "Oma luonnos", published: "Julkaistu" }[v.kind] || "Versio"}`,
+        );
+        option.value = v.sha;
+      }
+      const namePick = add(compare, "select", "", "line-input");
+      namePick.setAttribute("aria-label", "Valitse ladattava tiedostonimi");
+      const representationNames = [
+        ...new Set(versions.flatMap((v) => v.names || [])),
+      ];
+      function setNames(v) {
+        namePick.replaceChildren();
+        for (const name of v?.names || representationNames) {
+          const option = add(namePick, "option", name);
+          option.value = name;
+          if (
+            [
+              "document.txt",
+              "draft.md",
+              "spreadsheet.csv",
+              "presentation.txt",
+              "original.bin",
+            ].includes(name)
+          )
+            option.selected = true;
+        }
+      }
+      setNames(versions.find((v) => v.sha === pick.value));
+      pick.addEventListener("change", () =>
+        setNames(versions.find((v) => v.sha === pick.value)),
+      );
+      btn(compare, "Lataa valittu versio", async () => {
+        const v = versions.find((item) => item.sha === pick.value);
+        if (!v) return;
+        try {
+          const result = await call("read", {
+            id: current.id,
+            sha: v.sha,
+            name: namePick.value || (v.names || [current.name])[0],
+          });
+          const bytes = Uint8Array.from(atob(result.data || ""), (c) =>
+            c.charCodeAt(0),
+          );
+          const url = URL.createObjectURL(new Blob([bytes]));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download =
+            namePick.value === "original.bin"
+              ? current.name
+              : namePick.value ||
+                (v.names || [current.name || "drive-document"])[0];
+          link.click();
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          status(txt(e.message || "Versiota ei voitu ladata."), true);
+        }
+      });
+      btn(compare, "Vertaa nykyiseen tekstiin", async () => {
+        const v = versions.find((item) => item.sha === pick.value);
+        if (!v) return;
+        try {
+          const result = await call("read", {
+            id: current.id,
+            sha: v.sha,
+            name: namePick.value,
+          });
+          const old = new TextDecoder("utf-8", { fatal: true }).decode(
+            Uint8Array.from(atob(result.data || ""), (c) => c.charCodeAt(0)),
+          );
+          showDiff(compare, old, area.value);
+        } catch (e) {
+          status(txt(e.message || "Versiota ei voitu lukea."), true);
+        }
+      });
+      const diff = add(compare, "pre", "", "drive-diff");
+      diff.setAttribute("aria-label", "Versioiden erot");
+    }
+    function showDiff(parent, a, b) {
+      const pre = parent.querySelector(".drive-diff");
+      pre.replaceChildren();
+      for (const row of compareText(a, b)) {
+        const span = document.createElement("span");
+        span.className = "drive-diff-" + row.kind;
+        span.textContent =
+          (row.kind === "added" ? "+ " : row.kind === "removed" ? "− " : "  ") +
+          row.text +
+          "\n";
+        pre.append(span);
+      }
+    }
+    async function mutate(action, area, revision) {
+      if (busy || !current) return;
+      const id = current.id,
+        text = area.value;
+      if (action !== "fetch" || unsaved.has(id)) unsaved.set(id, text);
+      area.readOnly = true;
+      try {
+        const result = await call(action, { id, text, revision });
+        if (
+          action === "draft" ||
+          action === "save" ||
+          action === "publish" ||
+          action === "rebase"
+        )
+          unsaved.delete(id);
+        current = result.file || current;
+        versions = result.versions || versions;
+        savedDraft = result.draft;
+        baseVersion = result.baseVersion ?? baseVersion;
+        currentRevision = result.revision ?? revision;
+        renderEditor(result.text ?? text, currentRevision);
+        status(
+          action === "publish"
+            ? "Julkaisu kuitattu Google Docsissa."
+            : action === "save"
+              ? "Versio arkistoitu Giteaan."
+              : action === "fetch"
+                ? "Uusin Drive-versio on tallennettu Giteaan."
+                : action === "rebase"
+                  ? "Luonnos sovitettu haettuun lähdeversioon."
+                  : "Paikallinen luonnos tallennettu.",
+        );
+      } catch (e) {
+        area.readOnly = false;
+        if (action !== "fetch") unsaved.set(id, text);
+        status(txt(e.message || "Toimintoa ei voitu tehdä."), true);
+      }
+    }
+    void list("list");
+    return {
+      list,
+      open,
+      get files() {
+        return files.slice();
+      },
+    };
+  }
+  const instances = new WeakMap();
+  global.renderDrive = (root, api) => {
+    if (!instances.has(root)) instances.set(root, createDrive(root, api));
+    return instances.get(root);
+  };
+  if (typeof module !== "undefined")
+    module.exports = { compareText, createDrive, fileTypeLabel, isFolder };
+})(typeof window !== "undefined" ? window : globalThis);

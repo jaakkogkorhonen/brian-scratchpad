@@ -1,0 +1,103 @@
+.drive-view {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.drive-search,
+.drive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 16px 0;
+}
+.drive-search input {
+  flex: 1;
+  min-width: 190px;
+}
+.drive-files {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+.drive-file {
+  padding: 16px 18px;
+}
+.drive-file h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+.drive-file a {
+  margin-left: 12px;
+  font-size: 11px;
+}
+.drive-meta {
+  color: #78847b;
+  font-size: 11px;
+}
+.drive-editor {
+  margin: 22px 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e8ece8;
+  border-radius: 12px;
+}
+.drive-text {
+  width: 100%;
+  min-height: 340px;
+  box-sizing: border-box;
+  padding: 14px;
+  resize: vertical;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+}
+.drive-compare {
+  margin-top: 20px;
+  border-top: 1px solid #edf0ed;
+  padding-top: 14px;
+}
+.drive-compare select {
+  max-width: 100%;
+  margin-right: 8px;
+}
+.drive-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 380px;
+  overflow: auto;
+  padding: 12px;
+  background: #f7f9f6;
+  font-size: 11px;
+}
+.drive-diff-added {
+  color: #167447;
+  background: #e8f6ee;
+}
+.drive-diff-removed {
+  color: #a63d3d;
+  background: #fff0ef;
+}
+.drive-notice.is-error {
+  color: #a63d3d;
+}
+
+.drive-files {
+  max-height: 42vh;
+  overflow-y: auto;
+}
+.drive-editor:empty {
+  display: none;
+}
+.drive-editor {
+  scroll-margin-top: 85px;
+}
+.drive-file {
+  overflow-wrap: anywhere;
+}
+.drive-notice {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f4f3ef;
+  padding: 10px 0;
+}

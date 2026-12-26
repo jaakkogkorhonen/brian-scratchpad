@@ -105,9 +105,10 @@
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
     if(name==='catchup')catchup.render();
+    if(name==='drive')window.renderDrive($('#view-drive'),api);
     if(name==='hours')window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));
-    const labels = {connections:'Yhteydet', workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
+    const labels = {drive:'Oma Drive', connections:'Yhteydet', workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

@@ -22,7 +22,15 @@ func installConnections(mux *http.ServeMux, token, google, odoo string) {
 		var helper string
 		var args []string
 		var failure string
+		prefix := "https://gateway.test.gcp.gapps.fi/authorize?"
+		loginError := "Tarkista, että portti 8765 on vapaa ja Odoo-testiyhdyskäytävä tavoitettavissa."
 		switch r.PathValue("provider") {
+		case "drive":
+			helper = os.Getenv("SCRATCHPAD_DRIVE_HELPER")
+			args = []string{"--login"}
+			prefix = "https://accounts.google.com/o/oauth2/"
+			failure = "Drive-kirjautuminen ei käynnistynyt. Tarkista Google-asiakastiedosto ja Python-ympäristö."
+			loginError = failure
 		case "google":
 			helper = google
 			failure = "Google-yhteys ei onnistunut. Tarkista kalenterin asiakastiedosto ja lukuvaltuutus."
@@ -61,10 +69,10 @@ func installConnections(mux *http.ServeMux, token, google, odoo string) {
 				return
 			}
 			link, err := bufio.NewReader(pipe).ReadString('\n')
-			if err != nil || !strings.HasPrefix(link, "https://gateway.test.gcp.gapps.fi/authorize?") {
+			if err != nil || !strings.HasPrefix(link, prefix) {
 				cancel()
 				cmd.Wait()
-				writeJSON(w, 502, map[string]string{"message": "Tarkista, että portti 8765 on vapaa ja Odoo-testiyhdyskäytävä tavoitettavissa."})
+				writeJSON(w, 502, map[string]string{"message": loginError})
 				return
 			}
 			release = false

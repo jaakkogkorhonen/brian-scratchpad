@@ -1,5 +1,9 @@
 # Yhdistä oma työtili
 
+## Google Drive
+
+Valitse **Yhdistä Google Drive** ja jatka kirjautumista työtilillä. [Oma Drive](oma-drive.md) käyttää kalenterista erillistä valtuutusta. [Asennus ja Gitea-asetukset](../drive.md).
+
 Voit käyttää Muistilehtiötä ilman verkkoyhteyksiä. Kun tarvitset kalenterin tai Odoon tietoja, avaa Muistilehtiö työtilisi Chrome-profiilissa. Yhteydet ovat erillisiä.
 
 ## Google Kalenteri

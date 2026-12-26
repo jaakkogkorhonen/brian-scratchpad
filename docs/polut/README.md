@@ -1,5 +1,7 @@
 # Käyttäjän polut
 
+[Oma Drive](oma-drive.md) yhdistää tiedostojen haun, Gitea-versiot, luonnokset ja jatkamisen tehtävänä tai tunteina.
+
 [Yhdistä oma työtili](yhteydet.md), kun haluat päivittää Google Kalenterin tai Odoon testiluettelon.
 
 Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen johtavia toimia ja tarkistettavaa tulosta.

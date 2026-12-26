@@ -1,5 +1,9 @@
 # Scratchpadin tekninen suunnitelma
 
+## Oma Drive
+
+[Drive-sovitin ja versiointi](drive.md) käyttävät pysyvää tiedostotunnistetta. Tiedostot säilyvät yksityisessä Giteassa. SQLite FTS5 palvelee paikallista hakua. [Käyttäjän polku](polut/oma-drive.md) erottaa lähteen päivityksen, luonnoksen, arkistoinnin ja julkaisun.
+
 ## Itsenäiset yhteydet
 
 Käynnistin valitsee paikalliset apurit. `POST /api/connections/google` käynnistää Google-tilin valinnan tapahtumien lukuoikeudella. `POST /api/connections/odoo` käynnistää kertakäyttöisen paluupalvelun ja palauttaa kirjautumislinkin samaan Chrome-profiiliin. Molemmat vaativat paikallisen istunnon otsakkeen. Käyttö- ja päivitystunnukset pysyvät apureilla. [Tallennus](tallennus.md) kuvaa profiilirajat.

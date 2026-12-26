@@ -1,5 +1,9 @@
 # Scratchpad eli Muistilehtiö
 
+## Oma Drive
+
+[Hae ja käsittele tiedostoja](docs/polut/oma-drive.md) Muistilehtiössä. Google Drive säilyttää alkuperäiset tiedostot, yksityinen Gitea valitut tiedostoversiot ja SQLite paikallisen haun sekä luonnokset. [Yhteydet ja asennus](docs/drive.md).
+
 Tuntien valmistelu, täsmäytys ja muokkaus käyttävät nyt samaa paikallista tuntiriviä. [Avaa tuntikirjausten ohje](docs/polut/tuntikirjaukset.md) tai tutustu [kollegajakelun vaiheisiin](docs/kollegajako.md).
 
 Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatus, valmistaudu seuraavaan tapaamiseen tai tee muistiinpanosta jatkotehtävä. Go-palvelu ja SQLite toimivat omalla koneella.
@@ -99,7 +103,7 @@ Brianin verkkohaku, HubSpotin päivitykset ja niiden uudelleenluku ovat [tavoite
 go test ./...
 go vet ./...
 node --test
-python3 -B -m unittest tests.test_odoo_helper
+python3 -B -m unittest discover -s tests
 ```
 
 Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittamaan omaan ohjelmaan ja olemassa olevaan tehtävään, jolla on jatkotoimi. Aja `go test -count=1 -run TestLocalBrainResume`. Testi lukee paikallisen kopion eikä kirjoita Giteaan.

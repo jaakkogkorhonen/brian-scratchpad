@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="workspace.css">
   <script src="sources.js" defer></script>
   <script src="workspace.js" defer></script>
+  <link rel="stylesheet" href="drive.css">
+  <script src="drive.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -40,6 +42,7 @@
         <button class="nav-item" data-view="correction"><span class="nav-icon">↗</span> Asiakastiedon tarkistus</button>
         <button class="nav-item" data-view="hours"><span class="nav-icon">◴</span> Tuntikirjaukset</button>
         <button class="nav-item" data-action="end-day"><span class="nav-icon">☾</span> Päivän päättäminen</button>
+        <button class="nav-item" data-view="drive"><span class="nav-icon">▱</span> Oma Drive</button>
         <button class="nav-item" data-view="connections"><span class="nav-icon">⇄</span> Yhteydet</button>
       </nav>
       <div class="sidebar-bottom"><span class="sync-dot" id="connection-dot"></span><span id="connection-label">Yhdistetään työtilaan…</span><button class="icon-button" id="refresh-button" title="Päivitä kirjaukset" aria-label="Päivitä kirjaukset">↻</button></div>
@@ -51,6 +54,7 @@
 
       <p class="work-result" id="draft-status" role="status"></p>
       <section class="view" id="view-workspace" hidden></section>
+      <section class="view" id="view-drive" hidden></section>
       <section class="view" id="view-connections" hidden>
         <p class="eyebrow">OMA TYÖTILA</p>
         <h1>Yhteydet</h1>
@@ -64,6 +68,11 @@
           <h2>Odoo · testiympäristö</h2>
           <p>Valitse kirjautumisen jälkeen Tuntikirjauksissa Päivitä projektit ja tehtävät. Tunnit säilyvät luonnoksina, kunnes lähetät ne erikseen.</p>
           <button class="button secondary" data-connect="odoo">Kirjaudu Odoohon</button>
+        </section>
+        <section class="panel">
+          <h2>Oma Drive</h2>
+          <p>Yhdistä työtilisi tiedostoluettelon ja sisällön lukemista sekä erikseen valitsemiesi Google Docs -muutosten julkaisua varten. Tallenna tiedostoversiot yksityiseen Giteaan Oma Drive -näkymässä.</p>
+          <button class="button secondary" data-connect="drive">Yhdistä Google Drive</button>
         </section>
         <p role="status" id="login-result"></p>
       </section>

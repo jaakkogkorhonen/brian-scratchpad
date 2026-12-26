@@ -1,5 +1,9 @@
 # Tallennus ja palautus
 
+## Drive-tiedostot
+
+[Drive-tallennus](drive.md) käyttää tauluja `drive_state`, `drive_files`, `drive_search`, `drive_versions` ja `drive_publications`. SQLitessä on myös haettavaksi tuotu selväkielinen teksti. Varmista erikseen SQLite sekä yksityinen Gitea ja sen LFS-objektit. Valtuutus tallentuu Google-profiiliin tiedostona `drive-user.json` oikeuksin 0600. Pidä jokaisella käyttäjällä erillinen Google-profiili, SQLite-kanta ja Gitea-repo.
+
 ## Yhteyksien valtuutukset
 
 Työtila ja lähdetietojen paikalliset kopiot säilyvät SQLitessä. Google- ja Odoo-valtuutukset ovat erillisiä käyttäjäkohtaisia tiedostoja, joiden oikeudet ovat `0600`. Google käyttää oletuksena hakemistoa `~/.config/brian-scratchpad/google` ja Odoo tiedostoa `~/.local/state/brian-scratchpad/odoo-oauth.json`. Älä jaa näitä tiedostoja asennuspaketissa. Toiselle profiilille käytä erillisiä `SCRATCHPAD_DATA_DIR`-, `SCRATCHPAD_GOOGLE_CONFIG`- ja `XDG_STATE_HOME`-hakemistoja. Pelkkä Chrome-profiilin vaihto ei vaihda SQLite-kantaa tai tallennettuja valtuutuksia.
