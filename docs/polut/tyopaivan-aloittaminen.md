@@ -70,3 +70,13 @@ Avoimet työt sisältävät myös työnäkymän tehtävät ja lupaukset. Valitse
 ### Kun työ odottaa vastausta
 
 Valitse työn kohdalla **Odotan vastausta** nähdäksesi kysymyksen. Kirjaa saatu vastaus ja palaa aamudailyyn. Voit varata työlle aikaa, kun viimeinen siihen liitetty avoin kysymys on ratkaistu. Sähköpostilla kohdistettu kysymys näkyy myös kyseisen osallistujan tapaamisissa.
+
+## Ehdinkö tehdä päivän työt?
+
+1. Tarkista **Ajan käyttö** ja säädä päivän alkua ja loppua. Oletus on 9–17. Tarkista kalenterikopion ajankohta ja koko päivän tapahtumat.
+2. Anna halutessasi oma enimmäisaika minuutteina. Käytä sitä esimerkiksi silloin, kun haluat jättää aikaa lounaalle tai kalenteripäivää ei ole vielä ladattu. Tyhjennä kenttä palataksesi kalenterin laskemaan aikaan.
+3. Valitse avoimista töistä päivän työt ja arvioi niiden kesto. Vertaa varauksia vapaaseen aikaan. Puuttuva kesto tekee arviosta vajaan.
+4. Katso **Aloitettavissa** ja ensimmäinen vapaa väli. Esimerkiksi puolen tunnin tehtävä mahtuu väliin 9.30–10.00. Avaa työ napsauttamalla sen nimeä.
+5. Tarkista erääntyvät työt ja vastausta odottavat tehtävät. Jos aikaa puuttuu, muuta valintoja itse ja valitse **Tallenna aamun suunnitelma**.
+
+Aamudaily ei merkitse töitä valmiiksi. Päivän päättäminen on oma tarkistuksensa.

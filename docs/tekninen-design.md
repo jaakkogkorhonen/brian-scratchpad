@@ -350,3 +350,13 @@ Kollegan kysymys on paikallinen, versioitu `items`-kirjaus lajia `waiting`. Henk
 Kysymys, linkit ja versiohistoria kirjoitetaan samassa SQLite-transaktiossa. Virheellinen kohde keskeyttää tallennuksen ja vanha versio palauttaa ristiriidan. Odotus lasketaan avoimista linkitetyistä kysymyksistä. Yhteen vastaukseen liittyvät työt vapautuvat, jos muita avoimia kysymyksiä ei ole. Työn oma tila, määräpäivä ja alkuperäinen lähde säilyvät. Vastaus säilyy käsitellyissä asioissa. Vastauksen poistaminen ja tallennus avaa kysymyksen uudelleen.
 
 Aamudaily näyttää odotuksen ja estää ajan varaamisen odottavalle työlle. Aiempi varaus jää talteen ja poistuu laskennasta odotuksen ajaksi. Päivän päättäminen tarkistaa myös odottavien töiden määräpäivät. Kalenteri liittää avoimen kysymyksen täsmälleen vastaavaan osallistujan sähköpostiin paikallista päivää luettaessa. Nimiavain toimii vain kollegan näkymässä. Toiminto ei hae tai lähetä viestejä eikä edellytä ulkoista palvelua.
+
+## Oman työpäivän ennakointi
+
+Aamudaily laskee arvion selaimessa valitun päivän paikallisesta kalenterikopiosta, tehtävistä, lupauksista ja avoimista riippuvuuksista. Laskenta käyttää samaa kalenterivastausta kuin tapaamislista. Käyttäjän käynnistämä päivitys, näkymän avaaminen ja työaikojen tai varausten muuttaminen päivittävät arvion. Taustahakua ei ole.
+
+Työajan rajat ovat muokattavat. Oletus on 9–17 selaimen paikallista aikaa. Tänään laskenta alkaa aikaisintaan kuluvasta hetkestä seuraavaan täyteen minuuttiin pyöristettynä. Työaikaan rajatut aikavaraukset yhdistetään ennen vähentämistä. Koko päivän merkinnät ilmoitetaan erikseen. Kalenterikopio ei kerro varmasti, estääkö jokainen tapahtuma muun työn. Käyttäjä voi pienentää työaikaa esimerkiksi taukojen vuoksi.
+
+Päiväkohtaiset kentät `workStart` ja `workEnd` tallentuvat aamun suunnitelmaan SQLiteen. Aiempi `availableMinutes` on valinnainen enimmäisaika, myös nolla on sallittu. Käytettävä aika on pienempi kalenterin vapaasta ajasta ja omasta rajasta. Ilman varmennettua kalenterikopiota käytetään vain annettua rajaa ja välien pituudet jäävät tuntemattomiksi. Johdettua ennustetta ei tallenneta.
+
+Aloitettavissa olevat tehtävät ja omat lupaukset järjestetään määräajan ja valinnan mukaan. Työ voi mahtua päivän kokonaisaikaan mutta vaatia ensimmäistä vapaata väliä pidemmän jakson. Avoin vastaus estää työn varaamisen. Myöhästyminen, puuttuva varaus tai kesto, odotus ja erääntyvien töiden yhteinen aikavaje näkyvät erikseen. Arvio ei siirrä määräaikoja, varaa kalenteria tai kirjaa toteutuneita tunteja. Havaituista kestoista oppiminen kuuluu myöhempään vaiheeseen.

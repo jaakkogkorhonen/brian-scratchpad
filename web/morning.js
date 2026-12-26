@@ -66,7 +66,7 @@
     const allItems = Array.isArray(ctx.items) ? ctx.items : [];
     const openItems = allItems.filter((item) => item.status !== 'done');
     const deadlines = allItems.filter((item) => item.status !== 'done' && !['meeting','theirs','topic'].includes(item.kind) && item.due).sort((a, b) => String(a.due).localeCompare(String(b.due)));
-    const baseMinutes = Number.isFinite(Number(morning.availableMinutes)) ? Number(morning.availableMinutes) : 0;
+
     if (!morning.allocations || typeof morning.allocations !== 'object') morning.allocations = {};
     if (!Array.isArray(morning.selected)) morning.selected = [];
 
@@ -101,7 +101,7 @@
 
     const calendar=document.createElement('div');
     main.append(calendar);
-    window.renderCalendar(calendar,ctx);
+    let calendarData=null;
     const yesterdayPanel = el('section', 'panel morning-panel');
     yesterdayPanel.append(el('div', 'panel-heading', 'Edellinen työpäivä · '+new Date(ctx.plan.previous+'T12:00:00').toLocaleDateString('fi-FI')));
     const yesterday = ctx.yesterday || {};
@@ -123,7 +123,7 @@
     const openTitle = el('div'); openTitle.append(el('h2', '', 'Avoimet työt'), el('p', '', 'Valitse työt, joille varaat aikaa.'));
     openHead.append(openTitle, el('span', 'subtle-count', `${openItems.length} työtä`)); openPanel.append(openHead);
     const taskRows = el('div', 'morning-task-list');
-    const taskById = new Map(openItems.map((item) => [String(item.id), item]));
+
     if (!openItems.length) taskRows.append(el('p', 'morning-empty-copy', 'Avoimia töitä ei ole tallennettu.'));
     openItems.forEach((item) => {
       const id = String(item.id || '');
@@ -137,7 +137,7 @@
         const see=el('button','text-button','Odotan vastausta · '+q.target+' · '+q.body);
         see.type='button';see.onclick=()=>ctx.open(q);copy.append(see);
       }
-      if(waiting.length){check.disabled=true;taskById.delete(id);}
+      if(waiting.length){check.disabled=true;}
       const minutes = el('input', 'morning-minutes'); minutes.type = 'number'; minutes.min = '0'; minutes.step = '15'; minutes.inputMode = 'numeric'; minutes.value = morning.allocations[id] ?? ''; minutes.placeholder = 'min'; minutes.setAttribute('aria-label', `Aikaa minuuteissa työlle ${item.title || 'Nimetön kirjaus'}`); minutes.disabled = check.disabled || !check.checked;
       check.addEventListener('change', () => {
         const selected = new Set(morning.selected);
@@ -165,18 +165,61 @@
 
     const timePanel = el('section', 'panel morning-panel time-panel');
     const timeHead = el('div', 'panel-heading'); const timeTitle = el('div'); timeTitle.append(el('h2', '', 'Ajan käyttö'), el('p', '', 'Varaa aikaa vain valituille töille.')); timeHead.append(timeTitle); timePanel.append(timeHead);
-    const availableLabel = el('label', 'field-label', 'Käytettävissä, minuuttia');
-    const available = el('input', 'line-input'); available.type = 'number'; available.id='morning-available';availableLabel.htmlFor=available.id; available.min = '0'; available.step = '15'; available.value = baseMinutes ? String(baseMinutes) : ''; available.placeholder = 'Esimerkiksi 360'; availableLabel.htmlFor = 'morning-available-minutes'; available.id = 'morning-available-minutes';
-    const total = el('div', 'morning-time-total');
-    const updateTotal = () => {
-      const allocated = Object.entries(morning.allocations || {}).reduce((sum, [id, value]) => sum + (morning.selected.includes(id) && taskById.has(id) ? Number(value || 0) : 0), 0);
-      const availableValue = Number(morning.availableMinutes || 0);
-      total.textContent = `${allocated} min varattu · ${Math.max(0, availableValue - allocated)} min jäljellä`;
-      if(allocated > availableValue) total.textContent = allocated + ' min varattu · ylitys ' + (allocated-availableValue) + ' min';
-      total.classList.toggle('over', allocated > availableValue);
+    const bounds=el('div','plan-bounds');
+    for(const [key,label,fallback] of [['workStart','Työ alkaa','09:00'],['workEnd','Työ päättyy','17:00']]){
+      const wrap=el('label','field-label',label);
+      const input=el('input','line-input');
+      input.type='time';input.value=morning[key]??fallback;
+      input.oninput=()=>{morning[key]=input.value;updateTotal();markDirty();};
+      wrap.append(input);bounds.append(wrap);
+    }
+    const availableLabel=el('label','field-label','Oma enimmäisaika, min (valinnainen)');
+    const available=el('input','line-input');
+    available.type='number';available.min='0';available.id='morning-available-minutes';
+    availableLabel.htmlFor=available.id;available.value=morning.availableMinutes??'';
+    available.placeholder='Käytä kalenterin vapaata aikaa';
+    const summary=el('div','plan-summary');
+    summary.setAttribute('aria-live','polite');
+    timePanel.append(bounds,availableLabel,available,summary);
+    side.prepend(timePanel);
+    function updateTotal(){
+      const plan=dayPlan(date,calendarData,morning,allItems);
+      summary.replaceChildren();
+      const line=(text,cls='work-result')=>summary.append(el('p',cls,text));
+      const link=(item,detail)=>{
+        const btn=el('button','text-button',item.title+' · '+detail);
+        btn.type='button';btn.onclick=()=>ctx.open(item);summary.append(btn);
+      };
+      if(!plan.valid)line('Tarkista työpäivän alku ja loppu.');
+      else if(plan.free===null)line('Kalenteritiedot puuttuvat tai ovat vajaat. Anna oma enimmäisaika.');
+      else line('Kalenterissa vapaana '+plan.free+' min työajan sisällä.');
+      if(plan.allDay)line('Tarkista koko päivän merkinnät. Niitä ei vähennetä automaattisesti.');
+      const left=plan.capacity===null?null:plan.capacity-plan.allocated;
+      line(plan.allocated+' min varattu'+(left===null?'':left<0?' · ylitys '+(-left)+' min':' · jäljellä '+left+' min'),
+        'morning-time-total'+(left<0?' over':''));
+      if(plan.unknown)line('Valittuja töitä ilman kestoa: '+plan.unknown+'. Arvio on vajaa.');
+      if(plan.capacity!==null && plan.urgent>plan.capacity)line('Erääntyvien töiden arviot ylittävät käytettävissä olevan ajan '+(plan.urgent-plan.capacity)+' minuutilla.','morning-time-total over');
+      if(plan.risks.length)summary.append(el('h3','','Tarkista määräajat'));
+      for(const row of plan.risks)link(row.item,row.reason);
+      if(plan.blocked.length)summary.append(el('h3','','Odottaa vastausta'));
+      for(const row of plan.blocked)for(const q of row.questions)link(row.item,q.target+' · '+q.body);
+      summary.append(el('h3','','Aloitettavissa'));
+      if(plan.first){
+        const time=t=>new Date(t).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'});
+        line('Ensimmäinen vapaa väli '+plan.first.map(time).join('–')+' · käytettävissä '+plan.slot+' min');
+      }
+      if(!plan.ready.length)line('Ei aloitettavia tehtäviä tai lupauksia.');
+      for(const {item,estimate} of plan.ready){
+        const fit=plan.free===null?'':estimate<=plan.slot?' · mahtuu vapaaseen väliin':' · tarvitsee pidemmän välin';
+        link(item,estimate?estimate+' min'+fit:'Kesto avoin');
+      }
+    }
+    available.oninput=()=>{
+      if(available.value==='')delete morning.availableMinutes;
+      else morning.availableMinutes=Math.max(0,Number(available.value));
+      updateTotal();markDirty();
     };
-    available.addEventListener('input', () => { morning.availableMinutes = Math.max(0, Number(available.value || 0)); updateTotal(); markDirty(); });
-    timePanel.append(availableLabel, available, total);
+    window.renderCalendar(calendar,{...ctx,onCalendar:data=>{calendarData=data;updateTotal();}});
     if (Array.isArray(ctx.tasks) && ctx.tasks.length) {
       const resumeLabel = el('label', 'field-label morning-resume-label', 'Yksityisen Gitean tehtävä');
       const resumeSelect = el('select', 'line-input');
@@ -185,7 +228,7 @@
       const resumeButton = el('button', 'button secondary morning-resume', 'Avaa paikallinen kopio'); resumeButton.type = 'button'; resumeButton.addEventListener('click', () => ctx.resume?.(resumeSelect.value));
       timePanel.append(resumeLabel, resumeSelect, resumeButton);
     }
-    side.append(timePanel);
+
 
     grid.append(main, side); wrap.append(grid);
     const footer = el('div', 'morning-footer');
