@@ -76,6 +76,7 @@
     const renderData = (data, origin = 'cache', failure = '') => {
       if (data && (Array.isArray(data.events) || data.verifiedAt)) latestData = data;
       const shown = latestData || data || {};
+      ctx.onCalendar?.(shown);
       renderStatus(shown, origin, failure);
       body.replaceChildren();
       const events = Array.isArray(shown.events) ? shown.events : [];
