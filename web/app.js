@@ -93,6 +93,7 @@
   }));
   const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
   window.workspaceDrafts = drafts;
+  if(!localPWA)window.setupRecovery(drafts,()=>state.token);
   window.workspaceSources = async () => {
 
     const [events, current] = await Promise.all([api('/api/workspace/calendar'),api('/api/state')]);

@@ -13,7 +13,7 @@ import (
 )
 
 // BackupDatabase creates a consistent SQLite Backup API snapshot at destination.
-// The caller should stop the application first so the source remains offline.
+// Committed changes in the WAL are included while the application is open.
 // destination must not already exist; its parent must be private (0700).
 func BackupDatabase(ctx context.Context, source, destination string) (err error) {
 	source, err = filepath.Abs(source)

@@ -25,6 +25,7 @@
   <script src="workspace.js" defer></script>
   <link rel="stylesheet" href="drive.css">
   <script src="drive.js" defer></script>
+  <script src="recovery.js" defer></script>
   <script src="settings.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -80,6 +81,17 @@
           <h2>Oma Drive</h2>
           <p>Yhdistä työtilisi tiedostoluettelon ja sisällön lukemista sekä erikseen valitsemiesi Google Docs -muutosten julkaisua varten. Tallenna tiedostoversiot yksityiseen Giteaan Oma Drive -näkymässä.</p>
           <button class="button secondary" data-connect="drive">Yhdistä Google Drive</button>
+        </section>
+        <section class="panel" id="mac-recovery">
+          <h2>Varmista ja palauta työtila</h2>
+          <p>Varmistus sisältää tämän työtilan paikalliset tiedot ja luonnokset. Säilytä tiedosto yksityisesti. Valtuutukset ja Gitean tiedostot jäävät ulkopuolelle.</p>
+          <button class="button secondary" id="make-backup">Luo varmistus</button>
+          <a id="download-backup" hidden>Lataa varmistus</a>
+          <p id="backup-info"></p>
+          <label class="field-label">Aiempi Mac-varmistus <input type="file" id="restore-file" accept=".db,.sqlite,.sqlite3"></label>
+          <label class="field-label">Uuden työtilan nimi <input class="line-input" id="restore-name" maxlength="64" autocomplete="off"></label>
+          <button class="button secondary" id="restore-backup" disabled>Palauta uuteen työtilaan</button>
+          <p id="recovery-result" role="status"></p>
         </section>
         <section class="panel settings-profile">
           <h2>Tämä käyttäjäprofiili</h2>

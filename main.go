@@ -119,6 +119,11 @@ func main() {
 		log.Fatal(err)
 	}
 	installLocalMatch(mux, db, token)
+	base, err := os.UserConfigDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	installRecovery(mux, token, dataDir, base)
 	installConnections(mux, token, os.Getenv("SCRATCHPAD_CALENDAR_CONNECT_HELPER"), odooHelper)
 	installLocalCatalog(mux, db, token, odooHelper)
 	installHourCommit(mux, db, token, os.Getenv("SCRATCHPAD_ODOO_COMMIT_HELPER"))
