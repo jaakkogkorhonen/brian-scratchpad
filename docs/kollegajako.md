@@ -49,3 +49,9 @@ Valitse jaeltavan kalenteriasiakkaan ylläpitotapa ja jakelukanava. Todentamatta
 Macin Chromessa käynnistettiin palvelu eristetyllä kotihakemistolla ja tyhjällä nimetyllä työtilalla. Aiemman julkaisukokeen oikea otsikko ja seuraava teko säilyivät uudelleenlatauksessa, ja johdettu tehtävä tallentui. Toinen tyhjä työtila samassa osoitteessa pyysi uuden kertakoodin. Ensimmäisen tiedot eivät näkyneet. Yhteydet näytti puuttuvat valtuutukset ja Google-asetusten tuontiohjeen. Odoo-kirjautumisen porttivarauksen virhe toistettiin.
 
 Kokeessa käytettiin yhtä macOS-käyttäjää ja suoraan käynnistettyä palvelua. Käynnistin käännettiin ja asiakastiedoston tuonti testattiin erikseen. Asennetun paketin käyttö toisella macOS-tilillä sekä uudet Google- ja Odoo-valtuutukset odottavat päästä päähän -koetta.
+
+## Scratchpadin oma Odoo-kirjautuminen
+
+Porttiristiriita korjattiin rekisteröimällä testiyhdyskäytävään asiakas `scratchpad` ja paluuosoite `http://127.0.0.1:18766/callback`. Macin paikallisesta 0.1.2-paketista purettu palvelu ja sen mukana toimitetut apurit käynnistettiin erillisessä kotihakemistossa tyhjällä Scratchpad-profiililla. Chrome vahvisti kirjautumisen ja luettelopäivityksen. Paikallisessa SQLite-kannassa oli 58 projektia ja 80 tehtävää. Aiempi palvelu jatkoi portissa 8765. Tunteja ei kirjattu.
+
+Tämä koe todentaa uuden asiakkaan kirjautumisen ja Odoo-testin lukuyhteyden. Käytössä oli nykyinen macOS-istunto. Toisen macOS-käyttäjän Finder-asennus ja Google Kalenterin sekä Driven omat valtuutukset jäävät erikseen kokeiltaviksi.
