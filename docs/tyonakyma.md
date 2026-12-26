@@ -8,6 +8,12 @@ Kirjauksissa voi hakea tekstiä sekä suodattaa tyypin, tilan, päivän, asiakka
 
 Kirjauksia voi linkittää toisiinsa paikallisilla `refs`-viitteillä ja lähteen tunnisteella. Vanhan oman kirjauksen valinta avaa sen alkuperäisessä editorissa; muut lähteet avautuvat Kirjausten tietonäkymässä. Paluussa hakurajaukset ja aiempi valinta palautuvat. Ulkoisesta tai vanhasta lähteestä avattu rivi on vain luettava. **+ Tehtävä** luo erillisen paikallisen rivin ja säilyttää lähteen tunnisteen, otsikon, version, URL:n ja viitteet. Alkuperäistä riviä ei muuteta.
 
+## Tekstistä jatkaminen
+
+Muistiinpanon, tapaamisen ja työtilan tekstikentissä on yhteinen valitun tekstin jatkotoiminto. Valitse lause ja avaa siitä paikallinen tehtävä, lupaus, puheenaihe, korjausehdotus, asiakirjaluonnos tai tuntirunko. Toiminto avaa kyseisen tyypin olemassa olevan työtilalomakkeen esitäytettynä valitulla tekstillä ja lähdeviitteellä. Tarkista ja muokkaa lomaketta ennen tallennusta. Tallennus luo erillisen paikallisen tietueen; se ei muuta lähdettä eikä julkaise muutosta ulkoiseen järjestelmään. Paluu vie takaisin lähdetekstiin ja säilyttää valinnan.
+
+Tapaamisen omat, yksityiset huomiot pysyvät yksityisinä. Niistä voi luoda vain tehtävän, lupauksen tai puheenaiheen. Yksityistä tekstiä ei kopioida korjaus-, asiakirja- tai tuntirungon luonnokseen. Jaettavan tapaamistekstin voi valita näihin toimintoihin erikseen. Tuntirunko on luonnos eikä kirjaa tunteja Odoohon. Korjaus ja asiakirja ovat paikallisia ehdotuksia, eivät vahvistettuja muutoksia tai julkaisuja.
+
 ## Kirjaustyypit
 
 Rajapinta ja käyttöliittymä hyväksyvät nämä 11 arvoa kentässä `kind`:
@@ -114,6 +120,8 @@ Kirjaustyypit `hubspot`, `document` ja `gitea` ovat paikallisia omia kirjauksia/
 ## Käyttäjäpolku ja pivotointi
 
 Konkreettinen tapaamispivot alkaa **Asiakastapaamisen kirjaaminen** -näkymästä. Käyttäjä kirjoittaa omat havainnot ja jaettavan tekstin erilleen, valitsee **Jatka kirjauksissa**, jolloin tapaamiskirjaus tallentuu paikallisella `/api/save`-reitillä ja avautuu lähteenä Kirjauksiin. Käyttäjä valitsee **Jatka tästä** -kohdasta **+ Tehtävä** tai **+ Lupaus**, tarkistaa kontekstin ja tallentaa. Tällöin syntyy uusi `POST /api/workspace`-tietue, jolla on lähdeviite. Tapaamista tai HubSpotia ei päivitetä.
+
+Valitusta lauseesta voi nyt aloittaa saman paikallisen jatkon suoraan tekstieditorissa. Tiivis lomake tallentaa saman tietomallin mukaisen kirjauksen kuin työtilan laaja lomake. Lähteen teksti ja valittu kohta säilyvät palattaessa.
 
 Samoin vanhasta kalenteri-, tunti- tai omasta kirjauksesta voi avata lähteen ja luoda siitä oman paikallisen kirjauksen. Keskeneräiset lomakkeet tallentuvat erikseen SQLiteen avaimilla `workspace:form:<id>`. Uusi lomake saa oman UUID:n, joten samasta lähteestä voi jatkaa useaa luonnosta. Palvelinversion ristiriita estää vanhan kirjauksen päälle tallentamisen.
 

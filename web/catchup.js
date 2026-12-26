@@ -91,7 +91,11 @@ else window.setupCatchup = function({drafts,items,create,save,show,works}) {
           if(result){if(editing?.id===row.id)edit(null);render();}
           toggle.disabled=false;
         };
-        if(row.kind==='waiting'){
+        if (row.record) {
+          change.textContent = 'Avaa kirjaus';
+          change.onclick = () => window.openWorkspace(row.record);
+          actions.append(change);
+        } else if(row.kind==='waiting'){
           change.textContent=row.answer?'Muokkaa vastausta':'Kirjaa vastaus';
           change.onclick=()=>{edit(row);get('answer').focus();};
           actions.append(change);

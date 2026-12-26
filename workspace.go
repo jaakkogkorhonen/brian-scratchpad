@@ -124,7 +124,7 @@ func workspacePost(w http.ResponseWriter, r *http.Request, db *sql.DB, token str
 		http.Error(w, "invalid record", 400)
 		return
 	}
-	if x.Kind != "task" && x.Kind != "promise" {
+	if x.Kind != "task" && x.Kind != "promise" && x.Kind != "topic" {
 		x.Status, x.Due, x.Question = "open", "", ""
 	}
 	if x.Status == "" {
@@ -243,7 +243,7 @@ func writeWorkspace(tx *sql.Tx, x WorkspaceRecord, creating bool) error {
 	if err != nil {
 		return err
 	}
-	if x.Kind == "task" || x.Kind == "promise" {
+	if x.Kind == "task" || x.Kind == "promise" || x.Kind == "topic" {
 		if x.Status == "" {
 			x.Status = "open"
 		}

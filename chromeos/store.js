@@ -299,7 +299,7 @@ export function createStore(db) {
           "INSERT INTO workspace_records VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
           vals,
         );
-      if (x.kind === "task" || x.kind === "promise")
+      if (x.kind === "task" || x.kind === "promise" || x.kind === "topic")
         run("INSERT OR REPLACE INTO workspace_progress VALUES(?,?,?,?)", [
           x.id,
           x.status === "done" ? "done" : "open",
@@ -342,7 +342,7 @@ export function createStore(db) {
     return ok({
       ...x,
       status:
-        x.kind === "task" || x.kind === "promise"
+        x.kind === "task" || x.kind === "promise" || x.kind === "topic"
           ? x.status === "done"
             ? "done"
             : "open"

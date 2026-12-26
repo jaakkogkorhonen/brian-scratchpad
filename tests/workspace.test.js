@@ -197,3 +197,22 @@ test('records with colliding titles are preserved as distinct matches', () => {
     'meeting-2',
   ]);
 });
+
+test('selected text retains source and context but does not copy unrelated notes or minutes', () => {
+  const {selectedDerivative} = require('../web/workspace.js');
+  const source = {id:'item:7',version:4,kind:'meeting',title:'Katselmus',date:'2027-01-08',
+    shared:'Lähetä tarjous. Sovi aika.',body:'Sisäinen havainto',next:'Muu asia',reason:'oma',minutes:45,
+    customer:'Asiakas',project:'Projekti',person:'Osallistuja'};
+  for (const kind of ['hours','correction','document']) {
+    assert.throws(()=>selectedDerivative(source,kind,source.body));
+    const row=selectedDerivative(source,kind,'Sovi aika.');
+    assert.equal(row.body,'Sovi aika.');
+    assert.equal(row.title,row.body);
+    assert.deepEqual([row.sourceId,row.sourceVersion,row.project,row.customer,row.person,row.date],
+      [source.id,4,source.project,source.customer,source.person,source.date]);
+    assert.deepEqual([row.minutes,row.next,row.reason],[0,'','']);
+  }
+  for(const kind of ['task','promise','topic']) assert.equal(selectedDerivative(source,kind,source.body).body,source.body);
+  assert.throws(()=>selectedDerivative(source,'task','  '));
+  assert.throws(()=>selectedDerivative(source,'gitea','Sovi aika.'));
+});

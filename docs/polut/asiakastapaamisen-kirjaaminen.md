@@ -79,4 +79,4 @@ Käyttäjän HubSpot-liitäntä osaa lukea yritysliitoksen ja päivittää sisä
 
 ## Tee tapaamisesta tuntiluonnos myös offline-tilassa
 
-Kirjoita **Tapaamisen kirjaus** -näkymässä omat muistiinpanot ja sovitut asiat erikseen. Valitse **Tee tuntiluonnos**. Lähde tallentuu ja uusi lomake avautuu. Tarkista työkuvaus, johon kopioituu vain tiimille tarkoitettu teksti. Minuutit jäävät tyhjiksi. Valitse **Tallenna työtilaan**. Voit avata lähteen ja luonnoksen myöhemmin Kirjauksissa. Tallennus ei lähetä tunteja Odoohon.
+Kirjoita **Tapaamisen kirjaus** -näkymässä omat muistiinpanot ja sovitut asiat erikseen. Valitse **Jatka tästä → Tunnit**. Lähde tallentuu ja uusi lomake avautuu. Tarkista työkuvaus, johon kopioituu vain tiimille tarkoitettu teksti. Minuutit jäävät tyhjiksi. Valitse **Tallenna kirjauksiin**. Voit avata lähteen ja luonnoksen myöhemmin Kirjauksissa. Tallennus ei lähetä tunteja Odoohon.

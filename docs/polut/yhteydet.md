@@ -5,7 +5,7 @@
 Avaa Scratchpadin pysyvä osoite Chromessa Macilla, Linuxilla, Windowsilla tai ChromeOS:llä. Käytä aina samaa osoitetta ja omaa Chrome-profiilia: paikallinen työtila kuuluu näille, eikä se siirry automaattisesti toiselle laitteelle tai profiiliin. Siirrä työ tarvittaessa [varmistuksella](tyotilan-palautus.md). ChromeOS-laitetta ei ole vielä testattu.
 
 1. Avaa julkaistu Scratchpad-osoite Chromessa. Valitse haluamasi Chrome-profiili. Eri profiili on erillinen paikallinen työtila. Voit kirjoittaa ensimmäisen muistiinpanon heti.
-2. Tarkista paikallinen tallennuskuittaus ja kokeile **Jatka tehtävänä**.
+2. Tarkista paikallinen tallennuskuittaus ja kokeile **Jatka tästä → Tehtävä**.
 3. Valitse **Työtila → Yhteydet** ja yhdistä tarvitsemasi palvelu. Työtilan tiedot säilyvät tässä Chrome-profiilissa myös kirjautumisen päätyttyä.
 
 ## Selainversion yhteydet

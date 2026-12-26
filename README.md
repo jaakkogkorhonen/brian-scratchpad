@@ -39,13 +39,17 @@ Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatu
 
 ### Ensimmäinen muistiinpano
 
-Tyhjässä kannassa Scratchpad avaa suoraan uuden muistiinpanon ja näyttää ohjeen **Kirjaa ensimmäinen muistiinpano**. Luonnos tallentuu automaattisesti paikalliseen SQLite-kantaan. Kun palaat sovellukseen, voit jatkaa tallennettua muistiinpanoa myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos**, tarkista lomake ja valitse **Tallenna työtilaan**. Alkuperäinen muistiinpano säilyy, ja valittu jatkorivi tallentuu erikseen.
+Tyhjässä kannassa Scratchpad avaa suoraan uuden muistiinpanon ja näyttää ohjeen **Kirjaa ensimmäinen muistiinpano**. Luonnos tallentuu automaattisesti paikalliseen SQLite-kantaan. Kun palaat sovellukseen, voit jatkaa tallennettua muistiinpanoa myös ilman verkkoyhteyttä. Valitse **Jatka tästä → Tehtävä** tai **Jatka tästä → Tunnit**, tarkista lomake ja valitse **Tallenna kirjauksiin**. Alkuperäinen muistiinpano säilyy, ja valittu jatkorivi tallentuu erikseen.
+
+Voit myös valita muistiinpanosta lauseen ja tehdä siitä tehtävän, lupauksen, puheenaiheen, korjausehdotuksen, asiakirjaluonnoksen tai tuntirungon. Sama valitun tekstin toiminto on käytössä tapaamisen ja työtilan tekstikentissä. Tarkista avautuva lomake ennen tallennusta. Paluu vie takaisin lähteeseen ja säilyttää tekstivalinnan. Tapaamisen yksityisistä huomioista voi tehdä tehtävän, lupauksen tai puheenaiheen; niitä ei kopioida muihin luonnostyyppeihin. Kaikki nämä jatkot ovat paikallisia. Korjaus ja asiakirja ovat ehdotuksia, tuntirunko on luonnos eikä mikään niistä itsessään julkaise tai kirjaa tietoa ulkoiseen palveluun.
 
 [Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
 ## Kirjaukset
 
 Sivupalkin **Kirjaukset** kokoaa vanhat omat kirjaukset, työtilakirjaukset, tuntirunkojen luonnokset ja jo haetut kalenteritapahtumat yhteen hakuun. Rajaa tyypin, tilan, päivän, asiakkaan, henkilön tai projektin mukaan. Kalenteritapahtuma merkitään tuloksessa omana lähteenään. Vanhan kirjauksen otsikko avaa sen alkuperäisen editorin; paluu palauttaa hakurajaukset ja tulosvalinnan. Lähteen avaaminen ei julkaise tai muuta alkuperäistä tietuetta. Kenttä- ja HTTP-sopimus sekä tarkemmat rajat ovat [Kirjausten dokumentissa](docs/tyonakyma.md). Nopeustavoitteet ovat suunnittelutavoitteita, eivät mitattuja tuloksia.
+
+Tekstistä jatkaminen avaa valitulle lauseelle sopivan paikallisen työtilalomakkeen. Uusi rivi säilyttää lähdeviitteen, ja paluu palauttaa lähdetekstiin. Tapaamisen yksityisten huomioiden rajaus säilyy myös jatkotoimissa.
 
 ## Mitä mitataan
 

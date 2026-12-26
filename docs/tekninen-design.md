@@ -37,7 +37,7 @@ Palvelu kuuntelee vain paikallisessa osoitteessa. Käynnistimen kertakoodi vaihd
 
 Kun paikallisessa työtilassa ei ole kirjauksia, työnäkymän rivejä tai muuta keskeneräistä työtä, selain avaa muistiinpanon. Suora dokumenttilinkki avaa edelleen valitun dokumentin. Ensimmäisen muistiinpanon luonnos käyttää SQLiten avainta `editor:scratchpad`. Selain näyttää tallennuskuittauksen vasta paikallisen vastauksen jälkeen. Käynnistyksessä sama avain palauttaa keskeneräisen tekstin.
 
-**Jatka tehtävänä** ja **Tee tuntiluonnos** tallentavat lähteen ja avaavat erillisen työnäkymän lomakkeen. Muuttumaton tallennettu lähde säilyttää versionumeronsa. Tehtävän aihe tulee seuraavasta teosta tai muistiinpanon otsikosta. Tuntiriviin ei päätellä toteutunutta kestoa. **Tallenna työtilaan** säilyttää lähdeviitteen ja version paikallisesti.
+**Jatka tästä → Tehtävä** ja **Jatka tästä → Tunnit** tallentavat lähteen ja avaavat erillisen työnäkymän lomakkeen. Muuttumaton tallennettu lähde säilyttää versionumeronsa. Tehtävän aihe tulee seuraavasta teosta tai muistiinpanon otsikosta. Tuntiriviin ei päätellä toteutunutta kestoa. **Tallenna kirjauksiin** säilyttää lähdeviitteen ja version paikallisesti.
 
 Chrome-kokeessa erillinen tyhjä kanta avattiin ilman ulkoisten palvelujen asetuksia. Palvelun uudelleenkäynnistyksen jälkeen alkuperäinen teksti palautui. Tehtävä ja tuntiluonnos viittasivat molemmat saman muistiinpanon ensimmäiseen versioon. Koe ei kattanut puhdasta Mac-käyttäjätiliä tai fyysistä verkkokatkoa.
 
@@ -277,6 +277,8 @@ Aiempi yleinen sivupalkin lukumerkki poistettiin, koska sen laskenta ei kuvannut
 
 Tapaamisen **Jatka kirjauksissa** tallentaa tapaamiskirjauksen ensin paikallisella `/api/save`-reitillä ja avaa sen Kirjauksissa. **+ Tehtävä** luo erillisen versionoidun työtilatietueen. Tämä on paikallinen pivot; se ei julkaise tapaamista tai muuta HubSpotia.
 
+Muistiinpanon, tapaamisen ja työtilan editorit käyttävät yhteistä valitun tekstin jatkotoimintoa. Valittu lause viedään lähteen päälle avautuvaan lomakkeeseen tehtävää, lupausta, puheenaihetta, korjausehdotusta, asiakirjaluonnosta tai tuntirunkoa varten. Lomakkeen tallennus luo lähteeseen viittaavan erillisen paikallisen tietueen. Paluu säilyttää lähteen ja tekstivalinnan. Tapaamisen yksityisistä huomioista sallitaan vain tehtävä, lupaus ja puheenaihe, eikä yksityistä tekstiä kopioida muiden tyyppien luonnoksiin. Korjaus- ja asiakirjatietueet ovat ehdotuksia; tuntitietue on luonnos. Tämä toiminto ei julkaise tietoja ulkoiseen järjestelmään.
+
 Kirjausten haku- ja suodatuslogiikkaa kattavat lähdekoodin käyttöliittymätestit. Latenssin, kadenssin ja pivotoinnin vertailumittauksia ei ole dokumentoitu tuloksina. Ehdotetut 100 ms näkyvälle muutokselle, 200 ms paikalliselle tallennuskuittaukselle, viidelle kierrokselle kymmenessä sekunnissa ja alle sekunnin pivotille ovat hyväksymistavoitteita. Ne eivät ole mitattuja suoritusarvoja. Drive-julkaisun v3 7,87 s ja v2:n palautumisen sisältävä 117,65 s ovat eri tapahtumien havaintoja, eivät vertailupari.
 
 Selain muodostaa listan muistissa SQLite-tietojen pohjalta. Saman tietueen samaan versioon perustuva luonnos näytetään tallennetun rivin paikalla. Uusi työtilaluonnos saa hakuun oman luonnosavaimensa. Alkuperäisen tuntirungon ja siitä tehdyn erillisen kirjauksen välille jää lähdeviite. Tuloksia ei yhdistetä otsikon perusteella. Haku ja valinta säilyvät näkymää vaihdettaessa saman istunnon aikana. Hakusanaa ei lisätä osoitteeseen.
@@ -289,9 +291,8 @@ Selainversio käyttää Työtila-valikossa selaimen details-elementtiä. Se koko
 
 ### Käytettävyyskatselmuksen jatkoehdotukset
 
-Seuraavat muutokset ovat ehdotuksia. Niiden toteutus ei sisälly yhteiseen hakuun.
+Seuraavat muutokset ovat ehdotuksia. Valitun tekstin yhteinen jatkotoiminto on toteutettu edellä; muut ehdotukset eivät sisälly yhteiseen hakuun.
 
-- Kokoa valitun tekstin jatkotoimet samaan editoriin. Erota uuden kirjauksen luominen liittyvien asioiden suodattamisesta. Säilytä lähdetieto ja yksityisten huomioiden rajaus.
 - Näytä paikallinen tallennus, arkistoversio ja vastaanottavan järjestelmän kuittaus erillään. Kerro häiriössä vaikutus, viimeinen onnistunut haku ja seuraava teko.
 - Vertaa nykyistä ja uudistettua polkua samalla aineistolla. Mittaa näkyvän palautteen, SQLite-tallennuksen ja etäkuittauksen viiveet erikseen. Laske onnistuneet kirjaa–muuta–löydä-kierrokset viidessä minuutissa sekä jatkotoimeen käytetty aika ja toimintojen määrä. Kysy käyttäjältä, mistä tieto löytyy ja kuka sen näkee.
 

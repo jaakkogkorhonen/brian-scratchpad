@@ -121,6 +121,19 @@
       refs: [...(record.refs || [])],
     };
   }
+  function selectedDerivative(record, kind, fragment) {
+    const body = text(fragment).trim();
+    if (!body) throw Error('Kirjoita tai valitse ensin tekstiä.');
+    if (!['task','promise','topic','hours','correction','document'].includes(kind))
+      throw Error('Tuntematon jatkotoimi.');
+    if (record.kind === 'meeting' && !['task','promise','topic'].includes(kind) &&
+        !text(record.shared).includes(body))
+      throw Error('Valitse teksti sovituista asioista.');
+    const row = derivativeFrom(record, kind);
+    return {...row, id:'', version:0, body, title:body.split(/\r?\n/)[0].slice(0,120),
+      next:'', doneWhen:'', reason:'', match:'', minutes:0, status:'open',
+      customer:record.customer || (record.kind === 'meeting' ? record.target : '') || ''};
+  }
   function odooIdsFromRefs(refs = []) {
     const find = (kind) =>
       text(refs.find((ref) => ref?.system === 'odoo_test' && ref.kind === kind)?.id);
@@ -574,9 +587,12 @@
         card.append(links);
       }
       if (source && current.sourceId) {
-        pivots.append(button('Avaa alkuperäinen lähde', 'button secondary small', () => open(source)));
+        pivots.append(button('Avaa alkuperäinen lähde', 'button secondary small', () => {
+          if (source.id.startsWith('item:') && openOriginal) openOriginal(source.id);
+          else open(source);
+        }));
       }
-      card.append(pivots);
+      if (pivots.childElementCount) card.append(el('h3', 'workspace-label', 'Näytä liittyvät'), pivots);
       if (!readOnly) {
         const edit = button('Muokkaa', 'button secondary small', () => {
           const key = 'workspace:form:' + current.id;
@@ -611,7 +627,7 @@
     function renderForm() {
       root.append(
         button('← Takaisin kirjauksiin', 'back-link', () => {
-          stash();
+          // Input/change already persisted edits. Going back must not recreate a saved draft.
           mode = 'list';
           render();
         }),
@@ -663,7 +679,7 @@
       const question = input('question','Avoin kysymys');
       function showProgress() {
         for(const field of [progress,due.parentElement,question.parentElement])
-          field.hidden=!['task','promise'].includes(select.value);
+          field.hidden=!['task','promise','topic'].includes(select.value);
       }
       select.addEventListener('change',showProgress);
       showProgress();
@@ -672,7 +688,7 @@
       input('contact', 'Yhteyshenkilö');
       input('project', 'Projekti');
       input('task', 'Tehtävä');
-      input('body', current.kind === 'hours' ? 'Työkuvaus Odoohon' : 'Tulos tai havainto', 'textarea');
+      const area = input('body', current.kind === 'hours' ? 'Työkuvaus Odoohon' : 'Tulos tai havainto', 'textarea');
       input('next', 'Seuraava teko');
       input('doneWhen', 'Valmistumisehto');
       const more = el('details', 'workspace-more');
@@ -749,9 +765,30 @@
         delete current.projectId;
         delete current.taskId;
       }
-      form.addEventListener('submit', async (e) => {
+      if (global.attachNoteEditor) {
+        const toolbar = global.attachNoteEditor(area, {
+          privateText: () => select.value === 'meeting',
+          onPivot: (kind, selection) => global.openNotePivot({
+            area, kind, selection, api, notice,
+            prepare: async () => {
+              if (current.id && !drafts?.get(formKey)) return current;
+              return saveRecord(true);
+            },
+            onSaved: saved => rows.unshift(saved),
+          }),
+        });
+        select.addEventListener('change', toolbar.refresh);
+      }
+      form.addEventListener('submit', e => {
         e.preventDefault();
+        void saveRecord(false);
+      });
+      async function saveRecord(keepEditor) {
         readForm();
+        if (keepEditor && !current.title.trim()) {
+          current.title = current.body.trim().split(/\r?\n/)[0].slice(0,120);
+          form.querySelector('[data-field="title"]').value = current.title;
+        }
         if (!current.title.trim()) {
           status.textContent = 'Anna kirjaukselle aihe.';
           form.querySelector('[data-field="title"]').focus();
@@ -777,6 +814,11 @@
           drafts?.put(key, null);
           if (!form.isConnected || key !== formKey) return;
           current = saved;
+          if (keepEditor) {
+            formKey = 'workspace:form:' + saved.id;
+            status.textContent = 'Tallennettu työtilaan.';
+            return saved;
+          }
           notice('Tallennettu työtilaan.');
           mode = 'detail';
           readOnly = false;
@@ -788,7 +830,7 @@
           form.inert = false;
           save.disabled = false;
         }
-      });
+      }
     }
     async function refresh() {
       try {
@@ -851,6 +893,7 @@
     }
     return { open: openApi, refresh };
   }
+  global.selectedDerivative = selectedDerivative;
   global.workspaceLabel = (kind) => labels[kind];
   global.createWorkspace = createWorkspace;
   if (typeof module !== 'undefined') {
@@ -861,6 +904,7 @@
       labels,
       isExternalSource,
       derivativeFrom,
+      selectedDerivative,
       odooIdsFromRefs,
       odooRefsWithIds,
       createWorkspace,

@@ -10,8 +10,19 @@ export function createDay(db) {
   const enrich = (day) => {
     const hasItems = rows("SELECT name FROM sqlite_master WHERE type='table' AND name='items'").length > 0;
     const items = hasItems ? rows("SELECT id,kind,target,body,due,status FROM items WHERE kind IN ('waiting','topic','mine','theirs') AND status<>'done'") : [];
+    const hasWorkspace = rows("SELECT name FROM sqlite_master WHERE type='table' AND name='workspace_records'").length > 0;
+    const hasProgress = rows("SELECT name FROM sqlite_master WHERE type='table' AND name='workspace_progress'").length > 0;
+    const workspace = hasWorkspace
+      ? rows(`SELECT r.id,r.kind,r.person,r.body,${hasProgress ? "coalesce(p.status,'open')" : "'open'"} status,${hasProgress ? "coalesce(p.due,'')" : "''"} due
+          FROM workspace_records r ${hasProgress ? 'LEFT JOIN workspace_progress p ON p.record_id=r.id' : ''}
+          WHERE r.kind IN ('topic','promise') AND ${hasProgress ? "coalesce(p.status,'open')" : "'open'"}<>'done'`)
+      : [];
     const byEmail = new Map();
-    for (const item of items) {
+    for (const item of [...items, ...workspace.map(row => ({
+      ...row,
+      kind: row.kind === 'promise' ? 'mine' : row.kind,
+      target: row.person,
+    }))]) {
       const email = String(item.target || '').trim().toLocaleLowerCase('en-US');
       if (!email || !email.includes('@')) continue;
       const topics = byEmail.get(email) || [];

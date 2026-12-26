@@ -6,7 +6,7 @@ Tila. Ehdotus. Pääpolku.
 
 ## Käyttö ilman Briania
 
-Tyhjässä kannassa Scratchpad avaa suoraan ensimmäisen muistiinpanon. Kirjoita siihen ja odota paikallisen tallennuksen kuittausta. Keskeneräinen ensimmäinen luonnos avautuu seuraavalla käynnistyskerralla jatkettavaksi myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos**, tarkista tiedot ja valitse **Tallenna työtilaan**. Tila säilyy oman laitteen SQLitessä. Gitean paikallinen tehtäväkopio on valinnainen. Työ ei edellytä Briania.
+Tyhjässä kannassa Scratchpad avaa suoraan ensimmäisen muistiinpanon. Kirjoita siihen ja odota paikallisen tallennuksen kuittausta. Keskeneräinen ensimmäinen luonnos avautuu seuraavalla käynnistyskerralla jatkettavaksi myös ilman verkkoyhteyttä. Valitse **Jatka tästä → Tehtävä** tai **Jatka tästä → Tunnit**, tarkista tiedot ja valitse **Tallenna kirjauksiin**. Tila säilyy oman laitteen SQLitessä. Gitean paikallinen tehtäväkopio on valinnainen. Työ ei edellytä Briania.
 
 ## Toimija
 
@@ -66,3 +66,12 @@ Selaimella ja avustajalla pääsee samaan työtilaan. Tämän osoittaa jatkamise
 ## Jatka tehtävää tai lupausta
 
 Avaa työ päivän näkymästä tai aamudailysta. Tarkista lähde, viimeinen tulos, seuraava teko, valmistumisehto ja mahdollinen avoin kysymys. Valitse **Muokkaa**, täydennä tiedot ja valitse **Tallenna työtilaan**. Kun työ valmistuu, vaihda tilaksi **Valmis**. Voit palauttaa työn keskeneräiseksi Kirjauksissa.
+
+## Jatka valitusta tekstistä
+
+Valitse sanat ja paina niiden alla esimerkiksi **Tehtävä**. Ilman valintaa käytetään koko kentän tekstiä. Scratchpad tallentaa lähteen paikallisesti ja avaa uuden luonnoksen sen päälle. Tarkista aihe ja määräpäivä.
+
+- **Tallenna kirjauksiin** tallentaa jatkotoimen ja palauttaa valinnan. **Palaa lähteeseen** ja Esc säilyttävät keskeneräisen luonnoksen. **Hylkää luonnos** poistaa vain avatun jatkoluonnoksen.
+- Jos samalla lähteellä, tyypillä ja tekstillä on jo kirjaus, voit avata sen tai tehdä toisen. Muokattu teksti voi tuottaa eri osuman.
+- Henkilölle osoitettu puheenaihe tai oma lupaus löytyy myös kohdasta **Kollegan kanssa**. Käytä kalenterin sähköpostiosoitetta, jotta avoin asia näkyy oikean osallistujan kohdalla Aamudailyssa.
+- Tapaamisen yksityisistä huomioista voit jatkaa tehtävään, lupaukseen tai puheenaiheeseen. Tee tuntiluonnos, asiakirjaluonnos tai korjausehdotus sovittujen asioiden kentästä. Jatkotoimi ei julkaise mitään.

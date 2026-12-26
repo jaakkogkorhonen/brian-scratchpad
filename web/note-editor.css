@@ -1,0 +1,41 @@
+.note-pivot-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 14px;
+  color: #64736a;
+  font-size: 11px;
+}
+
+.note-pivot-label {
+  margin-right: 3px;
+  font-weight: 700;
+  color: #43584c;
+}
+
+.note-pivot-button {
+  min-height: 32px;
+  border: 1px solid #d8e2da;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #fff;
+  color: #315b47;
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.note-pivot-button:hover { background: #f0f6f1; border-color: #b7cdbd; }
+.note-pivot-button:focus-visible { outline: 3px solid #23664f; outline-offset: 2px; }
+.note-pivot-button:disabled { cursor: wait; opacity: .6; }
+.note-pivot-controls[data-error="true"]::after {
+  content: "Tarkista ja yritä uudelleen.";
+  color: #933c26;
+}
+
+@media (max-width: 560px) {
+  .note-pivot-controls { gap: 7px; }
+  .note-pivot-button { min-height: 38px; padding: 7px 10px; }
+}

@@ -349,3 +349,16 @@
   .workspace-filters { grid-template-columns: minmax(0, 1fr); }
   .workspace-filters input[type=search] { grid-column: 1; }
 }
+
+.workspace-form-grid > .note-pivot-controls { grid-column: 1 / -1; }
+.note-pivot-dialog {
+  width: min(520px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto;
+  padding: clamp(16px, 4vw, 28px); border: 1px solid #c9d9cf; border-radius: 16px;
+  color: #233d32; overflow-wrap: anywhere;
+}
+.note-pivot-dialog::backdrop { background: rgb(18 39 30 / 36%); }
+.note-pivot-dialog h2 { margin: 0; font-size: 21px; }
+.note-pivot-dialog p { font-size: 13px; color: #455e51; }
+.note-pivot-dialog label { display: grid; gap: 5px; font-size: 13px; margin: 12px 0; }
+.note-pivot-dialog .line-input { min-width: 0; width: 100%; }
+.note-pivot-dialog div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

@@ -166,9 +166,36 @@
       await window.openWorkspace(workspaceSource.item(saved),kind);
     } finally { button.disabled=false; }
   }
-  $('#meeting-hours').onclick=e=>saveAndContinue(meetingItem(),e.currentTarget,true,'hours');
-  $('#note-task').onclick=e=>saveAndContinue(readForm(),e.currentTarget,false,'task');
-  $('#note-hours').onclick=e=>saveAndContinue(readForm(),e.currentTarget,false,'hours');
+  function bindNoteArea(selector, meeting, privateText) {
+    const area = $(selector);
+    return window.attachNoteEditor(area, {
+      privateText,
+      onPivot: (kind, selection) => window.openNotePivot({
+        area, kind, selection, api, notice,
+        prepare: async () => {
+          const item = meeting ? meetingItem() : readForm();
+          const key = meeting ? 'meeting' : editorKey(item);
+          if (!item.title) item.title = item.body.trim().split(/\r?\n/)[0].slice(0,120) || 'Muistiinpano';
+          const prior = state.items.find(row => row.id === item.id);
+          const unchanged = prior && ['title','body','shared','next','doneWhen','due','target'].every(k => prior[k] === item[k]);
+          await drafts.settle([key]);
+          const saved = unchanged ? prior : await saveItem(item, {keepEditor:true});
+          if (!saved) return null;
+          if (meeting) {
+            persistMeetingDraft(saved);
+          } else {
+            drafts.put(key,null);
+            setEditor(saved,{fresh:true,stay:true});
+          }
+          return workspaceSource.item(saved);
+        },
+      }),
+    });
+  }
+  const mainEditor = bindNoteArea('#field-body', false, () => state.current?.kind === 'meeting');
+  bindNoteArea('#field-shared', false, false);
+  bindNoteArea('#meeting-private', true, true);
+  bindNoteArea('#meeting-shared', true, false);
   $('#editor-workspace').onclick=e=>saveAndContinue(readForm(),e.currentTarget);
   $('#meeting-workspace').onclick=e=>saveAndContinue(meetingItem(),e.currentTarget,true);
   const editorKey=i=>'editor:'+(i.id||i.source||'new');
@@ -287,7 +314,7 @@
     if(draft && draft.version===item.version)item=draft;
     else if(draft)notice('Uudempi kirjaus löytyi. Vanha luonnos säilyy erikseen.',true);
     state.current = structuredClone(item); state.baseline = structuredClone(item); state.imported = item.kind==='task' && item.source.startsWith('brain:');
-    $('#note-actions').hidden = !['note','meeting'].includes(item.kind);
+    mainEditor.refresh();
     $('#first-use-guide').hidden = !(state.items.length === 0 && !item.id && item.source === 'scratchpad');
     $('#shared-block').hidden = item.kind !== 'meeting';
     $('#field-shared').value = item.shared || '';
@@ -296,7 +323,7 @@
     $('#complete-button').textContent = item.status === 'done' ? '↶ Avaa uudelleen' : '✓ Merkitse valmiiksi';
     const details = $('#detail-list'); details.replaceChildren(); [['Tila', item.status === 'done' ? 'Valmis' : 'Kesken'], ['Kohde', item.target || 'Ei kohdistettu'], ['Lähde', item.source || 'Oma kirjaus'], ['Tunniste', item.id || 'Luodaan tallennettaessa'], ['Versio', item.version || 'Uusi']].forEach(([key, value]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = key; const dd = document.createElement('dd'); dd.textContent = String(value); d.append(dt, dd); details.append(d); });
     $('#brain-panel').hidden = !state.brainEnabled; $('#checkpoint-panel').hidden = !state.imported || !state.brainEnabled; $('#checkpoint-message').textContent=''; $('#brain-info').replaceChildren();
-    setDirty(!item.id||!!draft); showView('editor');
+    setDirty(!item.id||!!draft); if (!options.stay) showView('editor');
   }
   function readForm() { return { ...state.current, shared: $('#field-shared').value, due: $('#field-due').value, title: $('#field-title').value.trim(), body: $('#field-body').value, next: $('#field-next').value.trim(), doneWhen: $('#field-done').value.trim() }; }
   function setDirty(dirty) { $('#save-indicator').classList.toggle('dirty', dirty); $('#save-label').textContent = dirty ? 'Kirjaus on luonnos' : 'Tallennettu'; }
@@ -351,9 +378,9 @@
     $('#meeting-cleared').hidden = true;
     $('#meeting-more').open = false;
   }
-  function persistMeetingDraft() { clearUndo(); const draft = { title: $('#meeting-title').value, date: $('#meeting-date').value, target: $('#meeting-target').value, private: $('#meeting-private').value, shared: $('#meeting-shared').value, next: $('#meeting-next').value }; drafts.put('meeting',draft); }
+  function persistMeetingDraft(saved) { clearUndo(); const prior = saved || drafts.get('meeting'); const draft = { id:prior?.id || '', version:prior?.version || 0, title: $('#meeting-title').value, date: $('#meeting-date').value, target: $('#meeting-target').value, private: $('#meeting-private').value, shared: $('#meeting-shared').value, next: $('#meeting-next').value }; drafts.put('meeting',draft); }
   function restoreMeetingDraft() { try { const d = drafts.get('meeting') || {}; $('#meeting-title').value = d.title || ''; $('#meeting-date').value = d.date || dateISO; $('#meeting-target').value = d.target || ''; $('#meeting-private').value = d.private || ''; $('#meeting-shared').value = d.shared || ''; $('#meeting-next').value = d.next || ''; } catch (_) { /* ignore malformed local draft */ } }
-  function meetingItem() { return baseItem({ title: $('#meeting-title').value.trim() || 'Tapaamisen jatkotoimi', body: $('#meeting-private').value, next: $('#meeting-next').value.trim(), shared: $('#meeting-shared').value, target: $('#meeting-target').value.trim(), kind: 'meeting', source: 'meeting-draft', due: $('#meeting-date').value, status: 'open' }); }
+  function meetingItem() { const prior = drafts.get('meeting'); return baseItem({ id:prior?.id || '', version:prior?.version || 0, title: $('#meeting-title').value.trim() || 'Tapaamisen jatkotoimi', body: $('#meeting-private').value, next: $('#meeting-next').value.trim(), shared: $('#meeting-shared').value, target: $('#meeting-target').value.trim(), kind: 'meeting', source: 'meeting-draft', due: $('#meeting-date').value, status: 'open' }); }
   function previewMeeting() { persistMeetingDraft(); if (!$('#meeting-shared').value.trim()) { notice('Kirjoita ensin tiimille tarkoitettu sovittu asia.', true); return; } $('#preview-meeting-title').textContent = $('#meeting-title').value.trim() || 'Tapaamisen yhteenveto'; $('#preview-meeting-target').textContent = [$('#meeting-target').value.trim() || 'Tapaamista ei ole valittu', $('#meeting-date').value].filter(Boolean).join(' · '); $('#preview-meeting-body').textContent = $('#meeting-shared').value.trim(); $('#meeting-preview-card').hidden = false; $('#meeting-preview-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   function meetingPivot() {
     return saveAndContinue(meetingItem(),$('#meeting-pivot'),true,'task');
@@ -488,7 +515,10 @@
   for(const [action,view] of [['start-day','morning'],['end-day','day-end']]){
     $$('[data-action="'+action+'"]').forEach(button=>button.onclick=()=>dailyView(view));
   }
-  const catchup=window.setupCatchup({drafts,works:()=>workspaceSource.daily(state.items,workRows),items:()=>state.items,create:baseItem,show:showView,
+  const catchup=window.setupCatchup({drafts,works:()=>workspaceSource.daily(state.items,workRows),items:()=>state.items.concat(
+      workRows.filter(r => ['promise','topic'].includes(r.kind) && r.person).map(record => ({
+        ...record, record, target:record.person, kind:record.kind === 'promise' ? 'mine' : 'topic',
+      }))),create:baseItem,show:showView,
     save:item=>saveItem(item,{keepEditor:true})});
   corrFields.forEach(field=>field.addEventListener('input',()=>drafts.put('correction',Object.fromEntries(corrFields.map(f=>[f.id,f.value])))));
   async function start(){
