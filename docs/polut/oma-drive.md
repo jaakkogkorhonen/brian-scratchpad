@@ -9,8 +9,9 @@
 
 ## Jatka työskentelyä
 
-- Paikallinen luonnos säilyy omassa SQLitessä. Tallenna se ennen selaimen sulkemista. Tekstin voi avata myöhemmin ilman verkkoyhteyttä.
+- Tekstimuutos tallentuu automaattisesti paikalliseksi luonnokseksi SQLiteen lyhyen odotuksen jälkeen. Näet ensin **Tallennetaan paikallisesti hetken kuluttua…** ja sitten **Paikallinen luonnos tallennettu.** Uusi muutos tallennuksen aikana käynnistää uuden tallennuskierroksen. Tekstin voi avata myöhemmin ilman verkkoyhteyttä.
 - Gitea-luonnos tallentaa oman tekstin lisäksi uuden version yksityiseen tiedostovarastoon. Alkuperäinen tiedosto säilyy Drivessa ennallaan.
+- Automaattinen paikallinen tallennus ei luo Gitea-versiota eikä julkaise muutosta Google Docsiin. Nämä ovat erillisiä, käyttäjän käynnistämiä toimintoja.
 - Valitse aiempi versio ja sen tiedostomuoto, kun haluat ladata tiedoston tai vertailla tekstejä. Tarvitset yhteyden Giteaan. Binääritiedoston sisältöä ei indeksoida tekstinä.
 - Voit jatkaa havaintoa tehtävänä tai tuntikirjausluonnoksena. Lähdeviite säilyy työnäkymässä. Tuntien lähetys on erillinen toiminto.
 

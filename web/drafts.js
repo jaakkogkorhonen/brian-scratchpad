@@ -30,6 +30,7 @@ window.localDrafts = function(api, signal) {
     if(writing.size || failed.size || deferred.size){event.preventDefault();event.returnValue=true;}
   });
   return { get,
+    hasContentExcept(exceptKey) { return [...values].some(([key,value]) => key !== exceptKey && value && (typeof value !== 'object' || Object.values(value).some(v => String(v || '').trim()))); },
     async settle(keys) {
       while(keys.some(key=>writing.has(key))) await new Promise(resolve=>setTimeout(resolve,10));
       if(keys.some(key=>failed.has(key)))throw new Error('Tuntiluonnoksen tallennus epäonnistui. Yritä uudelleen ennen täsmäytystä.');

@@ -41,7 +41,9 @@
       baseVersion = "",
       unsaved = new Map(),
       currentRevision = 0,
-      visibleCount = 50;
+      visibleCount = 50,
+      autosaveTimer = null,
+      activeArea = null;
     const add = (parent, tag, content = "", cls = "") => {
       const node = document.createElement(tag);
       if (cls) node.className = cls;
@@ -77,6 +79,12 @@
       "drive-notice",
     );
     notice.setAttribute("aria-live", "polite");
+    if (typeof global.addEventListener === "function")
+      global.addEventListener("beforeunload", (event) => {
+        if (!unsaved.size) return;
+        event.preventDefault();
+        event.returnValue = "";
+      });
     const controls = add(root, "form", "", "drive-search");
     const search = add(controls, "input", "", "line-input");
     search.type = "search";
@@ -172,6 +180,24 @@
         });
     }
     async function open(file) {
+      if (
+        current &&
+        activeArea &&
+        unsaved.has(current.id)
+      ) {
+        clearTimeout(autosaveTimer);
+        autosaveTimer = null;
+        while (busy) await new Promise((resolve) => setTimeout(resolve, 20));
+        while (
+          unsaved.has(current.id) &&
+          unsaved.get(current.id) !== savedDraft
+        ) {
+          clearTimeout(autosaveTimer);
+          autosaveTimer = null;
+          if (!(await mutate("draft", activeArea, currentRevision, true))) return;
+          while (busy) await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+      }
       if (busy) return;
       try {
         const result = await call("open", { id: file.id });
@@ -214,9 +240,22 @@
         : savedDraft == null
           ? content
           : savedDraft;
+      activeArea = area;
       area.disabled = !sourceReady;
       area.setAttribute("aria-label", "Tiedoston luonnosteksti");
-      area.addEventListener("input", () => unsaved.set(current.id, area.value));
+      area.addEventListener("input", () => {
+        if (area.value === savedDraft) {
+          unsaved.delete(current.id);
+          clearTimeout(autosaveTimer);
+          autosaveTimer = null;
+          status("Paikallinen luonnos tallennettu.");
+        } else {
+          unsaved.set(current.id, area.value);
+          scheduleAutosave(current.id, area);
+        }
+      });
+      if (unsaved.has(current.id) && unsaved.get(current.id) !== savedDraft)
+        scheduleAutosave(current.id, area);
       const actions = add(editor, "div", "", "drive-actions");
       if (sourceReady) {
         btn(actions, "Tallenna paikallinen luonnos", () =>
@@ -443,12 +482,26 @@
         pre.append(span);
       }
     }
-    async function mutate(action, area, revision) {
+    function scheduleAutosave(id, area) {
+      clearTimeout(autosaveTimer);
+      status("Tallennetaan paikallisesti hetken kuluttua…");
+      autosaveTimer = setTimeout(() => {
+        autosaveTimer = null;
+        if (!current || current.id !== id) return;
+        if (busy) {
+          scheduleAutosave(id, area);
+          return;
+        }
+        if (activeArea === area && unsaved.has(id) && unsaved.get(id) !== savedDraft)
+          void mutate("draft", area, currentRevision, true);
+      }, 500);
+    }
+    async function mutate(action, area, revision, automatic = false) {
       if (busy || !current) return;
       const id = current.id,
         text = area.value;
       if (action !== "fetch" || unsaved.has(id)) unsaved.set(id, text);
-      area.readOnly = true;
+      if (!automatic) area.readOnly = true;
       status(
         action === "publish"
           ? "Julkaistaan ja tarkistetaan alkuperäinen asiakirja…"
@@ -475,21 +528,34 @@
         savedDraft = result.draft;
         baseVersion = result.baseVersion ?? baseVersion;
         currentRevision = result.revision ?? revision;
-        renderEditor(result.text ?? text, currentRevision);
+        const editedAgain = area.value !== text;
+        if (automatic && editedAgain) {
+          unsaved.set(id, area.value);
+          status("Luonnos kuitattu. Uudempi muutos odottaa tallennusta.");
+          scheduleAutosave(id, area);
+          return true;
+        }
+        if (automatic && unsaved.get(id) === text) unsaved.delete(id);
+        if (!automatic) renderEditor(result.text ?? text, currentRevision);
         status(
-          action === "publish" || recovered
-            ? "Julkaisu kuitattu Google Docsissa."
-            : action === "save"
-              ? "Versio arkistoitu Giteaan."
-              : action === "fetch"
-                ? "Uusin Drive-versio on tallennettu Giteaan."
-                : action === "rebase"
-                  ? "Luonnos sovitettu haettuun lähdeversioon."
-                  : "Paikallinen luonnos tallennettu.",
+          automatic
+            ? "Paikallinen luonnos tallennettu."
+            : action === "publish" || recovered
+              ? "Julkaisu kuitattu Google Docsissa."
+              : action === "save"
+                ? "Versio arkistoitu Giteaan."
+                : action === "fetch"
+                  ? "Uusin Drive-versio on tallennettu Giteaan."
+                  : action === "rebase"
+                    ? "Luonnos sovitettu haettuun lähdeversioon."
+                    : "Paikallinen luonnos tallennettu.",
         );
+        return true;
       } catch (e) {
         area.readOnly = false;
-        if (action !== "fetch") unsaved.set(id, text);
+        if (action !== "fetch") unsaved.set(id, area.value);
+        clearTimeout(autosaveTimer);
+        autosaveTimer = null;
         status(txt(e.message || "Toimintoa ei voitu tehdä."), true);
       }
     }
@@ -505,7 +571,8 @@
   }
   const instances = new WeakMap();
   global.renderDrive = (root, api, initialID) => {
-    if (!instances.has(root)) instances.set(root, createDrive(root, api, initialID));
+    if (!instances.has(root))
+      instances.set(root, createDrive(root, api, initialID));
     else if (initialID) void instances.get(root).open({ id: initialID });
     return instances.get(root);
   };

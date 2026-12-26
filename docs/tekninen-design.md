@@ -1,8 +1,16 @@
 # Scratchpadin tekninen suunnitelma
 
+## Ensikäyttö ilman yhteyksiä
+
+Kun paikallisessa työtilassa ei ole kirjauksia, työnäkymän rivejä tai muuta keskeneräistä työtä, selain avaa muistiinpanon. Suora dokumenttilinkki avaa edelleen valitun dokumentin. Ensimmäisen muistiinpanon luonnos käyttää SQLiten avainta `editor:scratchpad`. Selain näyttää tallennuskuittauksen vasta paikallisen vastauksen jälkeen. Käynnistyksessä sama avain palauttaa keskeneräisen tekstin.
+
+**Jatka tehtävänä** ja **Tee tuntiluonnos** tallentavat lähteen ja avaavat erillisen työnäkymän lomakkeen. Muuttumaton tallennettu lähde säilyttää versionumeronsa. Tehtävän aihe tulee seuraavasta teosta tai muistiinpanon otsikosta. Tuntiriviin ei päätellä toteutunutta kestoa. **Tallenna työtilaan** säilyttää lähdeviitteen ja version paikallisesti.
+
+Chrome-kokeessa erillinen tyhjä kanta avattiin ilman ulkoisten palvelujen asetuksia. Palvelun uudelleenkäynnistyksen jälkeen alkuperäinen teksti palautui. Tehtävä ja tuntiluonnos viittasivat molemmat saman muistiinpanon ensimmäiseen versioon. Koe ei kattanut puhdasta Mac-käyttäjätiliä tai fyysistä verkkokatkoa.
+
 ## Oma Drive
 
-[Drive-sovitin ja versiointi](drive.md) käyttävät pysyvää tiedostotunnistetta. Tiedostot säilyvät yksityisessä Giteassa. SQLite FTS5 palvelee paikallista hakua. [Käyttäjän polku](polut/oma-drive.md) erottaa lähteen päivityksen, luonnoksen, arkistoinnin ja julkaisun.
+[Drive-sovitin ja versiointi](drive.md) käyttävät pysyvää tiedostotunnistetta. Tiedostot säilyvät yksityisessä Giteassa. SQLite FTS5 palvelee paikallista hakua. Oma Drive ajoittaa tekstimuutoksen paikallisen `draft`-tallennuksen 500 ms päähän ja serialisoi sen käynnissä olevien Drive-toimintojen kanssa. Muutoksen aikainen tallennus käyttää vastauksesta saatua versiota ja käynnistää tarvittaessa uuden kierroksen. Tämä ei arkistoi Giteaan eikä julkaise Google Docsiin. [Käyttäjän polku](polut/oma-drive.md) erottaa lähteen päivityksen, luonnoksen, arkistoinnin ja julkaisun.
 
 ## Itsenäiset yhteydet
 
@@ -162,6 +170,8 @@ Poisto hausta ei tyhjennä Git-historiaa, vientikopioita tai varmistuksia. Käyt
 
 Tee sama tehtävä samalla aineistolla paikallisesti ja palvelinsovelluksessa. Hae havainto, muokkaa yhteenvetoa, tarkista tulos ja vaihda tavoite omaksi jatkotehtäväksi. Toista tavallisella ja hitaalla yhteydellä. Mittaa muokkauksesta näkyvään tulokseen kulunut aika, valmiit kokeilukierrokset samassa ajassa sekä suunnanvaihdosta käyttökelpoiseen uuteen luonnokseen kulunut aika. Raportoi paikallinen tallennus ja etäkuittaus erikseen.
 
+Drive-julkaisun v3 automaattinen mittaus on 7,87 s SQLiteen kirjautuneesta `drive_publications.started`-ajasta saman dokumentin varmennetun `drive_versions.created`-version syntyyn. v2:n 117,65 s mittaus sisältää palautumisen. Nämä ovat eri versioiden ja eri vaiheiden mittauksia, eikä niiden välinen ero mittaa nopeutusta. Niitä ei käytetä latenssin, kadenssin tai pivotointinopeuden vertailutuloksina. Näiden kolmen mittarin vertailu on yhä todentamatta.
+
 Katkaise lopuksi yhteys ja varmista, että seuraava muokkaus onnistuu. Palauta yhteys ja tarkista, ettei vanha ehdotus julkaistu. Nopeusetu on suunnittelutavoite, kunnes vertailu on ajettu.
 
 ### Jatkamisen koe
@@ -228,7 +238,7 @@ Työnäkymä on toteutettu samassa selaimessa ja paikallisessa palvelussa. Se su
 
 Tapaamisenäkymän **Jatka työnäkymässä** tallentaa tapaamiskirjauksen ensin nykyisellä paikallisella `/api/save`-reitillä ja avaa sen Työnäkymässä. **+ Tehtävä** tekee erillisen versionoidun työtilatietueen. Tämä on paikallinen pivot; se ei julkaise tapaamista tai muuta HubSpotia.
 
-Nykyinen koodi sisältää Työnäkymän käyttöliittymä- ja reittitestit, mutta nopeusmittauksia ei ole dokumentoitu tuloksina. Ehdotetut 100 ms näkyvälle muutokselle, 200 ms paikalliselle tallennuskuittaukselle, viidelle kierrokselle kymmenessä sekunnissa ja alle sekunnin pivotille ovat hyväksymistavoitteita. Ne eivät ole mitattuja suoritusarvoja.
+Nykyinen koodi sisältää Työnäkymän käyttöliittymä- ja reittitestit, mutta latenssin, kadenssin ja pivotoinnin vertailumittauksia ei ole dokumentoitu tuloksina. Ehdotetut 100 ms näkyvälle muutokselle, 200 ms paikalliselle tallennuskuittaukselle, viidelle kierrokselle kymmenessä sekunnissa ja alle sekunnin pivotille ovat hyväksymistavoitteita. Ne eivät ole mitattuja suoritusarvoja. Drive-julkaisun v3 7,87 s ja v2:n palautumisen sisältävä 117,65 s ovat eri tapahtumien havaintoja, eivät vertailupari.
 
 [Asennus ja käyttäjän ohje](../README.md) kuvaa ajettavan version. Seuraava vertailu erottaa paikallisen toteutuksen tavoitetilasta. Go-palvelu tarjoaa HTML:n samasta osoitteesta kuin paikalliset toiminnot. Selain lukee työtilan käynnistyksessä. Haku ja luonnoksen muokkaus tapahtuvat selaimessa. SQLite tallentaa kirjauksen ja sen version samassa tapahtumassa. Virhe vanhalla versiolla jättää tietokannan ennalleen.
 

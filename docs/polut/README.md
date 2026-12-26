@@ -32,6 +32,8 @@ Työpäivän aloitus ja päätös ovat omat polkunsa. Aamudaily näyttää pää
 
 ## Yhteiset lähtökohdat
 
+Tyhjän kannan ensikäyttö alkaa muistiinpanosta. Scratchpad avaa uuden kirjauksen ja näyttää ohjeen **Kirjaa ensimmäinen muistiinpano**. Luonnos tallentuu automaattisesti SQLiteen. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos** ja tarkista tiedot. Valitse sitten **Tallenna työtilaan**. Sama paikallinen tallenne on avattavissa myöhemmin offline-tilassa. Tämä ei edellytä Google Drivea eikä julkaise tietoja ulkoiseen järjestelmään.
+
 Ensimmäinen jakelu toimii ilman Briania. Polkujen alussa kuvataan paikallinen käyttö. Myöhemmin toteutettavat lähdehaut ja julkaiseminen kuuluvat tavoitetilaan. Katso [tallennus ja palautus](../tallennus.md).
 
 Scratchpadin polun nimi on tiedoston nimi ilman päätettä. Brianille lähtevässä kutsussa käytetään Brianin tunnistamaa polkua [asiakkuuden hoito][asiakkuus] tai [master-datan ylläpito][yllapito]. Pelkkä paikallinen kirjaus ei tee Brian-kutsua.

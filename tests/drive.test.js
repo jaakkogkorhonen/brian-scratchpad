@@ -48,6 +48,10 @@ test("Drive mount lists local files without refreshing the remote source", async
       this.children = [];
       this.listeners = {};
       this.classList = { add() {}, toggle() {} };
+      this.value = "";
+      this.hidden = false;
+      this.scrollIntoView = () => {};
+      this.focus = () => {};
     }
     append(child) {
       this.children.push(child);
@@ -76,12 +80,187 @@ test("Drive mount lists local files without refreshing the remote source", async
     assert.deepEqual(calls, ["list"]);
 
     const requests = [];
-    global.renderDrive(new Node("root"), async (_path, options) => {
-      requests.push(JSON.parse(options.body));
-      return { file: { id: "doc-3", name: "Doc" }, draft: "v3" };
-    }, "doc-3");
+    global.renderDrive(
+      new Node("root"),
+      async (_path, options) => {
+        requests.push(JSON.parse(options.body));
+        return { file: { id: "doc-3", name: "Doc" }, draft: "v3" };
+      },
+      "doc-3",
+    );
     await new Promise((resolve) => setImmediate(resolve));
-    assert.deepEqual(requests.map(({action, id}) => [action, id]), [["open", "doc-3"]]);
+    assert.deepEqual(
+      requests.map(({ action, id }) => [action, id]),
+      [["open", "doc-3"]],
+    );
+  } finally {
+    global.document = originalDocument;
+  }
+});
+
+test("Drive edits autosave as a local draft without publishing", async () => {
+  const { createDrive } = require("../web/drive.js");
+  const originalDocument = global.document;
+  class Node {
+    constructor(tag) {
+      this.tag = tag;
+      this.children = [];
+      this.listeners = {};
+      this.classList = { add() {}, toggle() {} };
+      this.value = "";
+      this.hidden = false;
+      this.scrollIntoView = () => {};
+      this.focus = () => {};
+    }
+    append(child) {
+      this.children.push(child);
+    }
+    replaceChildren(...children) {
+      this.children = children;
+    }
+    setAttribute() {}
+    addEventListener(name, fn) {
+      this.listeners[name] = fn;
+    }
+  }
+  const find = (node, tag) =>
+    node.tag === tag
+      ? node
+      : node.children.map((child) => find(child, tag)).find(Boolean);
+  global.document = { createElement: (tag) => new Node(tag) };
+  try {
+    const root = new Node("root"),
+      calls = [];
+    const api = async (_path, options) => {
+      const body = JSON.parse(options.body);
+      calls.push(body);
+      if (body.text === "conflict" && calls.length === 3) throw new Error("conflict");
+      if (body.action === "open")
+        return {
+          file: {
+            id: body.id,
+            name: "Doc",
+            mimeType: "application/vnd.google-apps.document",
+            savedVersion: "1",
+          },
+          text: "source",
+          draft: null,
+          revision: 0,
+        };
+      return {
+        file: {
+          id: body.id,
+          name: "Doc",
+          mimeType: "application/vnd.google-apps.document",
+          savedVersion: "1",
+        },
+        text: body.text,
+        draft: body.text,
+        revision: body.revision + 1,
+      };
+    };
+    const drive = createDrive(root, api, "doc-1");
+    await new Promise((resolve) => setImmediate(resolve));
+    const area = find(root, "textarea");
+    area.value = "my local edit";
+    area.listeners.input();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    assert.deepEqual(
+      calls.map(({ action }) => action),
+      ["open", "draft"],
+    );
+    assert.equal(calls[1].text, "my local edit");
+    assert.equal(calls[1].revision, 0);
+    area.value = "conflict";
+    area.listeners.input();
+    await drive.open({ id: "doc-2" });
+    assert.equal(calls.length, 3, "stop on conflict instead of retrying or switching");
+    assert.equal(find(root, "textarea").value, "conflict");
+  } finally {
+    global.document = originalDocument;
+  }
+});
+
+test("Drive autosave keeps a newer edit and retries it at the returned revision", async () => {
+  const { createDrive } = require("../web/drive.js");
+  const originalDocument = global.document;
+  class Node {
+    constructor(tag) {
+      this.tag = tag;
+      this.children = [];
+      this.listeners = {};
+      this.classList = { add() {}, toggle() {} };
+      this.value = "";
+      this.hidden = false;
+      this.scrollIntoView = () => {};
+      this.focus = () => {};
+    }
+    append(child) {
+      this.children.push(child);
+    }
+    replaceChildren(...children) {
+      this.children = children;
+    }
+    setAttribute() {}
+    addEventListener(name, fn) {
+      this.listeners[name] = fn;
+    }
+  }
+  const find = (node, tag) =>
+    node.tag === tag
+      ? node
+      : node.children.map((child) => find(child, tag)).find(Boolean);
+  global.document = { createElement: (tag) => new Node(tag) };
+  try {
+    const root = new Node("root"),
+      calls = [];
+    let finishFirst;
+    const api = (_path, options) => {
+      const body = JSON.parse(options.body);
+      calls.push(body);
+      if (body.action === "open")
+        return Promise.resolve({
+          file: { id: "doc-2", name: "Doc", savedVersion: "1" },
+          text: "source",
+          draft: null,
+          revision: 4,
+        });
+      if (calls.filter((c) => c.action === "draft").length === 1)
+        return new Promise((resolve) => {
+          finishFirst = () =>
+            resolve({
+              file: { id: "doc-2", name: "Doc", savedVersion: "1" },
+              text: body.text,
+              draft: body.text,
+              revision: 5,
+            });
+        });
+      return Promise.resolve({
+        file: { id: "doc-2", name: "Doc", savedVersion: "1" },
+        text: body.text,
+        draft: body.text,
+        revision: body.revision + 1,
+      });
+    };
+    createDrive(root, api, "doc-2");
+    await new Promise((resolve) => setImmediate(resolve));
+    const area = find(root, "textarea");
+    area.value = "first";
+    area.listeners.input();
+    await new Promise((resolve) => setTimeout(resolve, 550));
+    area.value = "newer";
+    area.listeners.input();
+    finishFirst();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const drafts = calls.filter((c) => c.action === "draft");
+    assert.equal(drafts.length, 2);
+    assert.deepEqual(
+      drafts.map((c) => [c.text, c.revision]),
+      [
+        ["first", 4],
+        ["newer", 5],
+      ],
+    );
   } finally {
     global.document = originalDocument;
   }

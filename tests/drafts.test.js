@@ -31,3 +31,14 @@ test('a failed save is never acknowledged',async()=>{
  await drafts.load();drafts.put('meeting',{title:'unfinished'});await new Promise(setImmediate);
  assert.match(statuses.at(-1),/tallentamatta/);
 });
+test('a cleared draft does not hide first use, but an unfinished task does',async()=>{
+ const rows=[{key:'editor:scratchpad',version:1,data:{title:'Ensimmäinen'}},
+   {key:'workspace:form:task',version:2,data:null}];
+ const [first]=client(async()=>rows);
+ await first.load();
+ assert.equal(first.hasContentExcept('editor:scratchpad'),false);
+ rows[1].data={record:{kind:'task',title:'Jatka'}};
+ const [next]=client(async()=>rows);
+ await next.load();
+ assert.equal(next.hasContentExcept('editor:scratchpad'),true);
+});

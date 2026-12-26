@@ -2,13 +2,17 @@
 
 ## Oma Drive
 
-[Hae ja käsittele tiedostoja](docs/polut/oma-drive.md) Muistilehtiössä. Google Drive säilyttää alkuperäiset tiedostot, yksityinen Gitea valitut tiedostoversiot ja SQLite paikallisen haun sekä luonnokset. [Yhteydet ja asennus](docs/drive.md).
+[Hae ja käsittele tiedostoja](docs/polut/oma-drive.md) Muistilehtiössä. Google Drive säilyttää alkuperäiset tiedostot, yksityinen Gitea valitut tiedostoversiot ja SQLite paikallisen haun sekä luonnokset. Oma Drive tallentaa muokkaukset automaattisesti paikalliseksi luonnokseksi; Gitea-versio ja Google Docs -julkaisu tehdään erillisillä toiminnoilla. [Yhteydet ja asennus](docs/drive.md).
 
 Tuntien valmistelu, täsmäytys ja muokkaus käyttävät nyt samaa paikallista tuntiriviä. [Avaa tuntikirjausten ohje](docs/polut/tuntikirjaukset.md) tai tutustu [kollegajakelun vaiheisiin](docs/kollegajako.md).
 
 Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatus, valmistaudu seuraavaan tapaamiseen tai tee muistiinpanosta jatkotehtävä. Go-palvelu ja SQLite toimivat omalla koneella.
 
 **Aloitamme ilman Briania.** Kehitysversio toimii myös ilman Google-tiliä, Giteaa ja tekoälyavustajaa. Google Kalenterin voi kytkeä erikseen. Tuntikirjaukset, asiakastiedon korjaukset ja tapaamisyhteenvedot jäävät omalle laitteelle. Toteutuneet tunnit kirjataan 1.1.2027 alkaen Odoohon. Scratchpad ei lähetä tietoja automaattisesti Odoohon, Brianiin tai HubSpotiin.
+
+### Ensimmäinen muistiinpano
+
+Tyhjässä kannassa Scratchpad avaa suoraan uuden muistiinpanon ja näyttää ohjeen **Kirjaa ensimmäinen muistiinpano**. Luonnos tallentuu automaattisesti paikalliseen SQLite-kantaan. Kun palaat sovellukseen, voit jatkaa tallennettua muistiinpanoa myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos** suoraan muistiinpanosta. Alkuperäinen muistiinpano säilyy, ja valittu jatkorivi tallentuu erikseen.
 
 [Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
@@ -22,7 +26,7 @@ Työnäkymä on toteutettu paikallinen näkymä omien kirjausten ja niihin liitt
 - **Kadenssi** – kuinka monta kokeilukierrosta käyttäjä ehtii tehdä samassa ajassa.
 - **Pivotointi** – kuinka nopeasti tapaamismuistiinpanosta syntyy esimerkiksi jatkotehtävä, asiakastiedon korjaus tai kollegalle tarkoitettu puheenaihe.
 
-Tee sama tehtävä samalla aineistolla paikallisesti ja palvelinsovelluksessa. Erota näkyvä muutos, paikallinen tallennus ja mahdollinen etäkuittaus. [Vertailuohje](docs/tekninen-design.md#työskentelynopeuden-vertailu) kertoo koejärjestelyn. Vertailutuloksia ei vielä ole.
+Tee sama tehtävä samalla aineistolla paikallisesti ja palvelinsovelluksessa. Erota näkyvä muutos, paikallinen tallennus ja mahdollinen etäkuittaus. [Vertailuohje](docs/tekninen-design.md#työskentelynopeuden-vertailu) kertoo koejärjestelyn. Drive-julkaisun v3 automaattinen mittaus on 7,87 s SQLite-julkaisun aloituksesta saman dokumentin varmennetun Drive-version luontiin. v2:n 117,65 sekunnin havainto sisältää palautumisen. Mittaukset koskevat eri versioita ja eri vaiheita, joten niistä ei voi laskea nopeusetua eikä tehdä suoraa vertailupäätelmää. Latenssin, kadenssin ja pivotoinnin vertailumittauksia ei ole vielä todennettu.
 
 ## Käynnistä paikallisesti
 
@@ -83,7 +87,7 @@ Gitean lista käyttää komentoa `start --offline`. Valitun tehtävän luku käy
 
 ## Luonnokset ja palautuminen
 
-Muokkaus tallentaa luonnosta SQLiteen. Odota kuittausta ennen sulkemista. Päiväsuunnitelman ja iltatarkistuksen omat tallennuspainikkeet vahvistavat päiväkohtaisen version. Tuntikirjaukset pysyvät luonnoksina. Jos palvelu keskeytyy, käynnistä se uudelleen samasta tietohakemistosta ja avaa sama työ. Älä poista tietokannan vieressä olevaa WAL-tiedostoa. Katso [häiriöohje](docs/tallennus.md).
+Muistiinpano tallentuu automaattisesti SQLiteen. Odota tallennuksen kuittausta ennen sovelluksen sulkemista. Päiväsuunnitelman ja iltatarkistuksen omat tallennuspainikkeet vahvistavat päiväkohtaisen version. Tuntikirjaukset pysyvät luonnoksina. Jos palvelu keskeytyy, käynnistä se uudelleen samasta tietohakemistosta ja jatka tallennettua työtä, myös offline-tilassa. Älä poista tietokannan vieressä olevaa WAL-tiedostoa. Katso [häiriöohje](docs/tallennus.md).
 
 ## Odoo-testitäsmäytys
 

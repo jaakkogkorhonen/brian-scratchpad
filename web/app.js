@@ -62,9 +62,9 @@
     await workspace.refresh();
     if(request===opening && state.view==='workspace') workspace.open(record,kind);
   };
-  async function recentWork(host,kind) {
+  async function recentWork(host,kind,rows) {
     try {
-      const records=(await api('/api/workspace')).filter(r=>!kind||r.kind===kind);
+      const records=(rows ?? await api('/api/workspace')).filter(r=>!kind||r.kind===kind);
       host.replaceChildren();
       host.hidden=!records.length;
       if(!records.length)return;
@@ -86,20 +86,24 @@
     if(!item.title && !item.body && !item.next && !item.shared){notice('Kirjoita ensin aihe tai havainto.',true);return;}
     button.disabled=true;
     try {
-      const saved=await saveItem(item,{keepEditor:true});
+      const unchanged = !meeting && item.id && !drafts.get(editorKey(item)) &&
+        JSON.stringify(item) === JSON.stringify(state.baseline);
+      const saved=unchanged ? item : await saveItem(item,{keepEditor:true});
       if(!saved)return;
-      drafts.put(meeting?'meeting':editorKey(item),null);
+      if(!unchanged) drafts.put(meeting?'meeting':editorKey(item),null);
       if(meeting){restoreMeetingDraft();$('#meeting-preview-card').hidden=true;}
       await window.openWorkspace(workspaceSource.item(saved),kind);
     } finally { button.disabled=false; }
   }
+  $('#note-task').onclick=e=>saveAndContinue(readForm(),e.currentTarget,false,'task');
+  $('#note-hours').onclick=e=>saveAndContinue(readForm(),e.currentTarget,false,'hours');
   $('#editor-workspace').onclick=e=>saveAndContinue(readForm(),e.currentTarget);
   $('#meeting-workspace').onclick=e=>saveAndContinue(meetingItem(),e.currentTarget,true);
   const editorKey=i=>'editor:'+(i.id||i.source||'new');
   const corrFields=$$('#view-correction input, #view-correction select, #view-correction textarea');
   const asDate = (item) => item.updated ? new Date(item.updated) : new Date(0);
-  const formatDate = (value) => value ? new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : 'Ei vielä tallennettu';
-  const kindLabel = (kind) => ({ topic:'PUHEEKSI', mine:'OMA LUPAUS', theirs:'KOLLEGAN LUPAUS', task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
+  const formatDate = (value) => value ? new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : 'Paikallinen luonnos';
+  const kindLabel = (kind) => ({ note:'MUISTIINPANO', topic:'PUHEEKSI', mine:'OMA LUPAUS', theirs:'KOLLEGAN LUPAUS', task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
   function showView(name, driveID) {
     state.view = name;
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
@@ -147,10 +151,12 @@
     if(draft && draft.version===item.version)item=draft;
     else if(draft)notice('Uudempi kirjaus löytyi. Vanha luonnos säilyy erikseen.',true);
     state.current = structuredClone(item); state.baseline = structuredClone(item); state.imported = item.kind==='task' && item.source.startsWith('brain:');
+    $('#note-actions').hidden = item.kind !== 'note';
+    $('#first-use-guide').hidden = !(state.items.length === 0 && !item.id && item.source === 'scratchpad');
     $('#shared-block').hidden = item.kind !== 'meeting';
     $('#field-shared').value = item.shared || '';
     $('#field-due').value = item.due || ''; $('#field-title').value = item.title || ''; $('#field-body').value = item.body || ''; $('#field-next').value = item.next || ''; $('#field-done').value = item.doneWhen || '';
-    $('#editor-kind-pill').textContent = kindLabel(item.kind); $('#editor-kind-pill').classList.toggle('done', item.status === 'done'); $('#editor-date').textContent = item.updated ? `Päivitetty ${formatDate(item.updated)}` : 'Uusi luonnos'; $('#edit-time').textContent = item.updated ? formatDate(item.updated) : 'Ei vielä tallennettu';
+    $('#editor-kind-pill').textContent = kindLabel(item.kind); $('#editor-kind-pill').classList.toggle('done', item.status === 'done'); $('#editor-date').textContent = item.updated ? `Päivitetty ${formatDate(item.updated)}` : 'Uusi luonnos'; $('#edit-time').textContent = item.updated ? formatDate(item.updated) : 'Paikallinen luonnos';
     $('#complete-button').textContent = item.status === 'done' ? '↶ Avaa uudelleen' : '✓ Merkitse valmiiksi';
     const details = $('#detail-list'); details.replaceChildren(); [['Tila', item.status === 'done' ? 'Valmis' : 'Kesken'], ['Kohde', item.target || 'Ei kohdistettu'], ['Lähde', item.source || 'Oma kirjaus'], ['Tunniste', item.id || 'Luodaan tallennettaessa'], ['Versio', item.version || 'Uusi']].forEach(([key, value]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = key; const dd = document.createElement('dd'); dd.textContent = String(value); d.append(dt, dd); details.append(d); });
     $('#brain-panel').hidden = !state.brainEnabled; $('#checkpoint-panel').hidden = !state.imported || !state.brainEnabled; $('#checkpoint-message').textContent=''; $('#brain-info').replaceChildren();
@@ -159,7 +165,7 @@
   function readForm() { return { ...state.current, shared: $('#field-shared').value, due: $('#field-due').value, title: $('#field-title').value.trim(), body: $('#field-body').value, next: $('#field-next').value.trim(), doneWhen: $('#field-done').value.trim() }; }
   function setDirty(dirty) { $('#save-indicator').classList.toggle('dirty', dirty); $('#save-label').textContent = dirty ? 'Kirjaus on luonnos' : 'Tallennettu'; }
   function openItem(item) { if(item.source==='catchup')catchup.open(item);else setEditor(item); }
-  function newNote() { setEditor(baseItem()); }
+  function newNote() { setEditor(baseItem({kind:'note'})); }
   async function saveItem(item, options = {}) {
     try {
       const saved = await api('/api/save', { method: 'POST', body: JSON.stringify(item) });
@@ -323,7 +329,16 @@
     await loadState();
     try {
       await drafts.load();
-      void recentWork($('#workspace-recent'));
+      // An empty SQLite workspace opens directly into its first note. The same
+      // stable draft key restores that note after a restart, without network access.
+      const workspaceRows = state.items.length ? undefined : await api('/api/workspace');
+      const firstUseKey = 'editor:scratchpad';
+      if (state.token && !location.hash && !state.items.length &&
+          (drafts.get(firstUseKey) || (!workspaceRows.length && !drafts.hasContentExcept(firstUseKey)))) {
+        newNote();
+        if (drafts.get(firstUseKey)) $('#draft-status').textContent='Luonnos tallessa tällä laitteella';
+      }
+      void recentWork($('#workspace-recent'),undefined,workspaceRows);
       restoreMeetingDraft();
       const corr=drafts.get('correction')||{};
       for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];

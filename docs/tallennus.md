@@ -24,9 +24,9 @@ Oletuspolku Macilla on `~/Library/Application Support/brian-scratchpad/scratchpa
 
 ## Kun muokkaat
 
-Luonnos tallentuu paikallisesti muokkauksen yhteydessä. Saman avaimen peräkkäiset muutokset lähetetään järjestyksessä ja keskeneräisen tallennuksen aikana viimeisin tila odottaa vuoroaan. Tuntikirjauksilla, Aamudailylla ja päivän päätöksellä on omat päiväkohtaiset avaimet. Uudelle tavalliselle kirjaukselle on yksi keskeneräinen luonnos. Tallenna se ennen seuraavaa. Myös tapaamisella, korjausehdotuksella ja kollegalomakkeella on kullakin yksi luonnospaikka.
+Muistiinpano tallentuu paikallisesti automaattisesti SQLiteen. Drive-editorissa jokainen tekstimuutos ajoittaa paikallisen luonnoksen tallennuksen 500 ms päähän. Tallennukset järjestetään: käynnissä olevan Drive-toiminnon aikana tullut uudempi teksti tallentuu seuraavalla kierroksella käyttäen palautettua versiota. Tuntikirjauksilla, Aamudailylla ja päivän päätöksellä on omat päiväkohtaiset avaimet. Uudelle tavalliselle kirjaukselle on yksi keskeneräinen luonnos. Myös tapaamisella, korjausehdotuksella ja kollegalomakkeella on kullakin yksi luonnospaikka.
 
-Luonnos ja vahvistettu versio ovat eri asioita. Tallennuskuittaus koskee levylle vahvistettua versiota. Ennen kuittausta selaimessa oleva muutos voi kadota. Jos näkyy tallennusvirhe, kopioi oma muutos talteen ennen uudelleenlatausta. Vertaa ristiriitatilanteessa molempia versioita. Palvelu ei korvaa uudempaa luonnosta vanhemman välilehden kirjoituksella.
+Luonnos, Giteaan arkistoitu versio ja Google Docsiin julkaistu versio ovat eri asioita. Paikallinen automaattitallennus kuittaa vain SQLiteen tallennetun luonnoksen. Se ei luo Gitea-versiota eikä julkaise Googleen. Ennen paikallista kuittausta selaimessa oleva muutos voi kadota. Jos näkyy tallennusvirhe, kopioi oma muutos talteen ennen uudelleenlatausta. Vertaa ristiriitatilanteessa molempia versioita. Palvelu ei korvaa uudempaa luonnosta vanhemman välilehden kirjoituksella.
 
 ## Kun sovellus tai Mac sammuu
 

@@ -6,10 +6,10 @@ Ensimmäinen vaihe on toteutettu. Tuntien valmistelu ja täsmäytys käyttävät
 
 Toinen vaihe on toteutettu. [Yhteydet](polut/yhteydet.md) toimivat ilman Codexia. Yhdellä Macilla Chrome varmisti Google Kalenterin lähdetiedot ja luki Odoo-testistä 58 projektia ja 80 tehtävää. Tammikuun 45 luonnoksesta 41 kohdistui projektille ja 9 myös tehtävälle. Kirjausta ei tehty. Puhtaan käyttäjätilin asennus on vielä todentamatta.
 
-Alkuperäisen suunnitelman ensimmäinen kohta on valmis. Seuraavana on tyhjällä kannalla aloittaminen.
+Ensimmäinen tyhjän kannan polku on toteutettu kehitysversioon. Ensikäynnistyksessä Scratchpad avaa muistiinpanon ja ohjaa tallentamaan ensimmäisen ajatuksen paikallisesti. Muistiinpanosta voi jatkaa Työnäkymään ja tehdä tehtävän tai tuntikirjausluonnoksen. Tallennettu työ jatkuu seuraavalla käynnistyskerralla offline-tilassa. Puhdas käyttäjätili ja kollegan työasemalla tehtävä polkukoe ovat vielä todentamatta.
 
 1. Erota Google- ja Odoo-yhteydet kehittäjän työkaluista. Kollegan pitää voida käyttää omia tunnuksiaan ilman Codexia. Paikallinen työ toimii myös ilman Briania.
-2. Ohjaa uusi käyttäjä tyhjästä kannasta ensimmäiseen muistiinpanoon, siitä tehtävään tai tuntiriviin ja takaisin keskeneräiseen työhön myös offline-tilassa.
+2. Varmista ensikäytön muistiinpano → tehtävä tai tuntikirjausluonnos → offline-jatkaminen -polku toisella käyttäjätilillä ja puhtaalla asennuksella.
 3. Tarkista täsmäytyssäännöt toisen käyttäjän omilla projekteilla. Pidä henkilökohtaiset päätökset käyttäjän omassa kannassa.
 4. Paketoi ja allekirjoita Mac-sovellus, tee notarisaatio ja testaa asennus, päivitys ja palautus puhtaalla käyttäjätilillä.
 5. Kokeile pienellä kollegajoukolla ja vertaa latenssia, kadenssia ja pivotointiin kulunutta aikaa.
@@ -23,7 +23,7 @@ Tavoite on ensimmäinen itsenäisesti asennettava Mac-versio Chrome-käyttöön 
 | Säilytä työ paikallisesti | Kirjoita aamun tavoite, avaa kollega, palaa takaisin ja käynnistä sovellus uudelleen. Viimeksi kuitattu teksti säilyy. Tarkista [palautus](tallennus.md) ja ristiriita toisessa välilehdessä. |
 | Erota käyttäjät | Kokeile kahta käyttäjätiliä ja kalenteritilin vaihtoa. Kummankaan tiedot tai valtuudet eivät näy toiselle. Sido paikallinen istunto käyttäjään ennen monen käyttäjän jakelua. |
 | Tee asennuksesta itsenäinen | Paketoi Go-palvelu, käyttöliittymä ja valinnainen kalenteriapu riippuvuuksineen. Allekirjoita ja notarisoi Mac-paketti. Testaa puhtaalla Macilla ilman kehittäjän työkaluja tai avustajaa. |
-| Tarkista ensikäyttö | Aloita tyhjästä, kirjoita muistiinpano ja jatka sitä offline-tilassa. Kytke halutessasi oma kalenteri, hae päivä ja varmista kopion aika. Kokeile viikonloppua, pyhää ja aiemmin hakematonta poissaoloa. |
+| Tarkista ensikäyttö | Aloita tyhjästä, varmista että muistiinpanon ohje näkyy, kirjoita ja odota automaattisen paikallistallennuksen kuittausta. Tee siitä tehtävä tai tuntikirjausluonnos, käynnistä uudelleen offline-tilassa ja jatka työtä. Kytke halutessasi oma kalenteri, hae päivä ja varmista kopion aika. Kokeile viikonloppua, pyhää ja aiemmin hakematonta poissaoloa. |
 | Julkaise toistettavasti | Aja testit, kokoa versioitu paketti puhtaasta lähdekoodista ja julkaise GitHub Releasesissa asennusohjeen, tarkistussumman, muutosluettelon sekä palautusohjeen kanssa. Testaa päivitys, paluu edelliseen versioon ja poisto säilyttäen tiedot käyttäjän valinnan mukaan. |
 
 ## Ensimmäinen kokeilu
