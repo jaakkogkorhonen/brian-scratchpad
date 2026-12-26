@@ -1,5 +1,7 @@
 # Käyttäjän polut
 
+[Scratchpad Linuxissa](../linux.md) käyttää samaa paikallista Go-palvelua, SQLite-kantaa ja selaimen käyttäjäpolkuja kuin Mac-versio.
+
 [ChromeOS-version työpäivä ja yhteydet](../chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
 
 [Oma Drive](oma-drive.md) yhdistää tiedostojen haun, Gitea-versiot, luonnokset ja jatkamisen tehtävänä tai tunteina.
