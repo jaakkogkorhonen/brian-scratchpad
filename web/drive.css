@@ -101,3 +101,13 @@
   background: #f4f3ef;
   padding: 10px 0;
 }
+
+.drive-confirm {
+  background: #edf5f0;
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.drive-confirm .button {
+  margin: 4px 8px 0 0;
+}

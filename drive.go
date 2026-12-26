@@ -21,6 +21,7 @@ import (
 const driveSchema = `
 CREATE TABLE IF NOT EXISTS drive_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1),account TEXT NOT NULL,cursor TEXT NOT NULL,updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS drive_files(id TEXT PRIMARY KEY,meta TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,saved TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',draft TEXT,base TEXT NOT NULL DEFAULT '',revision INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS drive_doc_revisions(id TEXT NOT NULL,version TEXT NOT NULL,revision TEXT NOT NULL,PRIMARY KEY(id,version));
 CREATE TABLE IF NOT EXISTS drive_publications(id TEXT NOT NULL,base TEXT NOT NULL,revision INTEGER NOT NULL,started TEXT NOT NULL,verified TEXT,PRIMARY KEY(id,base,revision));
 CREATE TABLE IF NOT EXISTS drive_versions(id TEXT NOT NULL REFERENCES drive_files(id),sha TEXT NOT NULL,version TEXT NOT NULL,created TEXT NOT NULL,kind TEXT NOT NULL,names TEXT NOT NULL,PRIMARY KEY(id,sha,kind,version));
 CREATE VIRTUAL TABLE IF NOT EXISTS drive_search USING fts5(id UNINDEXED,name,body,draft,tokenize='unicode61 remove_diacritics 2');
@@ -83,9 +84,9 @@ type driveStore struct {
 }
 
 var driveID = regexp.MustCompile("^[A-Za-z0-9_-]{1,256}$")
-var driveUnknown = errors.New("Julkaisua ei voitu varmentaa. Tarkista alkuperäinen Google Docs ja hae sen uusin versio ennen uutta yritystä.")
+var driveUnknown = errors.New("Julkaisua ei voitu varmentaa. Valitse Hae tiedosto Giteaan. Tarkistus ei kirjoita Googleen uudelleen.")
 var driveArchiveMissing = errors.New("Julkaisu varmistettiin Google Docsista, mutta Gitea-tallennus epäonnistui. Hae julkaistu tiedosto uudelleen Giteaan.")
-var driveConflict = errors.New("Lähde tai luonnos on muuttunut. Avaa tiedosto uudelleen ja vertaa versioita.")
+var driveConflict = errors.New("Lähde tai luonnos on muuttunut. Hae tiedosto Giteaan ja vertaa versioita ennen uutta julkaisua.")
 var driveAccessErr = errors.New("Drive-haku ei onnistunut. Tarkista Yhteydet-näkymän Drive-valtuutus ja pääsy tiedostoon.")
 var driveGitErr = errors.New("Yksityisen Gitean tiedostoversiota ei voitu varmistaa. Tarkista Gitea-yhteys ja käyttöoikeudet.")
 
@@ -101,6 +102,10 @@ func driveGoogle(ctx context.Context, in map[string]string) (driveReply, error) 
 	cmd := exec.CommandContext(ctx, path)
 	cmd.Stdin = bytes.NewReader(b)
 	buf, err := cmd.Output()
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 3 {
+		return out, driveConflict
+	}
 	if err != nil || json.Unmarshal(buf, &out) != nil || out.Account == "" {
 		return out, driveAccessErr
 	}
@@ -327,7 +332,7 @@ func (d *driveStore) run(ctx context.Context, a driveAction) (any, error) {
 	case "fetch", "publish":
 		request := map[string]string{"action": a.Action, "id": a.ID, "account": account}
 		if a.Action == "publish" {
-			if f.Mime != "application/vnd.google-apps.document" || x.Draft == nil || a.Text != *x.Draft || x.Base != f.Version || x.Base != x.File.Saved {
+			if a.Text == x.Text || f.Mime != "application/vnd.google-apps.document" || x.Draft == nil || a.Text != *x.Draft || x.Base != f.Version || x.Base != x.File.Saved {
 				return nil, driveConflict
 			}
 			kind = "published"
@@ -336,12 +341,48 @@ func (d *driveStore) run(ctx context.Context, a driveAction) (any, error) {
 			}
 			request["text"] = a.Text
 			request["version"] = x.Base
+			var revision string
+			if err = d.db.QueryRow("SELECT revision FROM drive_doc_revisions WHERE id=? AND version=?", a.ID, x.Base).Scan(&revision); err == nil {
+				request["docsRevision"] = revision
+			} else if err != sql.ErrNoRows {
+				return nil, err
+			}
 		}
 		reply, e := d.google(ctx, request)
+		if e == driveConflict {
+			return nil, e
+		}
+		matches := func() bool {
+			return e == nil && x.Draft != nil && reply.Account == account && reply.File.ID == a.ID &&
+				reply.File.Version != "" && reply.File.Version != x.Base &&
+				(reply.Text == *x.Draft || !strings.HasSuffix(*x.Draft, "\n") && reply.Text == *x.Draft+"\n")
+		}
 		if kind == "published" {
-			if e != nil || reply.Account != account || reply.File.ID != a.ID || reply.File.Version == "" || (reply.Text != a.Text && reply.Text != a.Text+"\n") {
+			// Drive metadata can lag a successful Docs write. Never replay a batchUpdate.
+			for _, wait := range []time.Duration{time.Second, 2 * time.Second} {
+				if matches() {
+					break
+				}
+				select {
+				case <-ctx.Done():
+					return nil, driveUnknown
+				case <-time.After(wait):
+				}
+				reply, e = d.google(ctx, map[string]string{"action": "fetch", "id": a.ID, "account": account})
+			}
+			if !matches() {
 				return nil, driveUnknown
 			}
+		} else if matches() {
+			var pending bool
+			if err = d.db.QueryRow("SELECT EXISTS(SELECT 1 FROM drive_publications WHERE id=? AND base=? AND revision=?)", a.ID, x.Base, x.Revision).Scan(&pending); err != nil {
+				return nil, err
+			}
+			if pending {
+				kind = "published"
+			}
+		}
+		if kind == "published" {
 			if _, err = d.db.Exec("UPDATE drive_publications SET verified=? WHERE id=? AND base=? AND revision=?", reply.File.Version, a.ID, x.Base, x.Revision); err != nil {
 				return nil, driveUnknown
 			}
@@ -379,6 +420,16 @@ func (d *driveStore) run(ctx context.Context, a driveAction) (any, error) {
 		return nil, err
 	}
 	defer tx.Rollback()
+	if doc, ok := assets["document.json"]; ok {
+		var header struct {
+			Revision string `json:"revisionId"`
+		}
+		if json.Unmarshal(doc, &header) == nil && header.Revision != "" {
+			if _, err = tx.Exec("INSERT OR REPLACE INTO drive_doc_revisions VALUES(?,?,?)", a.ID, f.Version, header.Revision); err != nil {
+				return nil, err
+			}
+		}
+	}
 	if _, err = tx.Exec("INSERT OR IGNORE INTO drive_versions VALUES(?,?,?,?,?,?)", a.ID, sha, f.Version, driveNow(), kind, string(b)); err != nil {
 		return nil, err
 	}

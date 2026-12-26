@@ -124,3 +124,41 @@ func TestDrivePrivateRepositoryGuide(t *testing.T) {
 	}
 	t.Log("verified", sha)
 }
+
+func TestDriveReconcileAfterLostReceipt(t *testing.T) {
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	if err = installDrive(http.NewServeMux(), db, "session"); err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(`INSERT INTO drive_state VALUES(1,'owner','c','now');
+ INSERT INTO drive_files(id,meta,saved,body,draft,base,revision) VALUES('doc','{"id":"doc","name":"Doc","version":"7","mimeType":"application/vnd.google-apps.document"}','7','old','new','7',4);
+ INSERT INTO drive_publications VALUES('doc','7',4,'now',NULL)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := driveStore{db: db}
+	store.google = func(ctx context.Context, in map[string]string) (driveReply, error) {
+		if in["action"] != "fetch" {
+			t.Fatal("retried a write")
+		}
+		return driveReply{File: driveFile{ID: "doc", Version: "9"}, Text: "new\n", Account: "owner", Files: json.RawMessage(`{"document.txt":"bmV3Cg=="}`)}, nil
+	}
+	store.save = func(context.Context, string, map[string][]byte) (string, error) { return "commit", nil }
+	value, err := store.run(context.Background(), driveAction{Action: "fetch", ID: "doc"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := value.(driveDoc)
+	if doc.Draft != nil || doc.Versions[0].Kind != "published" || doc.File.Saved != "9" {
+		t.Fatal("publication not recovered")
+	}
+	var v string
+	if err = db.QueryRow("SELECT verified FROM drive_publications").Scan(&v); err != nil || v != "9" {
+		t.Fatal(err, v)
+	}
+}

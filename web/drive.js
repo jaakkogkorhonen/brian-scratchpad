@@ -113,12 +113,17 @@
       try {
         const result = await call(action, { q });
         files = result.files || [];
+        if (current && !files.some((file) => file.id === current.id)) {
+          current = null;
+          editor.replaceChildren();
+        }
         visibleCount = 50;
         renderList();
         status(
           result.updated
             ? files.length +
-                " osumaa · Luettelo päivitetty " +
+                (files.length === 1 ? " osuma" : " osumaa") +
+                " · Luettelo päivitetty " +
                 new Date(result.updated).toLocaleString("fi-FI")
             : "Yhdistä Google Drive Yhteydet-näkymässä ja valitse Päivitä luettelo.",
         );
@@ -232,6 +237,10 @@
         /google.?apps\.document|google.?docs/i.test(current.mimeType || "")
       )
         btn(actions, "Julkaise Google Docsiin", () => {
+          if (area.value === content) {
+            status("Asiakirjan teksti ei ole muuttunut.", true);
+            return;
+          }
           if (savedDraft !== area.value) {
             status("Tallenna muokattu teksti ensin luonnokseksi.", true);
             return;
@@ -247,37 +256,67 @@
             );
             return;
           }
-          if (
-            !confirm(
-              "Julkaistaanko muutokset alkuperäiseen Google Docs -asiakirjaan?",
-            )
-          )
-            return;
-          mutate("publish", area, currentRevision);
+          ask("publish", "Julkaise alkuperäiseen Google Docsiin");
         });
-      btn(actions, "Hae tiedosto Giteaan", async () => {
-        if (
-          !confirm(
-            "Tallennetaanko tiedoston uusin Drive-versio yksityiseen Giteaan?",
-          )
-        )
-          return;
-        await mutate("fetch", area, currentRevision);
-      });
+      btn(actions, "Hae tiedosto Giteaan", () =>
+        ask("fetch", "Tallenna yksityiseen Giteaan"),
+      );
       if (
         current.version != null &&
         baseVersion &&
         String(current.version) !== String(baseVersion)
       )
         btn(actions, "Sovita luonnos haettuun versioon", () => {
-          if (
-            !confirm(
-              "Oletko tarkistanut erot ja sovittanut luonnostekstin haettuun uusimpaan lähteeseen?",
-            )
-          )
-            return;
-          mutate("rebase", area, currentRevision);
+          ask("rebase", "Hyväksy uusin lähde luonnoksen pohjaksi");
         });
+      const confirmation = add(editor, "div", "", "drive-confirm");
+      confirmation.hidden = true;
+      function ask(action, label) {
+        if (busy) return;
+        const id = current.id;
+        const text = area.value;
+        const version = currentRevision;
+        confirmation.replaceChildren();
+        confirmation.hidden = false;
+        add(confirmation, "strong", current.name);
+        add(
+          confirmation,
+          "p",
+          {
+            fetch:
+              "Tiedoston sisältö tallennetaan yksityiseen scratchpad-drive-repoon. Alkuperäinen säilyy ennallaan.",
+            publish:
+              "Tallennettu luonnos muuttaa tätä alkuperäistä Google Docs -asiakirjaa.",
+            rebase:
+              "Varmista, että olet verrannut tekstejä ja sovittanut muutokset.",
+          }[action],
+        );
+        const accept = btn(
+          confirmation,
+          label,
+          () => {
+            confirmation.hidden = true;
+            if (
+              !current ||
+              current.id !== id ||
+              version !== currentRevision ||
+              area.value !== text
+            ) {
+              status(
+                "Teksti tai tiedosto vaihtui. Tarkista muutos uudelleen.",
+                true,
+              );
+              return;
+            }
+            mutate(action, area, version);
+          },
+          "button primary",
+        );
+        btn(confirmation, "Peruuta", () => {
+          confirmation.hidden = true;
+        });
+        accept.focus();
+      }
       btn(actions, "Jatka tehtävänä", () =>
         global.openWorkspace({
           kind: "task",
@@ -410,6 +449,13 @@
         text = area.value;
       if (action !== "fetch" || unsaved.has(id)) unsaved.set(id, text);
       area.readOnly = true;
+      status(
+        action === "publish"
+          ? "Julkaistaan ja tarkistetaan alkuperäinen asiakirja…"
+          : action === "fetch"
+            ? "Haetaan tiedostoa ja tallennetaan Giteaan…"
+            : "Tallennetaan…",
+      );
       try {
         const result = await call(action, { id, text, revision });
         if (
@@ -419,6 +465,11 @@
           action === "rebase"
         )
           unsaved.delete(id);
+        const recovered =
+          action === "fetch" &&
+          result.versions?.[0]?.kind === "published" &&
+          result.draft == null;
+        if (recovered && unsaved.get(id) === savedDraft) unsaved.delete(id);
         current = result.file || current;
         versions = result.versions || versions;
         savedDraft = result.draft;
@@ -426,7 +477,7 @@
         currentRevision = result.revision ?? revision;
         renderEditor(result.text ?? text, currentRevision);
         status(
-          action === "publish"
+          action === "publish" || recovered
             ? "Julkaisu kuitattu Google Docsissa."
             : action === "save"
               ? "Versio arkistoitu Giteaan."

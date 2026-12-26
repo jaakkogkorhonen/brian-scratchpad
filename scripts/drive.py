@@ -277,6 +277,10 @@ def fetch(client, file_id):
     return {'file': file, 'files': assets, 'text': text, 'account': client.account()}
 
 
+class SourceChanged(DriveError):
+    pass
+
+
 def publish(client, request):
     file_id = request.get('id')
     if not file_id or request.get('version') is None or not isinstance(request.get('text'), str):
@@ -287,9 +291,13 @@ def publish(client, request):
     file = metadata(client, file_id)
     if file.get('mimeType') != 'application/vnd.google-apps.document':
         raise DriveError('publish supports Google Docs only')
-    if str(file.get('version')) != str(request['version']):
-        raise DriveError('document changed since fetch; fetch it again before publishing')
     doc = doc_structure(client, file_id)
+    # Drive metadata may advance again after Docs has persisted the same revision.
+    if request.get('docsRevision'):
+        if doc.get('revisionId') != request['docsRevision']:
+            raise SourceChanged('Docs revision changed')
+    elif str(file.get('version')) != str(request['version']):
+        raise SourceChanged('Drive version changed')
     if len(doc.get('tabs', [])) != 1 or doc['tabs'][0].get('childTabs'):
         raise DriveError('refusing to publish a document with multiple tabs')
     tab = doc['tabs'][0]
@@ -321,13 +329,16 @@ def publish(client, request):
     to_units = lambda s: len(s.encode('utf-16-le')) // 2
     start_index = 1 + to_units(current[:prefix])
     end_index = 1 + to_units(current[:old_end])
+    # Legacy single-tab documents may omit tabId. An unqualified location
+    # targets the first tab, which is the only one accepted above.
+    target = {'tabId': tab['tabId']} if tab.get('tabId') else {}
     requests = []
     if end_index > start_index:
-        requests.append({'deleteContentRange': {'range': {'tabId': tab['tabId'], 'startIndex': start_index, 'endIndex': end_index}}})
+        requests.append({'deleteContentRange': {'range': {**target, 'startIndex': start_index, 'endIndex': end_index}}})
     if new_end > prefix:
-        requests.append({'insertText': {'location': {'tabId': tab['tabId'], 'index': start_index}, 'text': request['text'][prefix:new_end]}})
+        requests.append({'insertText': {'location': {**target, 'index': start_index}, 'text': request['text'][prefix:new_end]}})
     if metadata(client, file_id).get('version') != file.get('version'):
-        raise DriveError('document changed before publish; fetch it again')
+        raise SourceChanged('Drive version changed before publish')
     payload = json.dumps({'requests': requests, 'writeControl': {'requiredRevisionId': doc['revisionId']}}).encode()
     if requests:
         client.json(DOCS+'/documents/'+urllib.parse.quote(file_id, safe='')+':batchUpdate', 'POST', payload)
@@ -362,6 +373,8 @@ def main():
 if __name__ == '__main__':
     try:
         main()
+    except SourceChanged:
+        sys.exit(3)
     except Exception as exc:
         print('Drive helper failed (%s): %s' % (type(exc).__name__, exc), file=sys.stderr)
         sys.exit(1)
