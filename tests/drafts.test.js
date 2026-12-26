@@ -106,3 +106,24 @@ test('a failed draft key does not mark another key as failed', async()=>{
  await assert.rejects(drafts.settle(['meeting:2027-01-08']),/tallennus epäonnistui/i);
  await drafts.settle(['morning:2027-01-08']);
 });
+
+test('refresh picks up a peer’s cleared draft version without rebasing an open editor',async()=>{
+ let rows=[];
+ const posts=[];
+ const [drafts]=client(async(path,options)=>{
+   if(!options)return rows;
+   const d=JSON.parse(options.body);
+   posts.push(d);
+   return {version:d.version+1};
+ });
+ await drafts.load();
+ rows=[{key:'editor:saved',version:3,data:null},{key:'editor:open',version:2,data:{title:'peer'}}];
+ await drafts.refreshEditors(()=> 'editor:open');
+ assert.equal(drafts.get('editor:open'),undefined);
+ drafts.put('editor:saved',{title:'next edit'});
+ await drafts.flushAll();
+ assert.equal(posts[0].version,3);
+ await drafts.refreshEditors(()=>null);
+ assert.equal(drafts.get('editor:saved').title,'next edit');
+ assert.equal(drafts.get('editor:open').title,'peer');
+});

@@ -54,6 +54,17 @@ window.localDrafts = function(api, signal) {
         else void send(key);
       }
     },
+    async refreshEditors(activeKey) {
+      if (!ready) return;
+      for (const {key,version,data} of await api('/api/drafts')) {
+        // Never rebase an open form or a pending local edit onto a peer's revision.
+        if (!key.startsWith('editor:') || key === activeKey() ||
+            writing.has(key) || paused.has(key) || deferred.has(key) || failed.has(key) ||
+            version <= (versions.get(key) || 0)) continue;
+        versions.set(key,version);
+        values.set(key,data);
+      }
+    },
     async load() {
       if(ready)return;
       for(const row of await api('/api/drafts')){

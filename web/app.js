@@ -367,7 +367,10 @@
     }
     const saved = await saveItem({ ...item, status: item.status === 'done' ? 'open' : 'done' }, { keepEditor: state.view === 'editor' }); if (saved && state.view === 'editor') setEditor(saved, { imported: state.imported }); }
   async function loadState() {
-    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); if(state.view==='catchup')catchup.render(); if(!localPWA)void loadBrain().then(remoteWork); }
+    try {
+      if (localPWA) await drafts.refreshEditors(() =>
+        state.view === 'editor' && state.current ? editorKey(state.current) : null);
+      const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); if(state.view==='catchup')catchup.render(); if(!localPWA)void loadBrain().then(remoteWork); }
     catch (error) { $('#connection-label').textContent = 'Työtilaa ei saatu avattua'; $('#connection-dot').classList.remove('online'); notice(`Työtilaa ei saatu avattua: ${error.message}`, true); }
   }
   async function loadBrain() {
