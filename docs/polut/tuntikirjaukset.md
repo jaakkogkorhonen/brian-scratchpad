@@ -32,3 +32,12 @@ Tämä polku täydentää aiempaa paikallista valmistelua ja erillisen MCP-asiak
 5. Kun haluat kirjata juuri tämän rivin testiympäristöön, valitse **Kirjaa Odoohon**. Tarkistettu tulos ja Odoon rivitunniste säilyvät paikallisesti. Jos tulos on epäselvä, valitse **Tarkista epäselvä kirjaus**. Tämä lukee Odoota lähettämättä riviä uudelleen.
 
 Odoo-kuitti osoittaa tuntirivin olemassaolon. Asiakaslaskun käsittely tapahtuu erikseen.
+
+## Täsmäytä kuukausi paikallisessa SQLitessä
+
+1. Avaa **Tuntikirjaukset** ja valitse työpäivä halutulta kuukaudelta.
+2. **Täsmäytä Odoon testitietoihin** päivittää kuukauden projektit ja avoimet tehtävät paikalliseen tietokantaan. Hakuvihjeinä toimivat luonnosten nimetyt asiakkaat ja aiempien kohdistusehdotusten tilausnumerot.
+3. **Täsmäytä paikallisesti** toistaa vertailun tallennetuilla tiedoilla ilman verkkohakua. Jos kuukauden aineisto puuttuu tai hakuun on tullut uusi asiakas tai tilaus, päivitä testitiedot.
+4. Avaa päivän luonnos. Ehdotuksessa näkyvät työn aihe, projekti ja tehtävä. **Avaa työnäkymässä** näyttää myös kohdistuksen perusteen. Ehdotuksen lähde on Odoon testiympäristö. Avoin rivi voi olla myös sisäistä työtä ilman asiakastoimeksiantoa.
+
+Kumpikaan täsmäytys ei kirjaa tunteja Odoohon. Kalenterivarauksesta ei päätellä toteutuneita minuutteja. Ehdollinen viite tai useampi mahdollinen projekti jää tarkistettavaksi.

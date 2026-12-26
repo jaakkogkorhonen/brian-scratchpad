@@ -61,6 +61,46 @@ func TestOdooMatchEndpointPersistsOnlyVersionMatchedDrafts(t *testing.T) {
 	if err := db.QueryRow("SELECT version FROM drafts WHERE key=?", key).Scan(&dbVersion); err != nil || dbVersion != 4 {
 		t.Fatalf("version=%d err=%v", dbVersion, err)
 	}
+	// The online result seeds the local catalog. Explicit offline reuse matches
+	// from SQLite and persists the new version without calling the helper.
+	offline := httptest.NewRequest(http.MethodPost, "/api/odoo/match", strings.NewReader(`{"month":"2027-01","offline":true,"versions":{"hours:2027-01-08":4}}`))
+	offline.Header.Set("X-Scratchpad", "secret")
+	offlineResponse := httptest.NewRecorder()
+	mux.ServeHTTP(offlineResponse, offline)
+	if offlineResponse.Code != http.StatusOK {
+		t.Fatalf("offline status %d: %s", offlineResponse.Code, offlineResponse.Body.String())
+	}
+	var offlineResult struct {
+		Offline bool             `json:"offline"`
+		Rows    []odooMatchedRow `json:"rows"`
+	}
+	if err := json.Unmarshal(offlineResponse.Body.Bytes(), &offlineResult); err != nil {
+		t.Fatal(err)
+	}
+	if !offlineResult.Offline || len(offlineResult.Rows) != 1 || offlineResult.Rows[0].Version != 4 {
+		t.Fatalf("unexpected offline result: %#v", offlineResult)
+	}
+	var savedData string
+	if err := db.QueryRow("SELECT data FROM drafts WHERE key=?", key).Scan(&savedData); err != nil || savedData != string(got.Rows[0].Data) {
+		t.Fatalf("offline matching overwrote the draft: err=%v data=%s", err, savedData)
+	}
+	var resultVersion, resultMatched int
+	if err := db.QueryRow("SELECT draft_version,matched FROM odoo_match_results WHERE month=? AND draft_key=?", "2027-01", key).Scan(&resultVersion, &resultMatched); err != nil || resultVersion != 4 || resultMatched != 1 {
+		t.Fatalf("result was not persisted with source version: version=%d matched=%d err=%v", resultVersion, resultMatched, err)
+	}
+
+	// A new client that was not part of the cached query coverage cannot be
+	// inferred from this catalog while offline.
+	if _, err := db.Exec("UPDATE drafts SET data=? WHERE key=?", `{"text":"Asiakas Y · Katselmointi\nOdoo-projekti ____   Tehtävä ____   Toteutuneet minuutit ____"}`, key); err != nil {
+		t.Fatal(err)
+	}
+	coverage := httptest.NewRequest(http.MethodPost, "/api/odoo/match", strings.NewReader(`{"month":"2027-01","offline":true,"versions":{"hours:2027-01-08":4}}`))
+	coverage.Header.Set("X-Scratchpad", "secret")
+	coverageResponse := httptest.NewRecorder()
+	mux.ServeHTTP(coverageResponse, coverage)
+	if coverageResponse.Code != http.StatusServiceUnavailable {
+		t.Fatalf("coverage status %d: %s", coverageResponse.Code, coverageResponse.Body.String())
+	}
 
 	// A stale browser request is rejected before the helper is invoked.
 	installOdooMatch(http.NewServeMux(), db, "secret", filepath.Join(t.TempDir(), "missing-helper"))

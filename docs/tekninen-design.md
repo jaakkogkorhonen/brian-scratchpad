@@ -261,3 +261,11 @@ Lisäys aiempaan [tuntien valmisteluun](polut/tuntikirjaukset.md#jälkikäteinen
 - Jos yhteys katkeaa tai prosessi sammuu lähetyksen aikana, `verify` tarkistaa alkuperäisen version vain lukemalla. Odottavaa tai vahvistettua riviä ei lähetetä uudelleen muokkauksenkaan jälkeen. Puuttuva tai monitulkintainen osuma jää odottamaan selvitystä.
 
 [Toteutuksen vertailu vaatimuksiin](tuntikirjauksen-todennus.md)
+
+## Kuukauden paikallinen projektien ja tehtävien täsmäytys
+
+`POST /api/odoo/match` käyttää kuukauden ja luonnosversioiden lisäksi valinnaista kenttää `offline`. Verkkoajossa lukuapuri hakee projektit ja tehtävät käyttäjän pyynnöstä. SQLite-taulu `odoo_catalog_cache` sisältää kuukauden hakusanat, testilähteen vastauksen ja päivitysajan. Kun `offline` on tosi, palvelu tarkistaa hakujen kattavuuden ja ohittaa apurin. Molemmissa tapauksissa SQLite yhdistää tallennetut projektit niiden avoimiin tehtäviin projektitunnisteella. Suljetut ja toiseen projektiin kuuluvat tehtävät jäävät pois.
+
+Aiemman kohdistusmuistion yksilöity tilaus-, projekti- ja tehtäväviite voi erottaa saman asiakkaan samannimiset tehtävät. Vertailu tarkistaa lisäksi asiakkaan nimen, työn yhteisen sanan ja viitteen ehdollisuuden. Lyhenne on vain hakuvihje. Tulos on alustava testilähteinen ehdotus. Käyttäjän muistiinpano, omat kentät ja toteuma säilyvät.
+
+Päiväkohtaiset tulokset, versiot ja lukumäärät tallennetaan `odoo_match_results`-tauluun samassa transaktiossa luonnosmuutosten kanssa. Ristiriitainen versio keskeyttää tallennuksen. Sama tulos ei kasvata luonnoksen versiota. Täsmäytys ei käynnistä tuntien kirjausta.

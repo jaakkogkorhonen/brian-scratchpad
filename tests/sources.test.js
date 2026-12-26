@@ -51,3 +51,15 @@ test('same-day events remain distinct and preserve source identity', () => {
   assert.equal(a.id, 'calendar:2027-02-02:a');
   assert.equal(a.minutes, undefined);
 });
+
+test('test catalog suggestions carry scoped refs without replacing manual choices or minutes', () => {
+  const line = 'alustava odoo_test: projekti Tilaus [12], tehtävä Toteutus [42]';
+  const text = ['A · Työ','Odoo-projekti ____   Tehtävä ____   Toteutuneet minuutit ____',line].join('\n');
+  const read = text => sources.hours('hours:2027-01-02',{text},1)[0];
+  const row=read(text);
+  assert.equal(row.project,'Tilaus');
+  assert.equal(row.task,'Toteutus');
+  assert.equal(row.minutes,0);
+  assert.deepEqual(row.refs.map(r=>r.id),['12','42']);
+  assert.equal(read(text.replace('____','Oma')).refs.length,0);
+});

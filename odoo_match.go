@@ -38,15 +38,17 @@ const odooSuggestionMark = "alustava odoo_test"
 type odooMatchRequest struct {
 	Month    string         `json:"month"`
 	Versions map[string]int `json:"versions"`
+	Offline  bool           `json:"offline,omitempty"`
 }
 type odooHelperResult struct {
 	Environment string        `json:"environment"`
 	Projects    []odooProject `json:"projects"`
 }
 type odooMatchedRow struct {
-	Key     string          `json:"key"`
-	Version int             `json:"version"`
-	Data    json.RawMessage `json:"data"`
+	Key      string          `json:"key"`
+	Version  int             `json:"version"`
+	Data     json.RawMessage `json:"data"`
+	Original string          `json:"-"`
 }
 
 func installOdooMatch(mux *http.ServeMux, db *sql.DB, token, helper string) {
@@ -101,7 +103,8 @@ func installOdooMatch(mux *http.ServeMux, db *sql.DB, token, helper string) {
 				return
 			}
 			queries = append(queries, odooQueries(text)...)
-			rows = append(rows, odooMatchedRow{Key: key, Version: version, Data: json.RawMessage(raw)})
+			queries = append(queries, priorQueries(text)...)
+			rows = append(rows, odooMatchedRow{Key: key, Version: version, Data: json.RawMessage(raw), Original: raw})
 		}
 		seenQueries := map[string]bool{}
 		uniqueQueries := make([]string, 0, len(queries))
@@ -121,30 +124,62 @@ func installOdooMatch(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			writeJSON(w, http.StatusOK, map[string]any{"environment": "odoo_test", "matched": 0, "unresolved": 0, "rows": rows})
 			return
 		}
-		if helper == "" || !filepath.IsAbs(helper) {
-			writeJSON(w, 503, map[string]string{"error": "Odoo-yhteyttä ei ole määritetty. Tarkista SCRATCHPAD_ODOO_TEST_HELPER."})
-			return
-		}
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
-		defer cancel()
-		input, _ := json.Marshal(map[string]any{"queries": queries})
-		cmd := exec.CommandContext(ctx, helper)
-		cmd.Stdin = bytes.NewReader(input)
-		out, err := cmd.Output()
-		if err != nil {
-			msg := "Odoon testitietoja ei saatu. Tarkista Gateway-yhteys ja kirjautuminen. Luonnokset säilyivät."
-			if e, ok := err.(*exec.ExitError); ok && bytes.Contains(e.Stderr, []byte("HTTP 403")) {
-				msg = "Odoo Gateway esti pääsyn (403). Tarkista toimistoverkko tai VPN ja käyttöoikeus. Luonnokset säilyivät."
-			}
-			writeJSON(w, http.StatusBadGateway, map[string]string{"error": msg})
-			return
-		}
 		var result odooHelperResult
-		if json.Unmarshal(out, &result) != nil || result.Environment != "odoo_test" {
-			http.Error(w, "invalid Odoo read response", http.StatusBadGateway)
+		if req.Offline {
+			if err := ensureOdooMatchTables(r.Context(), db); err != nil {
+				http.Error(w, "Odoo cache read failed", http.StatusInternalServerError)
+				return
+			}
+			var raw string
+			var coveredRaw string
+			if err := db.QueryRowContext(r.Context(), "SELECT payload,queries FROM odoo_catalog_cache WHERE month=?", req.Month).Scan(&raw, &coveredRaw); err != nil {
+				writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Odoo-välimuistia ei ole vielä saatavilla."})
+				return
+			}
+			var covered []string
+			if json.Unmarshal([]byte(coveredRaw), &covered) != nil || !coversOdooQueries(covered, queries) {
+				writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Odoo-välimuisti ei sisällä kaikkia tämän pyynnön asiakkaita. Päivitä yhteydessä."})
+				return
+			}
+			if json.Unmarshal([]byte(raw), &result) != nil || result.Environment != "odoo_test" {
+				http.Error(w, "invalid cached Odoo catalog", http.StatusInternalServerError)
+				return
+			}
+		} else {
+			if helper == "" || !filepath.IsAbs(helper) {
+				writeJSON(w, 503, map[string]string{"error": "Odoo-yhteyttä ei ole määritetty. Tarkista SCRATCHPAD_ODOO_TEST_HELPER."})
+				return
+			}
+			ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
+			defer cancel()
+			input, _ := json.Marshal(map[string]any{"queries": queries})
+			cmd := exec.CommandContext(ctx, helper)
+			cmd.Stdin = bytes.NewReader(input)
+			out, err := cmd.Output()
+			if err != nil {
+				msg := "Odoon testitietoja ei saatu. Tarkista Gateway-yhteys ja kirjautuminen. Luonnokset säilyivät."
+				if e, ok := err.(*exec.ExitError); ok && bytes.Contains(e.Stderr, []byte("HTTP 403")) {
+					msg = "Odoo Gateway esti pääsyn (403). Tarkista toimistoverkko tai VPN ja käyttöoikeus. Luonnokset säilyivät."
+				}
+				writeJSON(w, http.StatusBadGateway, map[string]string{"error": msg})
+				return
+			}
+			if json.Unmarshal(out, &result) != nil || result.Environment != "odoo_test" {
+				http.Error(w, "invalid Odoo read response", http.StatusBadGateway)
+				return
+			}
+			if err := persistOdooCatalog(r.Context(), db, req.Month, queries, result); err != nil {
+				http.Error(w, "Odoo cache write failed", http.StatusInternalServerError)
+				return
+			}
+		}
+		projects, err := localProjects(r.Context(), db, req.Month)
+		if err != nil {
+			http.Error(w, "Odoo catalog read failed", http.StatusInternalServerError)
 			return
 		}
 		matched, unresolved := 0, 0
+		rowCounts := make([][2]int, len(rows))
 		for i := range rows {
 			var data map[string]json.RawMessage
 			if json.Unmarshal(rows[i].Data, &data) != nil {
@@ -156,11 +191,17 @@ func installOdooMatch(mux *http.ServeMux, db *sql.DB, token, helper string) {
 				http.Error(w, "draft read failed", 500)
 				return
 			}
-			updatedText, funcMatched, funcUnresolved := matchHours(text, result.Projects)
+			updatedText, funcMatched, funcUnresolved := matchHours(text, projects)
+			updatedText, extra := matchEvidence(updatedText, projects)
+			funcMatched += extra
+			funcUnresolved -= extra
 			matched += funcMatched
 			unresolved += funcUnresolved
-			data["text"], _ = json.Marshal(updatedText)
-			rows[i].Data, _ = json.Marshal(data)
+			rowCounts[i] = [2]int{funcMatched, funcUnresolved}
+			if updatedText != text {
+				data["text"], _ = json.Marshal(updatedText)
+				rows[i].Data, _ = json.Marshal(data)
+			}
 		}
 		tx, err := db.BeginTx(r.Context(), nil)
 		if err != nil {
@@ -169,24 +210,78 @@ func installOdooMatch(mux *http.ServeMux, db *sql.DB, token, helper string) {
 		}
 		defer tx.Rollback()
 		for i := range rows {
-			res, err := tx.ExecContext(r.Context(), "UPDATE drafts SET data=?,version=version+1 WHERE key=? AND version=?", string(rows[i].Data), rows[i].Key, rows[i].Version)
-			if err != nil {
-				http.Error(w, "draft update failed", 500)
+			if string(rows[i].Data) != rows[i].Original {
+				res, err := tx.ExecContext(r.Context(), "UPDATE drafts SET data=?,version=version+1 WHERE key=? AND version=?", string(rows[i].Data), rows[i].Key, rows[i].Version)
+				if err != nil {
+					http.Error(w, "draft update failed", 500)
+					return
+				}
+				n, err := res.RowsAffected()
+				if err != nil || n != 1 {
+					writeJSON(w, http.StatusConflict, map[string]string{"error": "draft version conflict"})
+					return
+				}
+				rows[i].Version++
+			} else {
+				var current int
+				if err := tx.QueryRowContext(r.Context(), "SELECT version FROM drafts WHERE key=?", rows[i].Key).Scan(&current); err != nil || current != rows[i].Version {
+					writeJSON(w, http.StatusConflict, map[string]string{"error": "draft version conflict"})
+					return
+				}
+			}
+			if _, err := tx.ExecContext(r.Context(), `INSERT INTO odoo_match_results(month,draft_key,draft_version,data,matched,unresolved,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(month,draft_key) DO UPDATE SET draft_version=excluded.draft_version,data=excluded.data,matched=excluded.matched,unresolved=excluded.unresolved,updated_at=excluded.updated_at`, req.Month, rows[i].Key, rows[i].Version, string(rows[i].Data), rowCounts[i][0], rowCounts[i][1], time.Now().UTC().Format(time.RFC3339Nano)); err != nil {
+				http.Error(w, "Odoo match result write failed", 500)
 				return
 			}
-			n, err := res.RowsAffected()
-			if err != nil || n != 1 {
-				writeJSON(w, http.StatusConflict, map[string]string{"error": "draft version conflict"})
-				return
-			}
-			rows[i].Version++
 		}
 		if err := tx.Commit(); err != nil {
 			http.Error(w, "draft update failed", 500)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"environment": result.Environment, "matched": matched, "unresolved": unresolved, "rows": rows})
+		writeJSON(w, http.StatusOK, map[string]any{"environment": result.Environment, "offline": req.Offline, "matched": matched, "unresolved": unresolved, "rows": rows})
 	})
+}
+
+func ensureOdooMatchTables(ctx context.Context, db *sql.DB) error {
+	statements := []string{
+		`CREATE TABLE IF NOT EXISTS odoo_catalog_cache (month TEXT PRIMARY KEY, payload TEXT NOT NULL, queries TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS odoo_match_results (month TEXT NOT NULL, draft_key TEXT NOT NULL, draft_version INTEGER NOT NULL, data TEXT NOT NULL, matched INTEGER NOT NULL, unresolved INTEGER NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY(month,draft_key))`,
+	}
+	for _, statement := range statements {
+		if _, err := db.ExecContext(ctx, statement); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func persistOdooCatalog(ctx context.Context, db *sql.DB, month string, queries []string, result odooHelperResult) error {
+	if err := ensureOdooMatchTables(ctx, db); err != nil {
+		return err
+	}
+	raw, err := json.Marshal(result)
+	if err != nil {
+		return err
+	}
+	covered, err := json.Marshal(queries)
+	if err != nil {
+		return err
+	}
+	_, err = db.ExecContext(ctx, `INSERT INTO odoo_catalog_cache(month,payload,queries,updated_at) VALUES(?,?,?,?) ON CONFLICT(month) DO UPDATE SET payload=excluded.payload,queries=excluded.queries,updated_at=excluded.updated_at`, month, string(raw), string(covered), time.Now().UTC().Format(time.RFC3339Nano))
+	return err
+}
+
+func coversOdooQueries(covered, requested []string) bool {
+	set := make(map[string]bool, len(covered))
+	for _, q := range covered {
+		set[normOdoo(q)] = true
+	}
+	for _, q := range requested {
+		if !set[normOdoo(q)] {
+			return false
+		}
+	}
+	return true
 }
 
 func validOdooMonth(month string) bool {
@@ -254,6 +349,19 @@ func matchHours(text string, projects []odooProject) (updated string, matched in
 			continue
 		}
 		row, fields := lines[i], lines[i+1]
+		hasEvidence := (i+2 < len(lines) && generatedOdooEvidence(lines[i+2])) || (i+3 < len(lines) && generatedOdooEvidence(lines[i+3]))
+		if hasEvidence {
+			out = append(out, row, fields)
+			unresolved++
+			i += 2
+			continue
+		}
+		if strings.Contains(strings.ToLower(row), "kohdistusehdotus (alustava odoo_test)") {
+			out = append(out, row, fields)
+			unresolved++
+			i += 2
+			continue
+		}
 		client, taskText, explicit := strings.Cut(strings.TrimSpace(row), " · ")
 		client, taskText = strings.TrimSpace(client), strings.TrimSpace(taskText)
 		if !explicit || client == "" || taskText == "" || genericOdooClient(client) {
@@ -282,6 +390,11 @@ func matchHours(text string, projects []odooProject) (updated string, matched in
 		i += 2
 	}
 	return strings.Join(out, "\n"), matched, unresolved
+}
+
+func generatedOdooEvidence(line string) bool {
+	line = strings.ToLower(strings.TrimSpace(line))
+	return strings.HasPrefix(line, "kohdistusehdotus (alustava odoo_test)")
 }
 
 func uniqueProject(client string, projects []odooProject) *odooProject {

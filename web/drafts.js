@@ -103,23 +103,29 @@ window.renderHours = function(root,drafts,api) {
   };
   const match=add(root,'button','Täsmäytä Odoon testitietoihin','button secondary');match.type='button';
   add(root,'p','Valitun kuukauden ehdotukset perustuvat Odoon testiprojekteihin ja tehtäviin. Tunnit jäävät luonnoksiksi tälle laitteelle.','hours-match-origin');
-  const matchStatus=add(root,'p','','hours-match-status');matchStatus.setAttribute('aria-live','polite');
-  match.onclick=async()=>{
+  const offline=add(root,'button','Täsmäytä paikallisesti','button secondary');
+  offline.type='button';
+  add(root,'p','Paikallinen täsmäytys käyttää aiemmin haettuja projektien ja tehtävien tietoja ilman verkkoyhteyttä.','hours-match-origin');
+  const matchStatus=add(root,'p','','hours-match-status hours-match-result');matchStatus.setAttribute('aria-live','polite');
+  match.onclick=()=>runMatch(false);
+  offline.onclick=()=>runMatch(true);
+  async function runMatch(local){
     if(!picker.value){matchStatus.textContent='Valitse ensin työpäivä.';return;}
     const month=picker.value.slice(0,7), keys=drafts.hours().map(([key])=>key).filter(key=>key.slice(6,13)===month);
-    match.disabled=true;matchStatus.textContent='Tallennetaan paikallisia tuntimuistiinpanoja…';
+    if(!keys.length){matchStatus.textContent='Valitulle kuukaudelle ei ole luonnoksia.';return;}
+    offline.disabled=match.disabled=true;matchStatus.textContent='Tallennetaan paikallisia tuntimuistiinpanoja…';
     let resume;
     try{
       await drafts.settle(keys);const snapshot=new Map(keys.map(key=>[key,JSON.stringify(drafts.get(key))]));
       const versions=drafts.versionSnapshot(keys);resume=drafts.pause(keys);
       matchStatus.textContent='Täsmäytetään kuukauden tuntirivejä…';
-      const result=await api('/api/odoo/match',{method:'POST',body:JSON.stringify({month,versions})});
+      const result=await api('/api/odoo/match',{method:'POST',body:JSON.stringify({month,versions,offline:local})});
       drafts.applyMatched(result.rows,snapshot);
       window.renderHours(root,drafts,api);
-      const status=root.querySelector('.hours-match-status');
-      status.textContent=`Täsmäytys valmis: ${Number(result.matched)||0} täsmätty, ${Number(result.unresolved)||0} vaatii tarkistuksen. Ympäristö: ${result.environment||'ei ilmoitettu'}.`;
+      const status=root.querySelector('.hours-match-result');
+      status.textContent=`${month} · ${local?'Paikallinen SQLite':'Odoon testiympäristö → SQLite'} · ${Number(result.matched)||0} projekti- ja tehtäväehdotusta, ${Number(result.unresolved)||0} avointa riviä. Tunnit jäivät luonnoksiksi.`;
     }catch(error){matchStatus.textContent=`Täsmäytys ei onnistunut: ${error.message}`;}
-    finally{if(resume)resume();match.disabled=false;}
+    finally{if(resume)resume();offline.disabled=match.disabled=false;}
   };
   for(const [key,data] of rows){
     const card=add(root,'details','','panel');card.id=key;
@@ -134,6 +140,9 @@ window.renderHours = function(root,drafts,api) {
       sourceList.replaceChildren();
       const lines=workspaceSource.hours(key,drafts.get(key),drafts.versionSnapshot([key])[key]);
       for(const [index,line] of lines.entries()){
+        if(line.match==='suggested' && line.refs.some(r=>r.system==='odoo_test'&&r.kind==='task')){
+          add(sourceList,'p',line.title+' · Ehdotus testitiedoista · '+line.project+' → '+line.task,'hours-match-origin');
+        }
         const link=add(sourceList,'button','Avaa työnäkymässä · '+line.title,'text-button');
         link.type='button';
         link.onclick=async()=>{

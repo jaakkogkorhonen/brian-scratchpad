@@ -118,3 +118,7 @@ Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittama
 ## Toteutuneiden tuntien kirjaus jälkikäteen
 
 [Paikallinen luonnos ja Odoo-kuitti](docs/polut/tuntikirjaukset.md#jälkikäteinen-kirjaus-scratchpadista) täydentää yllä kuvattua lukutoimintoa. Käynnistä sovellus repon juuresta asetuksella `export SCRATCHPAD_ODOO_COMMIT_HELPER="$PWD/scripts/odoo-test-commit"`. Pidä myös `odoo-test-read` samassa hakemistossa. Apuri käyttää samaa testiyhdyskäytävää ja kirjautumista kuin täsmäytys. Työskentely ja tallennus SQLiteen toimivat ilman yhteyttä. Vain erikseen valittu **Kirjaa Odoohon** voi luoda rivin testiympäristöön.
+
+### Paikallinen täsmäytys
+
+Valitse **Tuntikirjaukset → Täsmäytä Odoon testitietoihin** ja myöhemmin **Täsmäytä paikallisesti**. Molemmat vertaavat luonnoksia SQLiteen tallennettuihin projekteihin ja tehtäviin. Paikallinen uusinta toimii ilman verkkoa. [Kuukauden täsmäytyksen käyttäjäpolku](docs/polut/tuntikirjaukset.md#täsmäytä-kuukausi-paikallisessa-sqlitessä) kuvaa myös aiempien tilausviitteiden käytön. Tunnit jäävät luonnoksiksi.

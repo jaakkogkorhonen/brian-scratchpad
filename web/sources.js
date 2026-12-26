@@ -57,6 +57,11 @@ const workspaceSource = (() => {
       for (let j = i + 1; j < lines.length && lines[j].trim() && !fields.test(lines[j + 1] || ''); j++)
         tail.push(lines[j]);
       const refs = [];
+      const proposal = tail[0]?.match(/^alustava odoo_test: projekti (.+) \[([1-9]\d*)\], tehtävä (.+) \[([1-9]\d*)\]$/);
+      const useProposal = proposal && !value(row[1]) && !value(row[2]);
+      if (useProposal) {
+        refs.push({system:'odoo_test',kind:'project',id:proposal[2]}, {system:'odoo_test',kind:'task',id:proposal[4]});
+      }
       const reason = tail
         .join('\n')
         .replace(/https?:\/\/[^\s]+/g, (url) => {
@@ -78,8 +83,8 @@ const workspaceSource = (() => {
         date,
         title: label || data.title || 'Tuntiluonnos',
         customer: parts.length > 1 ? parts[0] : '',
-        project: value(row[1]),
-        task: value(row[2]),
+        project: value(row[1]) || (useProposal ? proposal[1] : ''),
+        task: value(row[2]) || (useProposal ? proposal[3] : ''),
         minutes: /^\d+$/.test(duration) ? Number(duration) : 0,
         body: range ? 'Kalenterivaraus ' + range : '',
         reason,
