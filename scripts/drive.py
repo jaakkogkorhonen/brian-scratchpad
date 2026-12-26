@@ -52,7 +52,7 @@ def save_token(token):
     os.replace(fp.name, TOKEN_FILE)
 
 
-def http(url, method='GET', data=None, headers=None):
+def google_http(url, method='GET', data=None, headers=None):
     req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=60) as response:
@@ -62,7 +62,7 @@ def http(url, method='GET', data=None, headers=None):
 
 
 def token_request(url, fields):
-    body, _ = http(url, 'POST', urllib.parse.urlencode(fields).encode(),
+    body, _ = google_http(url, 'POST', urllib.parse.urlencode(fields).encode(),
                    {'Content-Type': 'application/x-www-form-urlencoded'})
     return json.loads(body)
 
@@ -151,7 +151,7 @@ class Client:
         headers = {'Authorization': 'Bearer '+self.token['access_token']}
         if data is not None:
             headers['Content-Type'] = content_type
-        body, _ = http(url, method, data, headers)
+        body, _ = google_http(url, method, data, headers)
         return body
 
     def json(self, url, method='GET', data=None):

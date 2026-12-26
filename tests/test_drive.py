@@ -59,6 +59,17 @@ class DriveTests(unittest.TestCase):
                 drive.publish(client, {'id':'f','version':'1','text':'hello','account':'person@example.com'})
 
 
+    def test_login_builds_loopback_handler(self):
+        class StopBeforeNetwork(Exception):
+            pass
+        def start(address, handler):
+            self.assertEqual(address, ('127.0.0.1', 0))
+            self.assertTrue(issubclass(handler, drive.http.server.BaseHTTPRequestHandler))
+            raise StopBeforeNetwork
+        with patch.object(drive,'load_client',return_value={}), patch.object(drive.http.server,'HTTPServer',side_effect=start):
+            with self.assertRaises(StopBeforeNetwork):
+                drive.login()
+
     def test_tab_revision_and_utf16_offsets(self):
         client = FakeClient()
         doc = {'revisionId':'revision', 'tabs':[{'tabId':'tab1','documentTab':{'body':{'content':[
