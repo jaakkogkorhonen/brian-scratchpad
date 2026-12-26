@@ -6,10 +6,10 @@ Käytä omalle arkkitehtuurillesi rakennettua, Developer ID -allekirjoitettua ja
 
 1. Sulje aiempi Scratchpad. Jos käytät komentoriviversiota, pysäytä se sen omassa pääteikkunassa. Oletusportti on 18765.
 2. Avaa asennuspaketti ja asenna nykyiselle käyttäjälle. Avaa `~/Applications/Scratchpad.app`.
-3. Pidä Scratchpadin ikkuna auki. Valitse **Avaa Chromessa** ja syötä ikkunan kertakoodi. Jos Chromea ei löydy, käynnistin avaa oletusselaimen.
+3. Valitse [paikallinen työtila](polut/yhteydet.md) tai jätä nimikenttä tyhjäksi oletustyötilaa varten. Pidä Scratchpadin ikkuna auki. Valitse **Avaa Chromessa** ja syötä ikkunan kertakoodi. Jos Chromea ei löydy, käynnistin avaa oletusselaimen.
 4. Tarkista **Yhteydet**-näkymästä versio ja profiili. Kirjoita ensimmäinen muistiinpano tai jatka aiempaa työtä. Sovellusikkunan sulkeminen lopettaa paikallisen palvelun.
 
-Paikallinen käyttö ei edellytä Go-, Python- tai Codex-asennusta. [Python ja OAuth-kirjastot](python-runtime.md) ovat mukana. Ulkoiset palvelut tarvitsevat omat [yhteysasetukset](polut/yhteydet.md), Google oman työpöytäasiakkaan ja valinnainen Gitea Gitin tunnistetietoineen sekä suurille tiedostoille Git LFS:n. Finder-käynnistys käyttää oletusprofiilia. Nimetyn profiilin voi käynnistää päätteessä komennolla `SCRATCHPAD_PROFILE=oma "$HOME/Applications/Scratchpad.app/Contents/MacOS/Scratchpad"`.
+Paikallinen käyttö ei edellytä Go-, Python- tai Codex-asennusta. [Python ja OAuth-kirjastot](python-runtime.md) ovat mukana. Ulkoiset palvelut tarvitsevat omat [yhteysasetukset](polut/yhteydet.md), Google oman työpöytäasiakkaan ja valinnainen Gitea Gitin tunnistetietoineen sekä suurille tiedostoille Git LFS:n. Finder-käynnistys kysyy työtilan nimeä. Nimetyn profiilin voi käynnistää päätteessä komennolla `SCRATCHPAD_PROFILE=oma "$HOME/Applications/Scratchpad.app/Contents/MacOS/Scratchpad"`.
 
 ## Päivittäminen ja palautus
 

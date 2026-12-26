@@ -380,3 +380,13 @@ Arvion osuvuutta kuvaavat parien määrä, toteuman ja arvion erotuksen mediaani
 Selain arpoo paikallisesti 1 000 kertaa kullekin työlle yhden saman työtyypin toteutuneen keston palauttaen. Kierroksen kestot lasketaan yhteen. Järjestettyjen summien 500. ja 850. arvo antavat tyypillisen ja varovaisen arvion. Kiinteä satunnaissiemen vakauttaa tuloksen. Samantyyppisille töille arvotaan omat kestot, mutta yhteinen havaintoaineisto lasketaan vain kerran. Laskenta olettaa työjaksojen kestot riippumattomiksi. Pieni aineisto voi jättää harvinaiset pitkät jaksot kokonaan pois.
 
 Varovaista arviota verrataan päivän käytettävissä oleviin minuutteihin. Tulos kuvaa aktiivista työaikaa. Se ei ennusta valmistumiskellonaikaa eikä huomioi työjaksojen sijoittumista vapaisiin väleihin. Käyttäjän varaukset säilyvät erillään. Ennuste lasketaan muistissa SQLite-havainnoista ilman verkkokutsuja tai uusia pysyviä tietoja.
+
+## Macin itsenäinen ensikäyttö ja yhteyksien hallinta
+
+[Käynnistin](mac-asennus.md) valitsee työtilan ennen palvelun käynnistämistä. Tyhjä nimi säilyttää aiemmat oletuspolut. Nimetty työtila käyttää olemassa olevaa profiilieristystä. Käynnistys luo uuden selainistunnon. Profiilin nimi ei todenna henkilöä. Käyttöjärjestelmän käyttäjätili rajaa pääsyn paikallisiin tiedostoihin.
+
+Käynnistimen tiedostovalinta välittää Google-työpöytäasiakkaan asetukset niputetulle Python-apurille. Se tarkistaa asiakaskentät ja Googlen päätepisteet, poimii sallitut kentät ja vaihtaa asetustiedoston atomisesti oikeuksin 0600. Virheellinen tiedosto ei korvaa aiempaa. Asetusten tuonti ei avaa verkkoyhteyttä eikä anna käyttöoikeuksia. Asiakastiedosto tarvitaan organisaatiolta.
+
+[Yhteydet](polut/yhteydet.md) lukee istunnon ja X-Scratchpad-otsakkeen suojaamasta GET /api/connections -reitistä kunkin apurin saatavuuden, asetuksen ja paikallisen valtuutustiedoston olemassaolon. Tarkistus ei lue salaisuuksia selaimeen eikä testaa verkkopalvelua. Näkymä päivittyy avattaessa, selaimeen palattaessa ja käyttäjän pyynnöstä. POST /api/connections/{provider}/disconnect hyväksyy vain tunnetun palvelun, käyttää samaa lukkoa kuin kirjautuminen ja poistaa vain kyseisen profiilin kyseisen palvelun paikallisen valtuutustiedoston. Se ei peru etävaltuutusta eikä tyhjennä SQLitea.
+
+Odoo-apuri erottaa paluuportin varausvirheen yhteysvirheestä. Yhdyskäytävän nykyinen asiakasrekisteröinti edellyttää porttia 8765. Kirjautumista ei ohjata toisen sovelluksen paluuosoitteeseen.

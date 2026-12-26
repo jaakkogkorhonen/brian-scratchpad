@@ -1,5 +1,18 @@
 # Yhdistä oma työtili
 
+## Aloita Macilla
+
+1. Avaa Scratchpad-sovellus. Jätä nimikenttä tyhjäksi, kun käytät oletustyötilaa. Anna erilliselle työtilille oma nimi. Sama nimi avaa aiemmat tiedot. Pienet ja isot kirjaimet tulkitaan samoin.
+2. Valitse **Avaa Chromessa**. Syötä käynnistimen kertakoodi. Voit kirjoittaa ensimmäisen muistiinpanon heti. Tarkista paikallinen tallennuskuittaus ja kokeile **Jatka tehtävänä**.
+3. Avaa **Yhteydet** ja tarkista työtilan nimi. Valitse vain tarvitsemasi palvelut. Yhteyden tila kertoo, löytyykö tältä laitteelta valtuutus. Varmista toimivuus päivittämällä valitsemasi lähde.
+4. Jos Google-asetukset puuttuvat, valitse Macin Scratchpad-ikkunassa **Tuo Google-asiakastiedosto…** ja avaa organisaation Google OAuth -työpöytäasiakkaan JSON-tiedosto. Palaa Chromeen ja valitse **Tarkista paikalliset valtuutukset**. Kalenteriin ja Driveen kirjaudutaan erikseen.
+
+## Uusi valtuutus tai vaihda työtilaa
+
+Valitse **Kirjaudu uudelleen** saman työtilin valtuutuksen uusimiseksi. **Poista paikallinen valtuutus** poistaa valitun palvelun tallennetun kirjautumistiedon. Aiemmin haetut tiedot, luonnokset, Googlen asiakasasetukset ja palvelussa annetut oikeudet säilyvät. Sulje työtilan välilehdet ja sovellus ennen työtilin vaihtoa. Avaa toiselle tilille oma työtila käynnistimessä. Eri henkilöt käyttävät omia Mac-käyttäjätilejään.
+
+## Komentorivikäynnistys
+
 Käynnistä Muistilehtiö valitulla profiililla, esimerkiksi `SCRATCHPAD_PROFILE=oma ./"Käynnistä Muistilehtiö.command"`. Macilla profiilin paikalliset tiedot ovat käyttäjän asetushakemiston alla `brian-scratchpad/profiles/oma/`: kanta `data`-hakemistossa, Google-asetukset `google`-hakemistossa, Odoo-tila `state`-hakemistossa ja Gitea-osoite SQLite-kannassa. Valitse kullekin työtilille oma profiili ennen kirjautumista. Käytä varmistuksessa lähdeprofiilia ja palautuksessa tyhjää kohdeprofiilia. Käynnistyksen yhteydessä terminaalissa näkyy paikallinen osoite ja kertakoodi; avaa osoite selaimessa ja syötä kertakoodi.
 
 ## Google Drive

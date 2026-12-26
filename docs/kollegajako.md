@@ -43,3 +43,9 @@ Ehdotus on aloittaa muutamalla eri työtä tekevällä kollegalla. Kukin käytt�
 ## Avoimet asiat
 
 Valitse jaeltavan kalenteriasiakkaan ylläpitotapa ja jakelukanava. Todentamatta ovat käyttäjien automaattinen eristys, puhdas laiteasennus, välimuistin erillinen tyhjennys, tilin sulkeminen, laitepalautus ja vertailu palvelinsovellukseen. Gitean käyttö on valinnaista. Brianin tuotantohaku, oikeuksien muuttuessa tehtävä välimuistin rajaus ja julkaisu yhtiön järjestelmiin käsitellään erikseen ennen kyseisten yhteyksien käyttöönottoa.
+
+## Itsenäisen ensikäytön koe kahdessa profiilissa
+
+Macin Chromessa käynnistettiin palvelu eristetyllä kotihakemistolla ja tyhjällä nimetyllä työtilalla. Aiemman julkaisukokeen oikea otsikko ja seuraava teko säilyivät uudelleenlatauksessa, ja johdettu tehtävä tallentui. Toinen tyhjä työtila samassa osoitteessa pyysi uuden kertakoodin. Ensimmäisen tiedot eivät näkyneet. Yhteydet näytti puuttuvat valtuutukset ja Google-asetusten tuontiohjeen. Odoo-kirjautumisen porttivarauksen virhe toistettiin.
+
+Kokeessa käytettiin yhtä macOS-käyttäjää ja suoraan käynnistettyä palvelua. Käynnistin käännettiin ja asiakastiedoston tuonti testattiin erikseen. Asennetun paketin käyttö toisella macOS-tilillä sekä uudet Google- ja Odoo-valtuutukset odottavat päästä päähän -koetta.

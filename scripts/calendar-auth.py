@@ -52,6 +52,20 @@ def store(credentials):
 
 def main():
     os.umask(0o077)
+    if len(sys.argv) == 3 and sys.argv[1] == 'install-client':
+        source = Path(sys.argv[2])
+        if not source.is_file() or source.stat().st_size > 65536:
+            raise ValueError('Invalid client file')
+        installed = load_client_config(source)['installed']
+        if installed['auth_uri'] != AUTH_URI or installed['token_uri'] != TOKEN_URI:
+            raise ValueError('Unexpected OAuth endpoint')
+        if not all(isinstance(installed.get(k), str) and installed[k].strip()
+                   for k in ('client_id', 'client_secret')):
+            raise ValueError('Invalid desktop client')
+        fields = {k: installed[k] for k in ('client_id','client_secret','auth_uri','token_uri')}
+        fields['redirect_uris'] = ['http://localhost']
+        store_client_config({'installed': fields})
+        return
     if len(sys.argv) in (2, 3) and sys.argv[1]=='connect':
         explicit_client = len(sys.argv) == 3
         config = load_client_config(sys.argv[2] if explicit_client else None)

@@ -53,3 +53,60 @@ echo PRIVATE
 		t.Fatal("unexpected OAuth response")
 	}
 }
+
+func TestLocalConnectionsIsolated(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("SCRATCHPAD_GOOGLE_CONFIG", root)
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	mux := http.NewServeMux()
+	installConnections(mux, "session", "/bin/sh", "/bin/sh")
+	request := func(method, path, key string, code int) string {
+		r := httptest.NewRequest(method, "/api/connections"+path, nil)
+		r.Header.Set("X-Scratchpad", key)
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		if w.Code != code || strings.Contains(w.Body.String(), "PRIVATE") {
+			t.Fatal(w.Code)
+		}
+		return w.Body.String()
+	}
+	request("GET", "", "", 403)
+	if strings.Contains(request("GET", "", "session", 200), `"saved":true`) {
+		t.Fatal("not clean")
+	}
+	for _, file := range []string{"calendar-user.json", "drive-user.json", "calendar-client.json"} {
+		if err := os.WriteFile(filepath.Join(root, file), []byte("PRIVATE"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	request("POST", "/google/disconnect", "", 403)
+	request("POST", "/other/disconnect", "session", 404)
+	if strings.Count(request("GET", "", "session", 200), `"saved":true`) != 2 {
+		t.Fatal("expected two grants")
+	}
+	request("POST", "/google/disconnect", "session", 200)
+	if _, err := os.Stat(filepath.Join(root, "calendar-user.json")); !os.IsNotExist(err) {
+		t.Fatal("still linked")
+	}
+	for _, file := range []string{"drive-user.json", "calendar-client.json"} {
+		if _, err := os.Stat(filepath.Join(root, file)); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestOdooCallbackUnavailable(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "login")
+	if err := os.WriteFile(path, []byte("#!/bin/sh\necho callback-unavailable\nexit 1\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	installConnections(mux, "session", "", path)
+	request := httptest.NewRequest("POST", "/api/connections/odoo", nil)
+	request.Header.Set("X-Scratchpad", "session")
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, request)
+	if w.Code != 502 || !strings.Contains(w.Body.String(), "kirjautumisporttia") {
+		t.Fatal(w.Body)
+	}
+}

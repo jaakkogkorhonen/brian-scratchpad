@@ -14,6 +14,7 @@ import (
 // Only the launcher selects executables. No command, credential or path crosses the UI.
 func installConnections(mux *http.ServeMux, token, google, odoo string) {
 	busy := make(chan struct{}, 1)
+	installConnectionState(mux, token, google, odoo, busy)
 	mux.HandleFunc("POST /api/connections/{provider}", func(w http.ResponseWriter, r *http.Request) {
 		if token == "" || r.Header.Get("X-Scratchpad") != token {
 			http.Error(w, "unauthorized", 403)
@@ -23,7 +24,7 @@ func installConnections(mux *http.ServeMux, token, google, odoo string) {
 		var args []string
 		var failure string
 		prefix := "https://gateway.test.gcp.gapps.fi/authorize?"
-		loginError := "Tarkista, että portti 8765 on vapaa ja Odoo-testiyhdyskäytävä tavoitettavissa."
+		loginError := "Tarkista yhteys Odoo-testiyhdyskäytävään ja yritä uudelleen."
 		switch r.PathValue("provider") {
 		case "drive":
 			helper = os.Getenv("SCRATCHPAD_DRIVE_HELPER")
@@ -69,6 +70,9 @@ func installConnections(mux *http.ServeMux, token, google, odoo string) {
 				return
 			}
 			link, err := bufio.NewReader(pipe).ReadString('\n')
+			if r.PathValue("provider") == "odoo" && strings.TrimSpace(link) == "callback-unavailable" {
+				loginError = "Odoon kirjautumisporttia ei saatu avattua. Sulje porttia käyttävä sovellus kirjautumisen ajaksi ja valitse Kirjaudu Odoohon uudelleen. Oletusportti on 8765."
+			}
 			if err != nil || !strings.HasPrefix(link, prefix) {
 				cancel()
 				cmd.Wait()

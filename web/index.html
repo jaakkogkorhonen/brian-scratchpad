@@ -62,6 +62,9 @@
       <section class="view" id="view-connections" hidden>
         <p class="eyebrow">OMA TYÖTILA</p>
         <h1>Yhteydet</h1>
+        <p>Voit jatkaa paikallisesti ilman kirjautumista. Vaihda työtiliä sulkemalla Scratchpad ja valitsemalla käynnistimessä toinen työtila. Paikallinen valtuutus ei vielä varmista verkkoyhteyden toimivuutta.</p>
+        <button id="refresh-connections" class="button secondary">Tarkista paikalliset valtuutukset</button>
+        <p role="status" id="login-result"></p>
         <p class="lede">Voit työskennellä myös ilman yhteyksiä. Kirjautuminen avautuu selaimessa ja tiedot haetaan vasta omasta pyynnöstäsi.</p>
         <section class="panel">
           <h2>Google Kalenteri</h2>
@@ -91,7 +94,6 @@
           <div class="settings-actions"><button class="button primary" id="settings-save">Tallenna Gitea-asetus</button><span id="settings-status" role="status" aria-live="polite"></span></div>
           <p class="settings-guidance" id="settings-guidance">Voit työskennellä paikallisesti ilman Giteaa. Tyhjennä kenttä ja tallenna, jos haluat poistaa yhteyden käytöstä.</p>
         </section>
-        <p role="status" id="login-result"></p>
       </section>
       <section class="view" id="view-hours" hidden></section>
       <section class="view" id="view-home">

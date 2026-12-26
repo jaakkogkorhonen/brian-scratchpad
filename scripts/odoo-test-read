@@ -153,6 +153,8 @@ def login() -> int:
     try:
         server = http.server.HTTPServer(("127.0.0.1", CALLBACK_PORT), Callback)
     except OSError:
+        if os.environ.get("SCRATCHPAD_LOGIN_IN_TAB") == "1":
+            print("callback-unavailable", flush=True)
         raise HelperError("Odoo login callback port is unavailable") from None
     params = {"response_type":"code", "client_id":CLIENT_ID, "redirect_uri":redirect,
               "code_challenge":challenge, "code_challenge_method":"S256", "state":state,

@@ -23,6 +23,49 @@
     return data;
   };
   const logins = $$('[data-connect]');
+  const actions=logins.map(button=>{
+    const provider=button.dataset.connect;
+    const label=button.textContent;
+    const info=document.createElement('p');
+    info.setAttribute('role','status');
+    const remove=document.createElement('button');
+    remove.className='text-button';
+    remove.textContent='Poista paikallinen valtuutus';
+    remove.hidden=true;
+    button.before(info);
+    button.after(remove);
+    remove.onclick=async()=>{
+      const name=button.closest('section').querySelector('h2').textContent;
+      if(!confirm(name+' · Poistetaanko valtuutus tästä työtilasta? Paikalliset tiedot säilyvät. Palvelun omat käyttöoikeudet säilyvät.'))return;
+      remove.disabled=true;
+      try{
+        await api('/api/connections/'+provider+'/disconnect',{method:'POST'});
+        $('#login-result').textContent='Paikallinen valtuutus poistettu.';
+        await refreshConnections();
+      }catch(error){info.textContent=error.message;}
+      finally{remove.disabled=false;}
+    };
+    return {button,provider,label,info,remove};
+  });
+  async function refreshConnections(){
+    if(localPWA||state.view!=='connections')return;
+    try{
+      const data=await api('/api/connections');
+      for(const {button,provider,label,info,remove} of actions){
+        const {saved,available,configured}=data[provider];
+        info.textContent=(saved?'Valtuutus tallessa tällä laitteella. ':'Ei paikallista valtuutusta. ')+
+          (!available?'Avaa asennettu Scratchpad-sovellus.':!configured?
+          'Valitse Macin Scratchpad-ikkunasta Tuo Google-asiakastiedosto ja tarkista valtuutukset uudelleen.':'');
+        button.textContent=saved?'Kirjaudu uudelleen · '+button.closest('section').querySelector('h2').textContent:label;
+        button.disabled=!available||!configured;
+        remove.hidden=!saved;
+        if(saved && $('#login-result a')?.dataset.provider===provider)
+          $('#login-result').textContent='Valtuutus on tallessa. Tarkista toimivuus päivittämällä lähdetiedot.';
+      }
+    }catch(error){$('#login-result').textContent='Valtuutusten tarkistus epäonnistui. '+error.message;}
+  }
+  $('#refresh-connections').onclick=refreshConnections;
+  window.addEventListener('focus',refreshConnections);
   logins.forEach(button => button.addEventListener('click', async () => {
     const status = $('#login-result');
     logins.forEach(b => b.disabled = true);
@@ -32,6 +75,7 @@
       if (result.authorize) {
         const link = document.createElement('a');
         link.href = result.authorize;
+        if(actions.find(action=>action.button===button).remove.hidden) link.dataset.provider=button.dataset.connect;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = 'Jatka työtilillä tässä selainprofiilissa';
@@ -44,7 +88,7 @@
     } catch (error) {
       status.textContent = error.message;
     } finally {
-      logins.forEach(b => b.disabled = false);
+      await refreshConnections();
     }
   }));
   const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
@@ -120,6 +164,7 @@
         if(state.view==='catchup')catchup.render();
       }).catch(()=>notice('Tehtäviä ei voitu ladata.',true));
     }
+    if(name==='connections')void refreshConnections();
     if(name==='drive')window.renderDrive($('#view-drive'),api,driveID);
     if(name==='hours') localPWA ? renderLocalHours($('#view-hours')) : window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));

@@ -8,12 +8,63 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let address = ProcessInfo.processInfo.environment["SCRATCHPAD_ADDR"] ?? "127.0.0.1:18765"
     private var window: NSWindow!
     private var quitting = false
+    private var profile = ""
+
+    private func chooseProfile() -> Bool {
+        let dialog = NSAlert()
+        dialog.messageText = "Valitse paikallinen työtila"
+        dialog.informativeText = "Jätä kenttä tyhjäksi avataksesi oletustyötilan. Anna uudelle työtilille oma nimi. Aiemman nimen kirjoittaminen avaa sen tiedot. Käytä kirjaimia a–z ja numeroita."
+        let field = NSTextField(frame:NSRect(x:0,y:0,width:280,height:24))
+        field.placeholderString = "Oletustyötila"
+        field.stringValue = ProcessInfo.processInfo.environment["SCRATCHPAD_PROFILE"] ?? ""
+        dialog.accessoryView = field
+        dialog.addButton(withTitle:"Avaa työtila")
+        dialog.addButton(withTitle:"Peruuta")
+        dialog.window.initialFirstResponder = field
+        while dialog.runModal() == .alertFirstButtonReturn {
+            let value = field.stringValue.trimmingCharacters(in:.whitespaces)
+            if value.isEmpty || value.range(of:"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",options:.regularExpression) != nil {
+                profile = value.lowercased()
+                return true
+            }
+            dialog.messageText = "Tarkista työtilan nimi (1–64 merkkiä)"
+        }
+        return false
+    }
+
+    @objc func importClient() {
+        let panel = NSOpenPanel()
+        panel.title = "Valitse Googlen työpöytäsovelluksen JSON-tiedosto"
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let file = panel.url,
+              let resources = Bundle.main.resourceURL else { return }
+        let task = Process()
+        task.executableURL = resources.appendingPathComponent("python/bin/python3")
+        task.arguments = ["-I",resources.appendingPathComponent("scripts/calendar-auth.py").path,"install-client",file.path]
+        var env = server.environment ?? [:]
+        if !profile.isEmpty {
+            env["SCRATCHPAD_GOOGLE_CONFIG"] = NSHomeDirectory() + "/Library/Application Support/brian-scratchpad/profiles/" + profile + "/google"
+        }
+        task.environment = env
+        let result = NSAlert()
+        result.messageText = "Tarkista Googlen työpöytäsovelluksen JSON-tiedosto."
+        do {
+            try task.run()
+            task.waitUntilExit()
+            if task.terminationStatus == 0 {
+                result.messageText = "Asiakastiedosto tallennettu. Avaa Chromessa Yhteydet ja kirjaudu työtilillä."
+            }
+        } catch { result.messageText = "Google-asetusten tuonti ei käynnistynyt." }
+        result.runModal()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let resources = Bundle.main.resourceURL else { fail(); return }
+        guard chooseProfile() else { NSApp.terminate(nil); return }
         let scripts = resources.appendingPathComponent("scripts")
         let python = resources.appendingPathComponent("python/bin")
         var env = ProcessInfo.processInfo.environment
+        env["SCRATCHPAD_PROFILE"] = profile
         env["PATH"] = python.path + ":/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
         env["SCRATCHPAD_CALENDAR_PYTHON"] = python.appendingPathComponent("python3").path
         for (key, file) in ["DRIVE_HELPER":"drive", "CALENDAR_TOKEN_HELPER":"calendar-token",
@@ -51,12 +102,12 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func show(_ code: String) {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        window = NSWindow(contentRect: NSRect(x:0,y:0,width:440,height:270),
+        window = NSWindow(contentRect: NSRect(x:0,y:0,width:440,height:335),
                           styleMask:[.titled,.closable,.miniaturizable], backing:.buffered,defer:false)
         window.title = "Scratchpad " + version
         window.delegate = self
         window.isReleasedWhenClosed = false
-        let heading = NSTextField(labelWithString: "Avaa oma työtila")
+        let heading = NSTextField(labelWithString: profile.isEmpty ? "Oletustyötila" : "Työtila · " + profile)
         heading.font = .systemFont(ofSize: 23, weight: .semibold)
         let guide = NSTextField(wrappingLabelWithString: "Syötä kertakoodi Chromessa. Jätä tämä ikkuna auki työskentelyn ajaksi.")
         let key = NSTextField(labelWithString: code)
@@ -69,11 +120,12 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let hint = NSTextField(labelWithString: "Ikkunan sulkeminen pysäyttää paikallisen palvelun.")
         hint.textColor = .secondaryLabelColor
         hint.font = .systemFont(ofSize:12)
-        let stack = NSStackView(views:[heading,guide,key,button,hint])
+        let setup = NSButton(title:"Tuo Google-asiakastiedosto…",target:self,action:#selector(importClient))
+        let stack = NSStackView(views:[heading,guide,key,button,setup,hint])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 14
-        stack.frame = NSRect(x:28,y:24,width:384,height:222)
+        stack.frame = NSRect(x:28,y:24,width:384,height:287)
         guide.widthAnchor.constraint(equalToConstant:380).isActive = true
         window.contentView?.addSubview(stack)
         window.center()
