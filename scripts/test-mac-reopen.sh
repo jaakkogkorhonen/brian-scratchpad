@@ -14,7 +14,7 @@ swiftc -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-$tmp/cache}" cmd/mac-launc
 python3 - "$tmp" "$1" <<'PY'
 import os, select, socket, subprocess, sys
 tmp, executable = sys.argv[1:]
-env = dict(PATH='/usr/bin:/bin', SCRATCHPAD_DATA_DIR=tmp+'/data')
+env = dict(HOME=tmp, PATH='/usr/bin:/bin', SCRATCHPAD_DATA_DIR=tmp+'/data')
 def check(expected):
     subprocess.run([tmp+'/probe', addr, expected], env=env, check=True)
 with socket.socket() as other:
