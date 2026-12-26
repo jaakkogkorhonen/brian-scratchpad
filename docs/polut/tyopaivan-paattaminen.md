@@ -55,3 +55,7 @@ Polku lukee vain Muistilehtiön paikallisia kirjauksia. Kalenterin tarkistus on 
 [tila]: ../tekninen-design.md#työn-tila
 [tallennus]: ../tekninen-design.md#tallennus-ja-uusinta
 [koe]: ../tekninen-design.md#jatkamisen-koe
+
+## Tarkista työnäkymän velvoitteet
+
+Tehtävät ja lupaukset ovat mukana iltatarkistuksessa. Valitse **Avaa työ** tarkistaaksesi avoimen kysymyksen ja jatkaaksesi työtä. Erääntyvää työtä ei voi siirtää toiminnolla **Voi odottaa**. Iltatarkistus ei merkitse tehtävää valmiiksi eikä lähetä tuntikirjauksia.

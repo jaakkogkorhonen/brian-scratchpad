@@ -56,3 +56,16 @@ test('a meeting date is not treated as an overdue task deadline', () => {
   const result = eveningResult(rows, { [rows[0].key]: 'later' }, allChecks());
   assert.deepEqual(result, { pending: 0, urgent: 0, ready: true });
 });
+
+test('workspace promises and tasks share the review, hours stay separate',()=>{
+ const {daily}=require('../web/sources.js');
+ const rows=['task','promise','hours'].map((kind,i)=>({id:String(i),kind,title:kind,version:2,status:'open',due:'2026-12-26',question:'Milloin?'}));
+ const items=daily([{id:'0',kind:'task',title:'legacy',version:2}],rows);
+ const review=()=>obligations({items,tasks:[],data:{},date:'2026-12-26'});
+ assert.equal(review().length,3);
+ assert.equal(new Set(review().map(r=>r.key)).size,3);
+ assert.equal(review().filter(r=>r.due).length,2);
+ assert.equal(review()[0].detail,'Milloin?');
+ items[1].status='done';
+ assert.equal(review().length,2);
+});

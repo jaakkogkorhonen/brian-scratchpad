@@ -332,3 +332,9 @@ Työn tarkoitus ja laskutettavuus ovat erillisiä muuttujia. Laskutettavuus on a
 | Asiakastyön laskuttamaton osuus | Laskuttamattomat asiakastyön minuutit | Asiakastyön toteutuneet minuutit, joiden laskutettavuus tunnetaan |
 
 Sisäinen tarkoittaa näissä suhdeluvuissa nimenomaista Sisäinen-luokkaa. Oppiminen, esimyynti, markkinointi ja hallitut palvelut ovat taulukossa erillisiä. Puuttuva toteuma ja tuntematon laskutettavuus raportoidaan erikseen. Nollanimittäjällä osuutta ei esitetä. Kalenterivarauksia ja johdettuja tuntiluonnoksia ei summata mukaan päiväluonnosten toteumiin.
+
+## Yhtenäinen työn jatkaminen
+
+Päivän näkymä, aamudaily ja iltatarkistus yhdistävät paikalliset kirjaukset sekä työnäkymän tehtävät ja lupaukset. Työnäkymän tunniste saa lukumallissa etuliitteen `workspace:`. Lähteen tunniste ja versio säilyvät. Aihe ei ole yhdistämisavain.
+
+SQLite-taulu `workspace_progress` säilyttää tehtävän tai lupauksen tilan, määräpäivän ja avoimen kysymyksen. Päivitys kuuluu samaan transaktioon kuin versioitu kirjaus ja historia. Ilman tilariviä aiempi työ on kesken ilman määräpäivää. Kirjauspäivä ei määrää kiireellisyyttä. Päivän kuittaus koskee tarkastettua versiota ja jättää tehtävän tilan ennalleen. Tuntirivit jäävät erilleen.

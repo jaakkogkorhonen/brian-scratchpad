@@ -358,6 +358,9 @@
       const primary = [
         ['Seuraava teko', current.next],
         ['Valmistumisehto', current.doneWhen],
+        ['Avoin kysymys', current.question],
+        ['Määräpäivä', current.due],
+        ['Tila', !readOnly && ['task','promise'].includes(current.kind) ? (current.status==='done'?'Valmis':'Kesken') : ''],
       ];
       primary.forEach(([label, value]) => {
         if (value) {
@@ -620,6 +623,22 @@
       grid.append(kind);
       input('title', 'Aihe');
       input('date', 'Päivä', 'date');
+      const progress = el('label','workspace-field');
+      progress.append(el('span','field-label','Tila'));
+      const statusField = el('select','line-input');
+      statusField.dataset.field='status';
+      statusField.append(new Option('Kesken','open'),new Option('Valmis','done'));
+      statusField.value=current.status || 'open';
+      progress.append(statusField);
+      grid.append(progress);
+      const due = input('due','Määräpäivä','date');
+      const question = input('question','Avoin kysymys');
+      function showProgress() {
+        for(const field of [progress,due.parentElement,question.parentElement])
+          field.hidden=!['task','promise'].includes(select.value);
+      }
+      select.addEventListener('change',showProgress);
+      showProgress();
       input('customer', 'Asiakas');
       input('person', 'Henkilö');
       input('contact', 'Yhteyshenkilö');

@@ -77,3 +77,32 @@ func TestWorkspaceCreateUpdateConflictAndHistory(t *testing.T) {
 		t.Fatalf("list: code=%d body=%s records=%+v", w.Code, w.Body.String(), records)
 	}
 }
+
+func TestWorkspaceProgressLifecycle(t *testing.T) {
+	s, _ := testServer(t)
+	mux := http.NewServeMux()
+	if err := installWorkspace(mux, s.db, s.token); err != nil {
+		t.Fatal(err)
+	}
+	x := WorkspaceRecord{Kind: "promise", Title: "Vertailu", Due: "2026-12-26", Question: "Milloin?"}
+	for _, status := range []string{"open", "done", "open"} {
+		x.Status = status
+		b, _ := json.Marshal(x)
+		r := httptest.NewRequest("POST", "/api/workspace", strings.NewReader(string(b)))
+		r.Header.Set("X-Scratchpad", s.token)
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		if w.Code != 200 {
+			t.Fatal(w.Body.String())
+		}
+		r = httptest.NewRequest("GET", "/api/workspace", nil)
+		r.Header.Set("X-Scratchpad", s.token)
+		w = httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		var rows []WorkspaceRecord
+		if json.Unmarshal(w.Body.Bytes(), &rows) != nil || len(rows) != 1 || rows[0].Status != status || rows[0].Version != x.Version+1 || rows[0].Due != x.Due || rows[0].Question != x.Question {
+			t.Fatal(w.Body.String())
+		}
+		x = rows[0]
+	}
+}

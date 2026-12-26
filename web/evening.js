@@ -5,7 +5,7 @@ function obligations(ctx) {
   for (const i of ctx.items) {
     if (['day','topic','theirs'].includes(i.kind) || i.status === 'done') continue;
     const due = i.kind !== 'meeting' && i.due && i.due <= ctx.date;
-    rows.push({key:'local:'+i.id+':'+i.version, title:i.title, detail:i.next, due:!!due,
+    rows.push({key:'local:'+i.id+':'+i.version, title:i.title, detail:[i.next!==i.title && i.next,i.question].filter(Boolean).join(" · "),item:i, due:!!due,
       label:due ? (i.due < ctx.date ? 'Myöhässä' : 'Erääntyy tänään') :
       (i.kind==='meeting' ? 'Tapaamisen jatkotoimi' : i.due ? 'Myöhemmin' : 'Ei määräpäivää')});
   }
@@ -54,11 +54,18 @@ else window.renderEvening = function(root,ctx) {
   panel.append(el('h2','Täytyykö tämä hoitaa tänään?'));
   if(!rows.length) panel.append(el('p','Tässä näkymässä ei ole avoimia kirjauksia. Tarkista myös muut kanavat.'));
   for(const r of rows){
-    const row=el('label','','evening-row');
+    const row=el('div','','evening-row');
     const text=el('span','');
     text.append(el('small',r.label),el('strong',r.title||'Nimetön työ'));
     if(r.detail)text.append(el('span',r.detail));
+    if(r.item?.record){
+      const open=el('button','Avaa työ','button secondary');
+      open.type='button';
+      open.onclick=()=>ctx.open(r.item);
+      text.append(open);
+    }
     const select=el('select','');
+    select.setAttribute('aria-label','Arvioi kiireellisyys · '+r.title);
     const options=[['','Arvioi kiireellisyys'],['today','Hoidettava tänään'],['handled','Hoidettu'],['delegated','Vastuu siirretty ja vahvistettu'],['agreed','Uusi aika sovittu']];
     if(!r.due)options.push(['later','Voi odottaa']);
     for(const [v,t] of options)select.add(new Option(t,v));
