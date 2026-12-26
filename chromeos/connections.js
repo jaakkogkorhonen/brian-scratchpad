@@ -3,6 +3,7 @@
   const local = (path,options) => window.scratchpadLocal.api(path,options);
   const put = (key,value) => local("/local/cache/"+key,{method:"POST",body:JSON.stringify(value)});
   const hours = window.scratchpadHours?.wrap?.(local);
+  const web = window.scratchpadWebConfig?.bridge ? null : window.scratchpadWeb;
   let google, session, connecting;
   const fail = (status,message,data) => Object.assign(new Error(message), {status,data});
   async function getSession(){
@@ -24,6 +25,7 @@
     const url=new URL(path,location.href);
     if(url.origin!==location.origin || !['/api/connections/odoo','/api/calendar','/api/calendar/refresh','/api/chromeos/hours','/api/chromeos/nonworking','/api/drive','/api/local-catalog'].includes(url.pathname))
       throw fail(403,"Yhteys ei tue tätä toimintoa.");
+    if(web)return web.remote(url,options);
     const {token,webGoogle}=session || await connect();
     const headers={'X-Scratchpad':token,'Content-Type':'application/json'};
     if(webGoogle && (url.pathname==='/api/calendar/refresh' || (url.pathname==='/api/drive' && ['refresh','fetch','publish'].includes(JSON.parse(options.body).action)))){
@@ -62,7 +64,7 @@
       if(result.date!==date || !result.verifiedAt || !Array.isArray(result.events))
         throw fail(502,'Päivän tietoja ei voitu vahvistaa.');
       await put(key,result);
-      const days=await remote('/api/chromeos/nonworking');
+      const days=web ? {...await local('/local/cache/nonworking'),[date]:false,...result.nonworking} : await remote('/api/chromeos/nonworking');
       await put("nonworking",days);
       return local('/api/calendar?date='+date);
     }
@@ -76,6 +78,11 @@
     const close=add(panel,'button','Sulje');
     close.onclick=()=>panel.close();
     add(panel,'h2','Yhteydet');
+    if(web){
+      web.setup(panel,add);
+      add(container,'button','Yhteydet').onclick=()=>panel.showModal();
+      return;
+    }
     add(panel,'p','Yhdistä tähän profiiliin kalenteri, Oma Drive, yksityinen Gitea ja Odoon testiluettelo. Tiedot haetaan vasta omasta pyynnöstäsi.');
     const form=add(panel,'form','');
     const label=add(form,'label','Käynnistimen kertakoodi ');

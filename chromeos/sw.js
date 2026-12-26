@@ -52,6 +52,7 @@ self.addEventListener('fetch', event => {
 
   // Only immutable shell assets are cached. API responses and user data never
   // enter the Cache API, even when they happen to be same-origin GET requests.
+  if (request.mode === 'navigate' && /^\/(callback|odoo-callback\.html)$/.test(url.pathname)) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

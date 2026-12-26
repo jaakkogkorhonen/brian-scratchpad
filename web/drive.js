@@ -92,7 +92,7 @@
     search.setAttribute("aria-label", "Hae Drive-tiedostoja");
     const find = add(controls, "button", "Hae", "button primary");
     find.type = "submit";
-    btn(controls, "Päivitä luettelo", () => list("refresh"));
+    btn(controls, "Päivitä luettelo", () => { q = search.value.trim(); return list("refresh"); });
     btn(controls, "Näytä Giteassa arkistoidut tiedostot", () => list("archive-list"));
     controls.addEventListener("submit", (event) => {
       event.preventDefault();

@@ -168,15 +168,15 @@
         const key='odoo-source-'+month;
         if(url.pathname==='/api/local-import' || url.pathname==='/api/local-catalog'){
           const catalog=url.pathname==='/api/local-catalog';
-          if(catalog) await remote('/api/local-catalog',{method:'POST',body:'{}'});
+          if(catalog && window.scratchpadWebConfig?.bridge!==false) await remote('/api/local-catalog',{method:'POST',body:'{}'});
           const result=await remote('/api/chromeos/hours?month='+month);
           if(!Array.isArray(result.rows)||!Array.isArray(result.projects))throw Error('Lähdetiedot puuttuvat.');
-          if(catalog){
+          if(catalog && window.scratchpadWebConfig?.bridge!==false){
             const old=await read(key);
             result.rows=old?.rows || [];
           }
           await put(key,result);
-          return {days:result.rows.length,projects:result.projects.length};
+          return {days:result.rows.length,projects:result.projects.length,tasks:result.projects.reduce((sum,p)=>sum+(p.tasks?.length||0),0)};
         }
         const start=performance.now();
         const source=await read(key) || {rows:[],projects:[]};

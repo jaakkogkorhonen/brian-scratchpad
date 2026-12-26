@@ -18,7 +18,7 @@ window.localMatchPanel = function (root, picker, api) {
   root.append(actions);
   const run = el('button', 'button secondary', 'Täsmäytä paikallisesti');
   run.type = 'button';
-  if(window.scratchpadLocal) {
+  if(window.scratchpadLocal && window.scratchpadWebConfig?.bridge!==false) {
     const loadDrafts=el('button','button secondary','Hae kuukauden luonnokset ja testiluettelo');
     loadDrafts.type='button';
     loadDrafts.onclick=async()=>{
@@ -395,7 +395,7 @@ window.localMatchPanel = function (root, picker, api) {
       const result = await api('/api/local-catalog', { method: 'POST', body: JSON.stringify(window.scratchpadLocal ? { month: month() } : {}) });
 
       await load();
-      status.textContent = 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.';
+      status.textContent = Number.isInteger(result?.tasks) ? 'Odoo-testistä haettiin '+result.projects+' projektia ja '+result.tasks+' tehtävää. Täsmäytä kuukausi uudelleen.' : 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.';
     } catch (err) {
       status.textContent = `Luettelon päivitys ei onnistunut: ${err.message}`;
     } finally {

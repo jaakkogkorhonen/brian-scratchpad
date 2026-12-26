@@ -77,7 +77,20 @@ await writeFile(join(output, 'icon-maskable-512.png'), makeIcon(512, true));
 
 const htmlPath = join(output, 'index.html');
 let html = await readFile(htmlPath, 'utf8');
-const policy = "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; form-action 'self'";
+const google = process.env.SCRATCHPAD_GOOGLE_WEB_CLIENT_ID || '';
+const archive = process.env.SCRATCHPAD_GITEA_REPO || '';
+const relay = process.env.SCRATCHPAD_GITEA_RELAY === '1';
+const bridge = process.env.SCRATCHPAD_CHROMEOS_BRIDGE === '1';
+if (google && !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(google)) throw Error('Invalid public Google client ID');
+let host = '';
+if (archive) {
+  const url = new URL(archive);
+  if ((url.protocol !== 'https:' && !(relay && url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname))) || url.username || url.password || url.search || url.hash ||
+      !/^\/[\w.-]+\/scratchpad-drive$/.test(url.pathname)) throw Error('Expected https://host/owner/scratchpad-drive');
+  host = relay ? '' : url.origin;
+}
+await writeFile(join(output,'web-config.js'),'window.scratchpadWebConfig=Object.freeze('+JSON.stringify({google,archive,bridge,relay})+');');
+const policy = "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://docs.googleapis.com https://drive.googleapis.com https://calendar.googleapis.com " + host + "; frame-src https://accounts.google.com; form-action 'self'";
 if (!html.includes('http-equiv="Content-Security-Policy"')) {
   html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${policy}">`);
 }
@@ -96,7 +109,7 @@ if (!html.includes('src="client.js"')) {
   if (!html.includes('src="transfer.js"')) html = html.replace(clientScript, '<script src="transfer.js" defer></script>\n  $1');
   if (!html.includes('src="update.js"')) html = html.replace(clientScript, '<script src="update.js" defer></script>\n  $1');
 }
-html = html.replace('<script src="client.js" defer>', '<script src="documents.js" defer></script>\n  <script src="hours.js" defer></script>\n  <script src="connections.js" defer></script>\n  <script src="client.js" defer>');
+html = html.replace('<script src="client.js" defer>', '<script src="documents.js" defer></script>\n  <script src="hours.js" defer></script>\n  <script src="web-config.js" defer></script>\n  <script src="google-web.js" defer></script>\n  <script src="odoo-web.js" defer></script>\n  <script src="gitea-web.js" defer></script>\n  <script src="services.js" defer></script>\n  <script src="connections.js" defer></script>\n  <script src="client.js" defer>');
 if (!html.includes('name="scratchpad-version"')) {
   html = html.replace('<meta name="viewport"', '<meta name="scratchpad-version" content="__BUILD_VERSION__">\n  <meta name="viewport"');
 }

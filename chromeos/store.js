@@ -1,3 +1,4 @@
+import { finnishDayOff } from "./holidays.js";
 import { createDay } from "./day.js";
 export const workspaceSchema = `CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
 CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
@@ -104,7 +105,7 @@ export function createStore(db) {
     const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
     return (
       weekday !== 0 &&
-      weekday !== 6 &&
+      weekday !== 6 && !finnishDayOff(day) &&
       !rows("SELECT day FROM holidays WHERE day=?", [day]).length &&
       !rows("SELECT 1 FROM local_cache, json_each(local_cache.data) d WHERE local_cache.key='nonworking' AND d.key=? AND d.value=1", [day]).length
     );

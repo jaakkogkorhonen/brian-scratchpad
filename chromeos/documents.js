@@ -12,7 +12,8 @@
   const empty = () => ({ files: [], updated: "", documents: {} });
   const mergeFiles = (cached, incoming) => {
     const oldById = new Map((cached || []).map((file) => [file.id, file]));
-    return (incoming || []).map((file) => ({ ...(oldById.get(file.id) || {}), ...file }));
+    for (const file of incoming || []) oldById.set(file.id,{ ...(oldById.get(file.id) || {}), ...file });
+    return [...oldById.values()];
   };
   const statusError = (error) => {
     if (error?.status) return error;
@@ -112,17 +113,19 @@
     const cacheBefore = await cacheRead();
     const previous = cacheBefore.documents?.[input.id];
     const { preserveDraft, ...wire } = input;
+    const sourceFields = (doc) => global.scratchpadWebConfig?.bridge === false ?
+      {baseVersion:doc?.baseVersion,docsRevision:doc?.docsRevision,account:doc?.account} : {};
     let bridgeInput = wire;
     if (previous?.pendingPublication && action !== "fetch" && action !== "read")
       fail(409, "Tarkista julkaisun tila hakemalla tiedosto Giteaan ennen uutta kirjoitusta.");
     if (action === "publish" && previous?.baseVersion && previous.baseVersion !== previous.file.savedVersion)
       fail(409, "Tarkista muuttunut lähde ennen julkaisua.");
     if (previous && (action === "save" || action === "rebase"))
-      bridgeInput = { ...input, revision: previous.bridgeRevision ?? previous.revision };
+      bridgeInput = { ...input, revision: previous.bridgeRevision ?? previous.revision, ...sourceFields(previous) };
     let result;
     if (action === "publish" && previous) {
       const baseRevision = previous.bridgeRevision ?? previous.revision;
-      const staged = await remoteAction("draft", { action: "draft", id: input.id, text: input.text, revision: baseRevision });
+      const staged = await remoteAction("draft", { action: "draft", id: input.id, text: input.text, revision: baseRevision, ...sourceFields(previous) });
       const stagedCache = await cacheRead();
       const stagedDoc = stagedCache.documents?.[input.id];
       if (stagedDoc) {
@@ -132,11 +135,11 @@
         stagedDoc.baseVersion = staged.baseVersion;
         await cacheWrite(stagedCache);
       }
-      result = await remoteAction("publish", { ...input, revision: staged.revision });
+      result = await remoteAction("publish", { ...input, revision: staged.revision, ...sourceFields(staged) });
     } else result = await remoteAction(action, bridgeInput);
     const cache = await cacheRead();
     if (action === "refresh" || action === "list") {
-      if (Array.isArray(result.files)) cache.files = result.files;
+      if (Array.isArray(result.files)) cache.files = input.q ? mergeFiles(cache.files, result.files) : result.files;
       cache.updated = result.updated || cache.updated;
     }
     if (result.file?.id) {

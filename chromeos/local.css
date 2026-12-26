@@ -124,3 +124,14 @@
 .local-backup::backdrop { background: rgb(16 38 32 / 42%); }
 .local-backup > button { float: right; padding: 6px 12px; cursor: pointer; }
 #local-health > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.service-settings > button:not(:first-child) {
+  float: none;
+  display: block;
+  margin: 12px 0;
+  border: 1px solid #bbcfc5;
+  border-radius: 8px;
+  background: #f4f6f3;
+  color: #173d31;
+}
+.service-settings label { display: grid; overflow-wrap: anywhere; gap: 6px; }
+.service-settings [role=status] { font-weight: 600; }

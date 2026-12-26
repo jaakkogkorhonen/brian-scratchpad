@@ -259,3 +259,12 @@ test("Meeting and correction drafts survive reopening the local store independen
     assert.deepEqual(Object.fromEntries(rows.map(row=>[row.key,row.data])),drafts);
   } finally { close(); }
 });
+
+test("fresh profile skips an absence ending on Epiphany and movable holidays", () => {
+  const {api,close}=storeFixture();
+  try {
+    api('/local/cache/nonworking',{method:'POST',body:JSON.stringify({'2027-01-05':true})});
+    for (const [from,to] of [['2027-01-05','2027-01-07'],['2027-03-26','2027-03-30'],['2027-06-25','2027-06-28']])
+      assert.equal(api('/api/workday?date='+from).body.date,to);
+  } finally { close(); }
+});
