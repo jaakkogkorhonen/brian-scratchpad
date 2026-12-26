@@ -4,16 +4,18 @@ window.localDrafts = function(api, signal) {
   const values = new Map(), versions = new Map(), writing = new Set(), failed = new Set(), paused = new Set(), deferred = new Set();
   let ready = false;
   const get = key => structuredClone(values.get(key));
-  function status() {
+  const state = key => failed.has(key) ? 'error' :
+    writing.has(key) || deferred.has(key) ? 'pending' : values.get(key) != null ? 'saved' : 'idle';
+  function status(key) {
     signal(failed.size ? 'Luonnos tallentamatta. Kopioi muutokset talteen ennen uudelleenavausta.' :
-      writing.size || deferred.size ? 'Tallennetaan luonnosta…' : 'Luonnos tallessa tällä laitteella');
+      writing.size || deferred.size ? 'Tallennetaan luonnosta…' : 'Luonnos tallessa tällä laitteella', {key,state:state(key),failed:failed.size,pending:writing.size+deferred.size});
   }
   async function send(key) {
-    if(paused.has(key)){deferred.add(key);status();return;}
-    if (!ready){failed.add(key);status();return;}
+    if(paused.has(key)){deferred.add(key);status(key);return;}
+    if (!ready){failed.add(key);status(key);return;}
     if (writing.has(key)) return;
     writing.add(key);
-    status();
+    status(key);
     try {
       let data;
       do {
@@ -24,12 +26,12 @@ window.localDrafts = function(api, signal) {
         failed.delete(key);
       } while (data !== values.get(key));
     } catch { failed.add(key); }
-    finally { writing.delete(key); status(); }
+    finally { writing.delete(key); status(key); }
   }
   window.addEventListener('beforeunload',event=>{
     if(writing.size || failed.size || deferred.size){event.preventDefault();event.returnValue=true;}
   });
-  return { get,
+  return { get,state,
     hasContentExcept(exceptKey) { return [...values].some(([key,value]) => key !== exceptKey && value && (typeof value !== 'object' || Object.values(value).some(v => String(v || '').trim()))); },
     async flushAll() {
       if (!ready || paused.size || deferred.size)

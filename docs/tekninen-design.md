@@ -289,11 +289,18 @@ Sama päävalikko palvelee leveää ja kapeaa näyttöä. Päivä, Kirjaaminen j
 
 Selainversio käyttää Työtila-valikossa selaimen details-elementtiä. Se kokoaa asennuksen, päivitykset, version, yhteydet ja varmistuksen. Offline-valmius, odottava päivitys ja päivitysvirhe näkyvät suljetun valikon ulkopuolella. Tapaamislomakkeen tyhjennyksen voi perua saman näkymän aikana ennen uutta muokkausta. Peruminen palauttaa kentät paikalliseen luonnokseen. Se ei vie tietoja ulkoiseen palveluun.
 
+### Tilan palaute
+
+Selain käyttää yhteistä `window.scratchStatus.render(host, {state, message, action, detail})`-esitystä paikallisen tallennuksen, odottavan toiminnon, etäkuittauksen ja virheen näyttämiseen. Tilat ovat `saved`, `pending`, `confirmed`, `error`, `unknown` ja `idle`. Käyttäjälle näkyvä viesti kuvaa vaikutuksen ja seuraavan teon; vapaaehtoiset lisätiedot ovat avattavassa kohdassa. Luonnoksen tila sidotaan sen avaimella vastaavaan editoriin, joten toisen luonnoksen tallennus ei kuittaa väärää näkymää.
+
+Kalenterin avaaminen ja päivän vaihto lukevat paikallista kopiota. Vain **Päivitä kalenteri** tekee lähdehaun. Näkymä näyttää viimeisen onnistuneen haun ajan; haun epäonnistuessa se kertoo, näytetäänkö aiempi paikallinen kopio, ja tarjoaa uuden yrityksen seuraavaksi teoksi. Lataamattomalle päivälle ei väitetä, ettei tapahtumia ole.
+
+Odoon tuntitoiminnossa erotetaan esikatselu, epäselvä lähetys ja vastaanottajan kuittaus. Epäselvässä tilassa käyttäjää ohjataan tarkistamaan kohde ennen uutta lähetystä. Projektien ja tehtävien luettelon päivitys kertoo onnistuneen päivityksen ajan, jos paikallinen kopio on tiedossa. Drive-editori näyttää samalla tavalla paikallisen luonnoksen, Giteaan arkistoidun version ja Google Docsin julkaisukuittauksen. Jos julkaisu saattoi onnistua mutta kuittaus puuttuu, viesti neuvoo tarkistamaan kohteen haulla ennen uutta julkaisua. Paikallinen tallennus ei ole ulkoinen kuittaus.
+
 ### Käytettävyyskatselmuksen jatkoehdotukset
 
-Seuraavat muutokset ovat ehdotuksia. Valitun tekstin yhteinen jatkotoiminto on toteutettu edellä; muut ehdotukset eivät sisälly yhteiseen hakuun.
+Seuraava mittaus on ehdotus. Valitun tekstin yhteinen jatkotoiminto ja tilan palautteen erottelu on toteutettu edellä; vertailukokeen tuloksia ei ole vielä todennettu.
 
-- Näytä paikallinen tallennus, arkistoversio ja vastaanottavan järjestelmän kuittaus erillään. Kerro häiriössä vaikutus, viimeinen onnistunut haku ja seuraava teko.
 - Vertaa nykyistä ja uudistettua polkua samalla aineistolla. Mittaa näkyvän palautteen, SQLite-tallennuksen ja etäkuittauksen viiveet erikseen. Laske onnistuneet kirjaa–muuta–löydä-kierrokset viidessä minuutissa sekä jatkotoimeen käytetty aika ja toimintojen määrä. Kysy käyttäjältä, mistä tieto löytyy ja kuka sen näkee.
 
 [Asennus ja käyttäjän ohje](../README.md) kuvaa ajettavan version. Seuraava vertailu erottaa paikallisen toteutuksen tavoitetilasta. Go-palvelu tarjoaa HTML:n samasta osoitteesta kuin paikalliset toiminnot. Selain lukee työtilan käynnistyksessä. Haku ja luonnoksen muokkaus tapahtuvat selaimessa. SQLite tallentaa kirjauksen ja sen version samassa tapahtumassa. Virhe vanhalla versiolla jättää tietokannan ennalleen.

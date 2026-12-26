@@ -52,6 +52,8 @@ Tyhjän kannan ensikäyttö alkaa muistiinpanosta. Scratchpad avaa uuden kirjauk
 
 Ensimmäinen jakelu toimii ilman Briania. Polkujen alussa kuvataan paikallinen käyttö. Myöhemmin toteutettavat lähdehaut ja julkaiseminen kuuluvat tavoitetilaan. Katso [tallennus ja palautus](../tallennus.md).
 
+**Tallennuksen palaute erottaa paikallisen luonnoksen, odottavan toiminnon ja ulkoisen kuitin.** Kun luonnos ei tallennu, viesti kertoo, mitä käyttäjä voi tehdä ennen näkymän sulkemista. Kalenterin aiempi paikallinen kopio ja sen viimeisin hakuaika näkyvät, jos lähdehaku epäonnistuu. Odoon kirjauksen epäselvä tila tarkistetaan ennen uutta lähetystä. Drive-editorissa paikallinen luonnos, Gitea-arkisto ja Google Docs -julkaisu ovat erillisiä tiloja. Katso [tilan palaute](../tekninen-design.md#tilan-palaute) ja [tallennusohje](../tallennus.md#kun-muokkaat).
+
 Scratchpadin polun nimi on tiedoston nimi ilman päätettä. Brianille lähtevässä kutsussa käytetään Brianin tunnistamaa polkua [asiakkuuden hoito][asiakkuus] tai [master-datan ylläpito][yllapito]. Pelkkä paikallinen kirjaus ei tee Brian-kutsua.
 
 [pohja]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/polut/README.md

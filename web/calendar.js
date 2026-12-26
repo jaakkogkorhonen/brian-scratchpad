@@ -44,33 +44,44 @@
     refresh.type = 'button';
     controls.append(freshness, refresh);
     header.append(titleBlock, controls);
-    const errorBox = node('div', 'calendar-error'); errorBox.hidden = true;
+    const statusHost = node('div', 'calendar-status');
     const body = node('div', 'calendar-events');
     const holidayInfo = node('div','calendar-caption');
-    section.append(header, errorBox, holidayInfo, body);
+    section.append(header, statusHost, holidayInfo, body);
     container.append(section);
 
     let latestData = null;
     let generation = 0;
     let disposed = false;
     let refreshInFlight = false;
-    const renderStatus = (data, origin, failure = '') => {
+    const renderStatus = (data, origin, failure = false) => {
       const verified = formatVerified(data?.verifiedAt);
       const verifiedDetail = verified.replace(/^Varmennettu\s*/, '').replace('Päivää ei ole vielä haettu', 'aikaa ei ilmoitettu');
-      const explicitLive = origin === 'verified';
-      if (failure) {
-        const action = origin === 'refresh' ? 'Päivitys epäonnistui' : 'Kalenterin haku epäonnistui';
-        freshness.textContent = `${action} · ${latestData ? 'näytetään välimuistissa oleva tieto' : 'kalenteritietoa ei ole saatavilla'}`;
-        errorBox.textContent = failure;
-        errorBox.hidden = false;
-      } else if (data?.error) {
-        freshness.textContent = `Kalenterivirhe · ${latestData ? 'näytetään välimuistissa oleva tieto' : 'tietoja ei ole saatavilla'}`;
-        errorBox.textContent = data.error;
-        errorBox.hidden = false;
+      if (failure || data?.error) {
+        const lastLocal = latestData?.verifiedAt ? formatVerified(latestData.verifiedAt).replace(/^Varmennettu\s*/, '') : '';
+        freshness.textContent = lastLocal
+          ? `Käytössä aiemmin haettu kalenteritieto · ${lastLocal}`
+          : 'Kalenteritietoa ei ole vielä haettu.';
+        window.scratchStatus?.render(statusHost, {
+          state: 'error',
+          message: lastLocal ? 'Kalenterin päivitys ei onnistunut. Näytössä ovat viimeksi tällä laitteella haetut tiedot.' : 'Kalenterin tietoja ei saatu haettua.',
+          action: 'Tarkista yhteys ja yritä uudelleen.'
+        });
+      } else if (!data?.verifiedAt) {
+        freshness.textContent = 'Kalenteripäivää ei ole vielä haettu.';
+        window.scratchStatus?.render(statusHost, {
+          state: 'unknown',
+          message: 'Tämän päivän kalenteritietoa ei ole vielä saatavilla.',
+          action: 'Päivitä kalenteri, kun haluat hakea tiedot.'
+        });
       } else {
-        errorBox.hidden = true;
-        if (origin === 'refresh' || explicitLive) freshness.textContent = `Varmennettu lähdekalenterista · ${verifiedDetail}`;
-        else freshness.textContent = `Välimuistissa · ${verifiedDetail}`;
+        if (origin === 'refresh' || origin === 'verified') {
+          freshness.textContent = `Haettu lähdekalenterista · ${verifiedDetail}`;
+          window.scratchStatus?.render(statusHost, { state: 'confirmed', message: 'Kalenteritiedot päivitettiin.' });
+        } else {
+          freshness.textContent = `Paikallinen kalenteritieto · ${verifiedDetail}`;
+          window.scratchStatus?.render(statusHost, { state: 'saved', message: 'Näytössä tällä laitteella oleva kalenteritieto.' });
+        }
       }
     };
 
@@ -90,7 +101,7 @@
         } else holidayInfo.append(node('p','','Vuoden pyhäpäiviä ei ole haettu. Valitse Päivitä kalenteri.'));
       }
       ctx.onCalendar?.(shown);
-      renderStatus(shown, origin, failure);
+      renderStatus(shown, origin, Boolean(failure));
       body.replaceChildren();
       const events = Array.isArray(shown.events) ? shown.events : [];
       if (!events.length) {
@@ -177,7 +188,7 @@
         renderData(data || {},ctx.plan.verified==='yes'?'verified':'cache',ctx.plan.warning||'');
       } catch (error) {
         if(current!==generation)return;
-        renderData({}, 'cache', error?.message || 'Kalenterin lukeminen epäonnistui.');
+        renderData({}, 'cache', 'failed');
       } finally { if(current===generation)refresh.disabled = false; }
     };
     const refreshCalendar = async () => {
@@ -186,6 +197,7 @@
       const current=++generation;
       refresh.disabled = true;
       freshness.textContent = 'Päivitetään kalenteria…';
+      window.scratchStatus?.render(statusHost, { state: 'pending', message: 'Haetaan uusimmat kalenteritiedot.' });
       try {
         const result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
         if(current===generation) {
@@ -204,8 +216,7 @@
         }
       } catch (error) {
         if(current!==generation)return;
-        const detail = error?.message || 'Kalenterin päivitys epäonnistui.';
-        renderData(error.data && Array.isArray(error.data.events) ? error.data : {}, 'cache', detail);
+        renderData(error.data && Array.isArray(error.data.events) ? error.data : {}, 'cache', 'failed');
       } finally { refreshInFlight = false; if(current===generation)refresh.disabled = false; }
     };
     refresh.addEventListener('click', () => { void refreshCalendar(); });

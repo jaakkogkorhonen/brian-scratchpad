@@ -274,7 +274,7 @@
       try {
         const snapshot=JSON.stringify(morning);
         const ok = await ctx.save?.();
-        if (ok && snapshot===JSON.stringify(morning)) { container.dataset.dirty='no'; status.textContent = 'Tallennettu'; status.hidden = false; setTimeout(() => { status.hidden = true; }, 2500); }
+        if (ok && snapshot===JSON.stringify(morning)) { container.dataset.dirty='no'; status.textContent = 'Suunnitelma tallennettu tälle laitteelle.'; status.hidden = false; }
         else { status.textContent = ok ? 'Uudemmat muutokset ovat luonnoksessa' : 'Tallennus ei onnistunut'; status.hidden = false; }
       } finally { saveButton.disabled = false; }
     });

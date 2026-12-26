@@ -15,7 +15,7 @@
   $('#today-label').textContent = new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short' }).format(today);
   $('#meeting-date').value = dateISO;
   const escapeText = (value) => String(value || '');
-  const notice = (message, error = false) => { const el = $('#notice'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false; clearTimeout(notice.timer); notice.timer = setTimeout(() => { el.hidden = true; }, 3600); };
+  const notice = (message, error = false) => { const el = $('#notice'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false; clearTimeout(notice.timer); if (!error) notice.timer = setTimeout(() => { el.hidden = true; }, 3600); };
   const api = async (path, options = {}) => {
     if (localPWA) return (window.scratchpadConnections || window.scratchpadLocal).api(path, options);
     const headers = { ...(options.headers || {}) };
@@ -96,7 +96,14 @@
       await refreshConnections();
     }
   }));
-  const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
+  const drafts=window.localDrafts(api,(text,info)=>{
+    const globalStatus=$('#draft-status');
+    const hosts=$$('[data-draft-key]').filter(el=>el.dataset.draftKey===info.key);
+    for(const host of hosts) window.scratchStatus.draft(host,info.state);
+    if(info.failed || (info.pending && !hosts.length)){
+      window.scratchStatus.render(globalStatus,{state:info.failed?'error':'pending',message:text});
+    } else globalStatus.textContent='';
+  });
   window.workspaceDrafts = drafts;
   if(!localPWA)window.setupRecovery(drafts,()=>state.token);
   window.workspaceSources = async () => {
@@ -222,6 +229,7 @@
     showView('home');
   };
   function showView(name, driveID) {
+    if(state.view!==name) $('#notice').hidden=true;
     state.view = name;
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     const mobileNav = sidebar.classList.contains('nav-open');
@@ -323,10 +331,14 @@
     $('#complete-button').textContent = item.status === 'done' ? '↶ Avaa uudelleen' : '✓ Merkitse valmiiksi';
     const details = $('#detail-list'); details.replaceChildren(); [['Tila', item.status === 'done' ? 'Valmis' : 'Kesken'], ['Kohde', item.target || 'Ei kohdistettu'], ['Lähde', item.source || 'Oma kirjaus'], ['Tunniste', item.id || 'Luodaan tallennettaessa'], ['Versio', item.version || 'Uusi']].forEach(([key, value]) => { const d = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = key; const dd = document.createElement('dd'); dd.textContent = String(value); d.append(dt, dd); details.append(d); });
     $('#brain-panel').hidden = !state.brainEnabled; $('#checkpoint-panel').hidden = !state.imported || !state.brainEnabled; $('#checkpoint-message').textContent=''; $('#brain-info').replaceChildren();
-    setDirty(!item.id||!!draft); if (!options.stay) showView('editor');
+    const label=$('#save-label');
+    label.dataset.draftKey=editorKey(item);
+    setDirty(!item.id||!!draft);
+    if(draft) window.scratchStatus.draft(label,drafts.state(label.dataset.draftKey));
+    if (!options.stay) showView('editor');
   }
   function readForm() { return { ...state.current, shared: $('#field-shared').value, due: $('#field-due').value, title: $('#field-title').value.trim(), body: $('#field-body').value, next: $('#field-next').value.trim(), doneWhen: $('#field-done').value.trim() }; }
-  function setDirty(dirty) { $('#save-indicator').classList.toggle('dirty', dirty); $('#save-label').textContent = dirty ? 'Kirjaus on luonnos' : 'Tallennettu'; }
+  function setDirty(dirty) { $('#save-indicator').classList.toggle('dirty', dirty); delete $('#save-label').dataset.state; $('#save-label').textContent = dirty ? 'Kirjaus on luonnos' : 'Tallennettu tälle laitteelle.'; }
   function openItem(item) { if(item.record)return window.openWorkspace(item.record); if(item.source==='catchup')catchup.open(item);else setEditor(item); }
   function newNote() { setEditor(baseItem({kind:'note'})); }
   async function saveItem(item, options = {}) {
@@ -334,10 +346,13 @@
       const saved = await api('/api/save', { method: 'POST', body: JSON.stringify(item) });
       const index = state.items.findIndex((i) => i.id && i.id === saved.id); if (index >= 0) state.items[index] = saved; else state.items.unshift(saved);
       if (!options.keepEditor) setEditor(saved, { imported: state.imported }); else { state.current = structuredClone(saved); state.baseline = structuredClone(saved); }
-      renderHome(); notice('Tallennettu tälle laitteelle.'); return saved;
+      renderHome();
+      if (state.view === 'editor') $('#notice').hidden = true;
+      else notice('Tallennettu tälle laitteelle.');
+      return saved;
     } catch (error) {
       if (error.status === 409) notice('Kirjausta muutettiin muualla. Päivitä näkymä ja vertaa muutoksia ennen tallennusta.', true);
-      else notice(`Tallennus ei onnistunut: ${error.message}`, true);
+      else notice('Kirjausta ei tallennettu. Tarkista tiedot ja yritä uudelleen.', true);
       return null;
     }
   }

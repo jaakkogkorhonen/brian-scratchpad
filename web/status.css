@@ -1,0 +1,8 @@
+.scratch-status { overflow-wrap: anywhere; }
+.scratch-status[data-state="error"], .scratch-status[data-state="unknown"] {
+  border-inline-start: .22rem solid currentColor;
+  padding-inline-start: .65rem;
+  font-weight: 600;
+}
+.scratch-status summary { cursor: pointer; text-decoration: underline; }
+.scratch-status details { font-size: .9em; font-weight: 400; }

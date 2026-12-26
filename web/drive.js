@@ -58,9 +58,13 @@
       return node;
     };
     let notice;
-    const status = (message, error = false) => {
-      notice.textContent = message;
-      notice.classList.toggle("is-error", error);
+    const status = (message, error = false, state = error ? "error" : "idle", action = "", detail = "") => {
+      if (typeof global.scratchStatus?.render === "function") {
+        global.scratchStatus.render(notice, { state, message, action, detail });
+        return;
+      }
+      notice.textContent = message + (action ? " " + action : "") + (detail ? " " + detail : "");
+      notice.classList.toggle("is-error", error || state === "unknown");
     };
     root.replaceChildren();
     root.classList.add("drive-view");
@@ -120,6 +124,8 @@
           : action === "archive-list"
             ? "Luetaan aiemmin arkistoidut tiedostot…"
           : "Haetaan tiedostoja…",
+        false,
+        "pending",
       );
       try {
         const result = await call(action, { q });
@@ -139,9 +145,11 @@
                 " · Luettelo päivitetty " +
                 new Date(result.updated).toLocaleString("fi-FI")
             : "Yhdistä Google Drive Yhteydet-näkymässä ja valitse Päivitä luettelo.",
+          false,
+          action === "archive-list" || result.updated ? "confirmed" : "idle",
         );
       } catch (error) {
-        status(txt(error.message || "Tiedostoja ei voitu hakea."), true);
+        status("Tiedostoja ei voitu hakea.", true, "error", "Tarkista yhteys ja päivitä tiedostot uudelleen.", txt(error.message || ""));
       }
     }
     function renderList() {
@@ -214,7 +222,7 @@
         renderEditor(result.text || "", result.revision || 0);
         editor.scrollIntoView({ block: "start" });
       } catch (error) {
-        status(txt(error.message || "Tiedostoa ei voitu avata."), true);
+        status("Tiedostoa ei voitu avata.", true, "error", "Tarkista käyttöoikeus ja avaa tiedosto uudelleen.", txt(error.message || ""));
       }
     }
     function renderEditor(content, revision) {
@@ -227,14 +235,28 @@
         "Muokkaus on paikallinen luonnos. Tallenna Giteaan tai julkaise Google Docsiin vain erillisellä toiminnolla.",
         "drive-meta",
       );
+      const localState = unsaved.has(current.id) && unsaved.get(current.id) !== savedDraft
+        ? "muutos odottaa paikallista kuittausta"
+        : savedDraft != null
+          ? "tallennettu tällä laitteella"
+          : "ei vielä tallennettua luonnosta";
+      add(editor, "p", "Paikallinen luonnos: " + localState + ".", "drive-meta");
+      const archive = versions.find((version) => version.kind === "draft" || version.kind === "published");
+      add(
+        editor,
+        "p",
+        "Gitea-arkisto: " + (archive ? "versio arkistoitu" : "ei vielä arkistoversiota") + ".",
+        "drive-meta",
+      );
       if (current.receipt?.version)
         add(
           editor,
           "p",
-          `Viimeisin Google Docs -julkaisu varmennettiin versioon ${current.receipt.version}` +
+          `Google Docs -kuittaus: julkaisu varmennettu versioon ${current.receipt.version}` +
             (current.receipt.base ? ` (pohja ${current.receipt.base})` : "") + ".",
           "drive-meta",
         );
+      else add(editor, "p", "Google Docs -kuittaus: julkaisua ei ole varmennettu.", "drive-meta");
       if (
         current.version != null &&
         baseVersion &&
@@ -261,7 +283,7 @@
           unsaved.delete(current.id);
           clearTimeout(autosaveTimer);
           autosaveTimer = null;
-          status("Paikallinen luonnos tallennettu.");
+          status("Paikallinen luonnos tallennettu tällä laitteella.", false, "saved");
         } else {
           unsaved.set(current.id, area.value);
           scheduleAutosave(current.id, area);
@@ -497,7 +519,7 @@
     }
     function scheduleAutosave(id, area) {
       clearTimeout(autosaveTimer);
-      status("Tallennetaan paikallisesti hetken kuluttua…");
+      status("Tallennetaan paikallista luonnosta…", false, "pending");
       autosaveTimer = setTimeout(() => {
         autosaveTimer = null;
         if (!current || current.id !== id) return;
@@ -521,6 +543,8 @@
           : action === "fetch"
             ? "Haetaan tiedostoa ja tallennetaan Giteaan…"
             : "Tallennetaan…",
+        false,
+        "pending",
       );
       try {
         const result = await call(action, {
@@ -549,7 +573,7 @@
         const editedAgain = area.value !== text;
         if (automatic && editedAgain) {
           unsaved.set(id, area.value);
-          status("Luonnos kuitattu. Uudempi muutos odottaa tallennusta.");
+          status("Paikallinen luonnos kuitattu. Uudempi muutos odottaa tallennusta.", false, "pending");
           scheduleAutosave(id, area);
           return true;
         }
@@ -557,16 +581,18 @@
         if (!automatic) renderEditor(result.text ?? text, currentRevision);
         status(
           automatic
-            ? "Paikallinen luonnos tallennettu."
+            ? "Paikallinen luonnos tallennettu tällä laitteella."
             : action === "publish" || recovered
               ? "Julkaisu kuitattu Google Docsissa."
               : action === "save"
                 ? "Versio arkistoitu Giteaan."
                 : action === "fetch"
-                  ? "Uusin Drive-versio on tallennettu Giteaan."
+                  ? "Drive-lähde tallennettu Giteaan."
                   : action === "rebase"
                     ? "Luonnos sovitettu haettuun lähdeversioon."
-                    : "Paikallinen luonnos tallennettu.",
+                    : "Paikallinen luonnos tallennettu tällä laitteella.",
+          false,
+          automatic ? "saved" : "confirmed",
         );
         return true;
       } catch (e) {
@@ -574,7 +600,20 @@
         if (action !== "fetch") unsaved.set(id, area.value);
         clearTimeout(autosaveTimer);
         autosaveTimer = null;
-        status(txt(e.message || "Toimintoa ei voitu tehdä."), true);
+        const message = txt(e.message || "Toimintoa ei voitu tehdä.");
+        const unknownPublish = action === "publish" && /ei voitu varmentaa|julkaisu.*epäselvä/i.test(message);
+        const publishedArchiveFailed = /Julkaisu varmistettiin Google Docsista, mutta Gitea-tallennus epäonnistui/i.test(message);
+        status(
+          unknownPublish
+            ? "Google Docs -julkaisun tila on epäselvä. Älä julkaise uudelleen. Tarkista julkaistu tiedosto hakemalla se Giteaan."
+            : publishedArchiveFailed
+              ? "Google Docs -julkaisu on kuitattu, mutta Gitea-arkistointi epäonnistui. Hae julkaistu tiedosto Giteaan."
+              : message,
+          !unknownPublish,
+          unknownPublish ? "unknown" : "error",
+          unknownPublish || publishedArchiveFailed ? "Tarkista hakemalla tiedosto Giteaan." : "",
+          message,
+        );
       }
     }
     if (initialID) void open({ id: initialID });

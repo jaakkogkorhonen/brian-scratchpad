@@ -80,6 +80,15 @@
 .drive-notice.is-error {
   color: #a63d3d;
 }
+.drive-notice[data-state="unknown"] {
+  border-left: 4px solid #a63d3d;
+  padding-left: 10px;
+}
+.drive-notice[data-state="confirmed"],
+.drive-notice[data-state="saved"] {
+  border-left: 4px solid #167447;
+  padding-left: 10px;
+}
 
 .drive-files {
   max-height: 42vh;

@@ -124,7 +124,11 @@ Gitean lista käyttää komentoa `start --offline`. Valitun tehtävän luku käy
 
 ## Luonnokset ja palautuminen
 
-Muistiinpano tallentuu automaattisesti SQLiteen. Odota tallennuksen kuittausta ennen sovelluksen sulkemista. Päiväsuunnitelman ja iltatarkistuksen omat tallennuspainikkeet vahvistavat päiväkohtaisen version. Tuntikirjaukset pysyvät luonnoksina. Jos palvelu keskeytyy, käynnistä se uudelleen samasta tietohakemistosta ja jatka tallennettua työtä, myös offline-tilassa. Älä poista tietokannan vieressä olevaa WAL-tiedostoa. Katso [häiriöohje](docs/tallennus.md).
+Muistiinpano tallentuu automaattisesti SQLiteen. Näet erikseen, kun luonnos tallentuu tällä laitteella, kun tallennus on kesken ja kun se epäonnistuu. Virheilmoitus kertoo vaikutuksen ja seuraavan teon. Kopioi oma muutos talteen ennen uudelleenavausta, jos tallennus ei valmistunut. Päiväsuunnitelman ja iltatarkistuksen omat tallennuspainikkeet vahvistavat päiväkohtaisen version.
+
+Tuntirivi pysyy luonnoksena, kunnes valitset erillisen **Kirjaa Odoohon** -toiminnon. Esikatselu ei ole kuitti. Jos Odoo-kirjauksen vastaus on epäselvä, tarkista tila ennen uutta lähetystä; sovellus ei pyydä lähettämään samaa riviä uudelleen sokeasti. Drive-editorissa paikallinen luonnos, Gitea-arkisto ja Google Docs -kuittaus näytetään erillisinä. Epäselvä julkaisukuittaus vaatii ensin haulla tarkistamisen.
+
+Kalenterin avaaminen lukee paikallista kopiota. Valitse **Päivitä kalenteri** hakeaksesi uudet tiedot. Näet haun ajankohdan; epäonnistuminen kertoo, käytetäänkö aiemmin tällä laitteella haettua tietoa. Jos palvelu keskeytyy, käynnistä se uudelleen samasta tietohakemistosta ja jatka tallennettua työtä, myös offline-tilassa. Älä poista tietokannan vieressä olevaa WAL-tiedostoa. Katso [häiriöohje](docs/tallennus.md) ja [palautteen tilasopimus](docs/tekninen-design.md#tilan-palaute).
 
 ## Odoo-testitäsmäytys
 
@@ -155,7 +159,7 @@ Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittama
 
 ### Paikallinen täsmäytys
 
-Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät** ja sen jälkeen **Täsmäytä paikallisesti**. Jälkimmäinen vertaa luonnoksia SQLiteen tallennettuihin projekteihin ja tehtäviin. Paikallinen uusinta toimii ilman verkkoa. [Kuukauden täsmäytyksen käyttäjäpolku](docs/polut/tuntikirjaukset.md#täsmäytä-kuukausi-paikallisessa-sqlitessä) kuvaa myös aiempien tilausviitteiden käytön. Tunnit jäävät luonnoksiksi.
+Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät** ja sen jälkeen **Täsmäytä paikallisesti**. Jälkimmäinen vertaa luonnoksia SQLiteen tallennettuihin projekteihin ja tehtäviin. Paikallinen uusinta toimii ilman verkkoa. Luettelon haun onnistuminen ja virhe kertovat, milloin käytössä oleva paikallinen luettelo päivitettiin. [Kuukauden täsmäytyksen käyttäjäpolku](docs/polut/tuntikirjaukset.md#täsmäytä-kuukausi-paikallisessa-sqlitessä) kuvaa myös aiempien tilausviitteiden käytön. Tunnit jäävät luonnoksiksi.
 
 ### Sisäisen työn ja laskutettavuuden mittaus
 

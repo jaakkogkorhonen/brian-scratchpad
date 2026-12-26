@@ -446,24 +446,36 @@
             (r.version === current.version || ['pending', 'confirmed'].includes(r.status)),
         );
         const states = {
-          ready: 'Esikatselu',
-          pending: 'Odottaa tarkistusta',
-          confirmed: 'Tarkistettu Odoosta',
-          blocked: 'Ei kirjattu',
+          ready: 'Esikatselu valmis. Tunteja ei ole vielä kirjattu Odoohon.',
+          pending: 'Odoon kirjaus odottaa tilan tarkistusta.',
+          confirmed: 'Odoo kuittasi tuntikirjauksen.',
+          blocked: 'Tunteja ei kirjattu Odoohon.',
         };
         if (receipt && receipt.version !== current.version)
           commit.append(el('p', '', 'Kuitti koskee aiempaa versiota.'));
-        if (receipt)
-          commit.append(
-            el(
-              'p',
-              'workspace-hour-receipt',
-              states[receipt.status] +
-                ' · ' +
-                (receipt.message || '') +
-                (receipt.odooId ? ' · Odoo ' + receipt.odooId : ''),
-            ),
-          );
+        if (receipt) {
+          const receiptHost = el('div', 'workspace-hour-receipt');
+          const statusKey = receipt.status === 'confirmed' ? 'confirmed' :
+            receipt.status === 'pending' ? 'pending' : receipt.status === 'ready' ? 'saved' : 'error';
+          const message = states[receipt.status] || 'Tuntikirjauksen tila vaatii tarkistusta.';
+          if (window.scratchStatus?.render) {
+            window.scratchStatus.render(receiptHost, {
+              state: statusKey,
+              message,
+              action: receipt.status === 'pending' ? 'Tarkista tila ennen kuin jatkat.' : '',
+              detail: [receipt.message, receipt.odooId ? 'Odoo-rivitunniste: ' + receipt.odooId : ''].filter(Boolean).join(' · '),
+            });
+          } else {
+            receiptHost.append(el('p', '', message));
+            if (receipt.message || receipt.odooId) {
+              const details = el('details');
+              details.append(el('summary', '', 'Tekniset lisätiedot'));
+              details.append(el('p', '', [receipt.message, receipt.odooId ? 'Odoo-rivitunniste: ' + receipt.odooId : ''].filter(Boolean).join(' · ')));
+              receiptHost.append(details);
+            }
+          }
+          commit.append(receiptHost);
+        }
         const status = el('p', 'workspace-save-status', '');
         const action = async (name) => {
           commit.inert = true;
@@ -487,12 +499,48 @@
                 ),
                 item,
               ];
-            status.textContent = item
-              ? item.status + ' · ' + (item.message || '')
-              : 'Kuittausta ei saatu.';
+            if (item) {
+              const messages = {
+                ready: 'Esikatselu valmis. Tunteja ei ole vielä kirjattu Odoohon.',
+                pending: 'Odoon kirjaus voi olla vastaanotettu. Tarkista tila ennen jatkamista.',
+                confirmed: 'Odoo kuittasi tuntikirjauksen.',
+                blocked: 'Tunteja ei kirjattu Odoohon. Tarkista kohdistus ja kaksoiskirjauksen mahdollisuus.',
+              };
+              if (window.scratchStatus?.render) window.scratchStatus.render(status, {
+                state: item.status === 'pending' ? 'unknown' : item.status === 'confirmed' ? 'confirmed' : item.status === 'ready' ? 'saved' : 'error',
+                message: messages[item.status] || 'Tuntikirjauksen tila vaatii tarkistusta.',
+                action: item.status === 'pending' ? 'Tarkista kirjaus Odoosta; älä lähetä sitä uudelleen.' : '',
+                detail: item.message || '',
+              });
+              else {
+                status.textContent = messages[item.status] || 'Tuntikirjauksen tila vaatii tarkistusta.';
+                if (item.message) {
+                  const details = el('details');
+                  details.append(el('summary', '', 'Tekniset lisätiedot'), el('p', '', item.message));
+                  status.append(details);
+                }
+              }
+            } else if (window.scratchStatus?.render) window.scratchStatus.render(status, {
+              state: 'unknown', message: 'Kuittausta ei saatu.',
+              action: 'Avaa kirjaus uudelleen ja tarkista tila ennen jatkamista.',
+            });
+            else status.textContent = 'Kuittausta ei saatu. Avaa kirjaus uudelleen ja tarkista tila ennen jatkamista.';
             if (commit.isConnected) render();
           } catch (error) {
-            status.textContent = 'Tarkista tila avaamalla kirjaus uudelleen. ' + error.message;
+            if (window.scratchStatus?.render) window.scratchStatus.render(status, {
+              state: 'unknown',
+              message: 'Tuntikirjauksen kuittausta ei voitu varmistaa.',
+              action: 'Avaa kirjaus uudelleen ja tarkista Odoon tila ennen jatkamista.',
+              detail: error.message || '',
+            });
+            else {
+              status.textContent = 'Tuntikirjauksen kuittausta ei voitu varmistaa. Avaa kirjaus uudelleen ja tarkista Odoon tila ennen jatkamista.';
+              if (error.message) {
+                const details = el('details');
+                details.append(el('summary', '', 'Tekniset lisätiedot'), el('p', '', error.message));
+                status.append(details);
+              }
+            }
           } finally {
             commit.inert = false;
           }
@@ -742,7 +790,9 @@
       if (!current.sourceId) input('sourceUrl', 'Lähdelinkki', 'url', 'https://…');
 
       const footer = el('div', 'workspace-form-footer');
-      const status = el('p', 'workspace-save-status', 'Luonnos säilyy tällä laitteella.');
+      const status = el('p', 'workspace-save-status', 'Muutokset tallentuvat paikalliseksi luonnokseksi.');
+      status.dataset.draftKey = formKey;
+      window.scratchStatus?.draft(status,drafts.state(formKey));
       const save = button('Tallenna työtilaan', 'button primary', () => {});
       save.type = 'submit';
       footer.append(status, save);
@@ -816,7 +866,8 @@
           current = saved;
           if (keepEditor) {
             formKey = 'workspace:form:' + saved.id;
-            status.textContent = 'Tallennettu työtilaan.';
+            status.dataset.draftKey = formKey;
+            window.scratchStatus.render(status,{state:'saved',message:'Tallennettu tälle laitteelle.'});
             return saved;
           }
           notice('Tallennettu työtilaan.');
@@ -824,7 +875,7 @@
           readOnly = false;
           render();
         } catch (err) {
-          status.textContent = `Tallennus ei onnistunut: ${err.message}`;
+          window.scratchStatus.render(status,{state:'error',message:'Kirjausta ei tallennettu.',action:'Tarkista tiedot ja yritä uudelleen.'});
           notice(`Tallennus ei onnistunut: ${err.message}`, true);
         } finally {
           form.inert = false;

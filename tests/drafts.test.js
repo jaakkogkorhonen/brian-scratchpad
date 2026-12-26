@@ -6,8 +6,8 @@ const source=fs.readFileSync('web/drafts.js','utf8');
 function client(api){
  const window={addEventListener(){}};
  vm.runInNewContext(source,{window,structuredClone,setTimeout});
- const statuses=[];
- return [window.localDrafts(api,s=>statuses.push(s)),statuses];
+ const statuses=[],events=[];
+ return [window.localDrafts(api,(message,meta)=>{statuses.push(message);events.push({message,...meta});}),statuses,events];
 }
 test('latest edit survives navigation and reload while the first save is pending',async()=>{
  let row,release;
@@ -64,4 +64,45 @@ test('backup waits for the latest draft and refuses failed writes', async()=>{
  assert.equal(saved.title,'two');
  drafts.put('editor:scratchpad',{fail:true});
  await assert.rejects(drafts.flushAll(),/Tallenna/);
+});
+
+test('draft status and writes stay independent across keys', async()=>{
+ const gates=new Map();
+ const writes=[];
+ const [drafts,statuses,events]=client(async(_,options)=>{
+   if(!options)return [];
+   const data=JSON.parse(options.body),key=data.key;
+   writes.push(key);
+   if(key==='morning:2027-01-08') await new Promise(resolve=>gates.set(key,resolve));
+   return {version:data.version+1};
+ });
+ await drafts.load();
+ drafts.put('morning:2027-01-08',{goals:['planning']});
+ drafts.put('meeting:2027-01-08',{title:'Review'});
+ await new Promise(setImmediate);
+ assert.deepEqual(writes.sort(),['meeting:2027-01-08','morning:2027-01-08']);
+ assert.equal(drafts.state('morning:2027-01-08'),'pending');
+ assert.equal(drafts.state('meeting:2027-01-08'),'saved');
+ assert.equal(events.findLast(x=>x.key==='meeting:2027-01-08').state,'saved');
+ gates.get('morning:2027-01-08')();
+ await drafts.settle(['morning:2027-01-08']);
+ assert.equal(drafts.state('morning:2027-01-08'),'saved');
+});
+
+test('a failed draft key does not mark another key as failed', async()=>{
+ const [drafts,statuses,events]=client(async(_,options)=>{
+   if(!options)return [];
+   const {key,version}=JSON.parse(options.body);
+   if(key==='meeting:2027-01-08')throw Error('offline');
+   return {version:version+1};
+ });
+ await drafts.load();
+ drafts.put('meeting:2027-01-08',{title:'Hold'});
+ drafts.put('morning:2027-01-08',{goals:['Prepare']});
+ await new Promise(setImmediate);
+ assert.equal(drafts.state('meeting:2027-01-08'),'error');
+ assert.equal(drafts.state('morning:2027-01-08'),'saved');
+ assert.equal(events.findLast(x=>x.key==='morning:2027-01-08').state,'saved');
+ await assert.rejects(drafts.settle(['meeting:2027-01-08']),/tallennus epäonnistui/i);
+ await drafts.settle(['morning:2027-01-08']);
 });

@@ -39,6 +39,59 @@ test("Drive types use Finnish labels and folders do not open as files", () => {
   );
 });
 
+test("Drive reports an unverified Docs publish without offering a replay", async () => {
+  const { createDrive } = require("../web/drive.js");
+  const originalDocument = global.document;
+  const originalStatus = global.scratchStatus;
+  class Node {
+    constructor(tag) {
+      this.tag = tag;
+      this.children = [];
+      this.listeners = {};
+      this.classList = { add() {}, toggle() {} };
+      this.value = "";
+      this.hidden = false;
+      this.scrollIntoView = () => {};
+      this.focus = () => {};
+    }
+    append(child) { this.children.push(child); }
+    replaceChildren(...children) { this.children = children; }
+    setAttribute() {}
+    addEventListener(name, fn) { this.listeners[name] = fn; }
+  }
+  const walk = (node) => [node, ...(node.children || []).flatMap(walk)];
+  global.document = { createElement: (tag) => new Node(tag) };
+  const reports = [];
+  global.scratchStatus = { render: (_host, report) => reports.push(report) };
+  try {
+    const root = new Node("root");
+    const calls = [];
+    const api = async (_path, options) => {
+      const body = JSON.parse(options.body);
+      calls.push(body.action);
+      if (body.action === "open") return {
+        file: { id: body.id, name: "Doc", mimeType: "application/vnd.google-apps.document", version: "2", savedVersion: "2" },
+        text: "source", draft: "edited", baseVersion: "2", revision: 3,
+      };
+      throw new Error("Julkaisua ei voitu varmentaa. Valitse Hae tiedosto Giteaan. Tarkistus ei kirjoita Googleen uudelleen.");
+    };
+    createDrive(root, api, "doc-1");
+    await new Promise((resolve) => setImmediate(resolve));
+    let buttons = walk(root).filter((node) => node.tag === "button");
+    buttons.find((node) => node.textContent === "Julkaise Google Docsiin").listeners.click();
+    buttons = walk(root).filter((node) => node.tag === "button");
+    buttons.find((node) => node.textContent === "Julkaise alkuperäiseen Google Docsiin").listeners.click();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(calls, ["open", "publish"]);
+    assert.equal(reports.at(-1).state, "unknown");
+    assert.match(reports.at(-1).message, /Älä julkaise uudelleen/);
+    assert.match(reports.at(-1).action, /Giteaan/);
+  } finally {
+    global.document = originalDocument;
+    global.scratchStatus = originalStatus;
+  }
+});
+
 test("Drive mount lists local files without refreshing the remote source", async () => {
   const { createDrive } = require("../web/drive.js");
   const originalDocument = global.document;

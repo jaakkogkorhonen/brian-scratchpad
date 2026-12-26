@@ -29,6 +29,18 @@ test('calendar attendee action includes the attendee name visibly', () => {
   assert.match(calendar, /setAttribute\('aria-label', `Avaa kollega \$\{personName\}`\)/);
 });
 
+test('calendar refresh failures keep the last local timestamp and give a next step without exposing codes', () => {
+  const calendar = read('web/calendar.js');
+  assert.match(calendar, /window\.scratchStatus\?\.render\(statusHost, \{\s*state: 'error'/);
+  assert.match(calendar, /Käytössä aiemmin haettu kalenteritieto · \$\{lastLocal\}/);
+  assert.match(calendar, /Tarkista yhteys ja yritä uudelleen\./);
+  assert.doesNotMatch(calendar, /error\?\.message/);
+  assert.doesNotMatch(calendar, /detail:\s*typeof data\?\.error/);
+  assert.match(calendar, /state: 'pending'/);
+  assert.match(calendar, /state: 'unknown'/);
+  assert.match(calendar, /state: 'confirmed'/);
+});
+
 test('morning date actions wrap and return button names its default date', () => {
   const morning = read('web/morning.js');
   const css = read('web/morning.css');

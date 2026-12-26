@@ -32,6 +32,10 @@ Muistiinpano tallentuu paikallisesti automaattisesti SQLiteen. Drive-editorissa 
 
 Luonnos, Giteaan arkistoitu versio ja Google Docsiin julkaistu versio ovat eri asioita. Paikallinen automaattitallennus kuittaa vain SQLiteen tallennetun luonnoksen. Se ei luo Gitea-versiota eikä julkaise Googleen. Ennen paikallista kuittausta selaimessa oleva muutos voi kadota. Jos näkyy tallennusvirhe, kopioi oma muutos talteen ennen uudelleenlatausta. Vertaa ristiriitatilanteessa molempia versioita. Palvelu ei korvaa uudempaa luonnosta vanhemman välilehden kirjoituksella.
 
+Käyttöliittymän tilaviesti kertoo, onko paikallinen luonnos tallessa, tallentuuko se vai epäonnistuiko tallennus. Virheessä säilytä teksti esimerkiksi kopioimalla se ennen näkymän vaihtoa tai uudelleenlatausta. Tuntirivin esikatselu ei ole Odoo-kuitti. `pending` tarkoittaa, että toiminto odottaa tilan varmistusta; tarkista Odoon rivi ennen mahdollista uusintaa. `confirmed` tarkoittaa, että vastaanottaja vahvisti kirjauksen. `unknown` tarkoittaa, ettei kuittaus ole varmistunut. Älä tulkitse paikallista tallennusta ulkoiseksi kirjaukseksi.
+
+Drive-editori näyttää kolme asiaa erikseen: tällä laitteella olevan luonnoksen, Gitean arkistoversion ja Google Docsin julkaisukuittauksen. Jos Google Docs -julkaisu jäi epäselväksi, tarkista haulla lähdekopio ennen uutta julkaisua. Kalenterin aiemmin haettu paikallinen kopio säilyy lähdehaun epäonnistuessa; käyttöliittymä näyttää kopion viimeisen onnistuneen hakuajan. Päivää, jota ei ole haettu, ei voi tulkita tyhjäksi kalenteriksi.
+
 ## Kun sovellus tai Mac sammuu
 
 1. Käynnistä Scratchpad samalla käyttäjällä ja tietohakemistolla. Anna SQLiten avata kanta ja käsitellä tapahtumaloki. Säilytä myös tietokannan vieressä olevat `-wal` ja `-shm` tiedostot.

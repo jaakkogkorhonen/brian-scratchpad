@@ -39,6 +39,24 @@ window.localMatchPanel = function (root, picker, api) {
   const status = el('p', 'local-match-status');
   status.setAttribute('aria-live', 'polite');
   root.append(status);
+  let catalogUpdated = '';
+  function showStatus(state, message, action = '', detail = '') {
+    if (window.scratchStatus?.render) {
+      window.scratchStatus.render(status, { state, message, action, detail });
+      return;
+    }
+    status.textContent = message + (action ? ' ' + action : '');
+    if (detail) {
+      const disclosure = el('details', 'local-match-error-detail');
+      disclosure.append(el('summary', '', 'Lisätiedot'), el('p', '', detail));
+      status.append(disclosure);
+    }
+  }
+  function catalogFailure(error) {
+    const when = catalogUpdated ? ' Viimeisin onnistunut luettelohaku: ' + new Date(catalogUpdated).toLocaleString('fi-FI') + '.' : '';
+    showStatus('error', 'Projektien ja tehtävien luettelon päivitys ei onnistunut.' + when,
+      'Tarkista yhteys ja yritä päivitystä uudelleen.', error?.message || '');
+  }
   const totals = el('div', 'local-match-totals');
   root.append(totals);
   const pivotTable = el('div', 'local-match-pivot-table');
@@ -323,7 +341,7 @@ window.localMatchPanel = function (root, picker, api) {
           render(result);
           status.textContent = 'Päätös tallennettu paikallisesti.';
         } catch (err) {
-          status.textContent = `Päätöstä ei tallennettu: ${err.message}`;
+          showStatus('error','Päätöstä ei tallennettu.','Tarkista valinta ja yritä uudelleen.',err.message);
           save.disabled = false;
         }
       };
@@ -370,7 +388,7 @@ window.localMatchPanel = function (root, picker, api) {
       render(result);
       status.textContent = '';
     } catch (err) {
-      status.textContent = `Aiemman täsmäytyksen luku epäonnistui: ${err.message}`;
+      showStatus('error','Aiemman täsmäytyksen luku epäonnistui.','Avaa kuukausi uudelleen.',err.message);
     }
   }
   run.onclick = async () => {
@@ -390,7 +408,7 @@ window.localMatchPanel = function (root, picker, api) {
       render(result);
       status.textContent = `Valmis · näkymä päivitetty ${Math.round(performance.now() - started)} ms`;
     } catch (err) {
-      status.textContent = `Täsmäytys ei onnistunut: ${err.message}`;
+      showStatus('error','Täsmäytys ei onnistunut.','Tarkista kuukauden tiedot ja yritä uudelleen.',err.message);
     } finally {
       run.disabled = false;
     }
@@ -400,12 +418,19 @@ window.localMatchPanel = function (root, picker, api) {
     status.textContent = 'Päivitetään projektit ja tehtävät…';
     try {
       const result = await api('/api/local-catalog', { method: 'POST', body: JSON.stringify(window.scratchpadLocal ? { month: month() } : {}) });
+      catalogUpdated = result?.catalogUpdated || new Date().toISOString();
 
       await load();
       const account = result.owner?.employee ? [result.owner.employee,result.owner.company,'Odoo-testi'].join(' · ') + '. ' : '';
-      status.textContent = account + (Number.isInteger(result?.tasks) ? 'Odoo-testistä haettiin '+result.projects+' projektia ja '+result.tasks+' tehtävää. Täsmäytä kuukausi uudelleen.' : 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.');
+      showStatus('saved', account + (Number.isInteger(result?.tasks) ? 'Odoo-testin projektit ja tehtävät päivitettiin. Täsmäytä kuukausi uudelleen.' : 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.'), '');
     } catch (err) {
-      status.textContent = `Luettelon päivitys ei onnistunut: ${err.message}`;
+      if (!catalogUpdated) {
+        try {
+          const cached = await api('/local/cache/odoo-source-' + encodeURIComponent(month()));
+          catalogUpdated = cached?.catalogUpdated || '';
+        } catch (_) { /* No cached catalog timestamp is available in this storage mode. */ }
+      }
+      catalogFailure(err);
     } finally {
       refresh.disabled = false;
     }

@@ -76,6 +76,7 @@
         }
         const status = add(form,'p','Luonnos säilyy tällä laitteella myös palatessasi lähteeseen. Mitään ei lähetetä.');
         status.setAttribute('role','status');
+        status.dataset.draftKey = key;
         const footer = add(form,'div');
         const save = action(footer,'Tallenna kirjauksiin',null,true);
         save.type = 'submit';

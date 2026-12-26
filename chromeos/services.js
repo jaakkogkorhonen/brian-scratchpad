@@ -47,7 +47,7 @@
         const previous=await read('odoo-source-'+month);
         const rows=new Map((previous?.rows||[]).map(row=>[row.key,row]));
         for(const row of await local('/api/drafts'))if(row.key.startsWith('hours:'+month+'-'))rows.set(row.key,row);
-        return {owner:result.owner,projects:result.projects,rows:[...rows.values()],calendar:previous?.calendar||[]};
+        return {owner:result.owner,projects:result.projects,rows:[...rows.values()],calendar:previous?.calendar||[],catalogUpdated:new Date().toISOString()};
       }
       default: throw Error('Toiminto ei ole käytettävissä selainyhteydellä.');
     }
