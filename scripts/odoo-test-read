@@ -283,6 +283,13 @@ def ref(value: Any) -> dict[str, Any] | None:
     return {"id": value["id"], "name": value["name"]}
 
 
+def owner(profile):
+    ids = {key + "Id": (profile.get(key) or {}).get("id") for key in ("user", "employee", "company")}
+    if any(type(value) is not int or value <= 0 for value in ids.values()):
+        raise ValueError("Odoo profile incomplete")
+    return dict(ids, employee=profile["employee"]["name"], company=profile["company"]["name"])
+
+
 def run(queries: list[str]) -> dict[str, Any]:
     app = AppServer()
     try:
@@ -331,7 +338,7 @@ def run(queries: list[str]) -> dict[str, Any]:
                     }
                 project["tasks"] = sorted(task_by_id.values(), key=lambda row: (row["name"].casefold(), row["id"]))
 
-        return {"environment": "odoo_test", "projects": list(projects.values())}
+        return {"environment": "odoo_test", "owner": owner(profile), "projects": list(projects.values())}
     finally:
         app.close()
 
@@ -386,7 +393,7 @@ def run_catalog() -> dict[str, Any]:
         for pid, project_tasks in tasks.items():
             projects[pid]["tasks"] = sorted(project_tasks, key=lambda row: (row["name"].casefold(), row["id"]))
         ordered = sorted(projects.values(), key=lambda row: (row["name"].casefold(), row["id"]))
-        return {"environment": "odoo_test", "projects": ordered}
+        return {"environment": "odoo_test", "owner": owner(profile), "projects": ordered}
     finally:
         app.close()
 

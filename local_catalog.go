@@ -55,6 +55,10 @@ func installLocalCatalog(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			return
 		}
 		defer tx.Rollback()
+		if err = bindOwner(tx, result.Owner); err != nil {
+			http.Error(w, "Odoo-tili ei vastaa työtilaa. Tarkista oma profiili.", 409)
+			return
+		}
 		if _, err = tx.ExecContext(ctx, "DELETE FROM odoo_test_task_snapshot"); err == nil {
 			_, err = tx.ExecContext(ctx, "DELETE FROM odoo_test_project_snapshot")
 		}
@@ -79,7 +83,7 @@ func installLocalCatalog(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			http.Error(w, "local catalog refresh failed", http.StatusInternalServerError)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]int{"count": len(result.Projects)})
+		writeJSON(w, http.StatusOK, map[string]any{"count": len(result.Projects), "owner": result.Owner})
 	})
 }
 

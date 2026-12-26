@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -24,7 +25,7 @@ func TestLocalCatalogRefreshIsAtomicAndTestOnly(t *testing.T) {
 	}
 
 	helper := filepath.Join(t.TempDir(), "catalog-helper")
-	good := `{"environment":"odoo_test","projects":[{"id":11,"name":"Internal work","customer":{"id":2,"name":"Example"},"tasks":[{"id":21,"name":"Open task","project":{"id":11,"name":"Internal work"},"closed":false}]}]}`
+	good := `{"environment":"odoo_test","owner":{"userId":1,"employeeId":2,"companyId":3},"projects":[{"id":11,"name":"Internal work","customer":{"id":2,"name":"Example"},"tasks":[{"id":21,"name":"Open task","project":{"id":11,"name":"Internal work"},"closed":false}]}]}`
 	writeCatalogHelper(t, helper, good)
 	mux := http.NewServeMux()
 	installLocalCatalog(mux, db, "catalog-token", helper)
@@ -47,9 +48,13 @@ func TestLocalCatalogRefreshIsAtomicAndTestOnly(t *testing.T) {
 	if got.Code != http.StatusOK {
 		t.Fatalf("refresh status %d: %s", got.Code, got.Body)
 	}
-	var response map[string]int
-	if err := json.Unmarshal(got.Body.Bytes(), &response); err != nil || response["count"] != 1 {
+	var response map[string]any
+	if err := json.Unmarshal(got.Body.Bytes(), &response); err != nil || response["count"] != float64(1) {
 		t.Fatalf("refresh response %s err=%v", got.Body, err)
+	}
+	writeCatalogHelper(t, helper, strings.Replace(good, `"employeeId":2`, `"employeeId":4`, 1))
+	if post("catalog-token", "{}").Code != 409 || currentOwner(db).EmployeeID != 2 {
+		t.Fatal("owner changed")
 	}
 	var projects, tasks int
 	if err := db.QueryRow("SELECT count(*) FROM odoo_test_project_snapshot").Scan(&projects); err != nil {

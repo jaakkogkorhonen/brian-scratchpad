@@ -21,6 +21,7 @@ func installChromeOSHours(mux *http.ServeMux, db *sql.DB) {
 			return
 		}
 		result := struct {
+			Owner    odooOwner        `json:"owner"`
 			Rows     []map[string]any `json:"rows"`
 			Projects []map[string]any `json:"projects"`
 			Calendar []map[string]any `json:"calendar"`
@@ -85,6 +86,7 @@ func installChromeOSHours(mux *http.ServeMux, db *sql.DB) {
 			return
 		}
 		calRows.Close()
+		result.Owner = currentOwner(db)
 		writeJSON(w, http.StatusOK, result)
 	})
 }

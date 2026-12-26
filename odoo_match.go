@@ -41,6 +41,7 @@ type odooMatchRequest struct {
 	Offline  bool           `json:"offline,omitempty"`
 }
 type odooHelperResult struct {
+	Owner       odooOwner     `json:"owner"`
 	Environment string        `json:"environment"`
 	Projects    []odooProject `json:"projects"`
 }
@@ -267,8 +268,19 @@ func persistOdooCatalog(ctx context.Context, db *sql.DB, month string, queries [
 	if err != nil {
 		return err
 	}
-	_, err = db.ExecContext(ctx, `INSERT INTO odoo_catalog_cache(month,payload,queries,updated_at) VALUES(?,?,?,?) ON CONFLICT(month) DO UPDATE SET payload=excluded.payload,queries=excluded.queries,updated_at=excluded.updated_at`, month, string(raw), string(covered), time.Now().UTC().Format(time.RFC3339Nano))
-	return err
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err = bindOwner(tx, result.Owner); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO odoo_catalog_cache(month,payload,queries,updated_at) VALUES(?,?,?,?) ON CONFLICT(month) DO UPDATE SET payload=excluded.payload,queries=excluded.queries,updated_at=excluded.updated_at`, month, string(raw), string(covered), time.Now().UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func coversOdooQueries(covered, requested []string) bool {

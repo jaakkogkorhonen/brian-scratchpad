@@ -5,7 +5,13 @@ import runpy
 import sys
 from pathlib import Path
 
-AppServer = runpy.run_path(str(Path(__file__).with_name("odoo-test-read")))["AppServer"]
+reader = runpy.run_path(str(Path(__file__).with_name("odoo-test-read")))
+AppServer = reader["AppServer"]
+
+
+def same_owner(request, profile):
+    actual = reader["owner"](profile)
+    return all(request["owner"].get(key) == actual[key] for key in ("userId", "employeeId", "companyId"))
 
 
 def result(status, message, line_id=0):
@@ -21,6 +27,8 @@ def matches(line, entry):
 
 def process(call, request):
     action = request["action"]
+    if not same_owner(request, call("odoo_get_my_profile", {})):
+        return result("pending" if action == "verify" else "blocked", "Palaa työtilan alkuperäiselle Odoo-tilille.", request.get("odooId", 0))
     entry = dict(date=request["date"], project_id=request["projectId"],
                  task_id=request.get("taskId") or None, minutes=request["minutes"],
                  description=request["description"].strip())
@@ -40,7 +48,7 @@ def process(call, request):
         if review.get("blockers") or not review.get("preview_id"):
             return result("blocked", "Odoo esti kirjauksen. Tarkista työpäivä ja kohdistus.")
         profile = review["profile"]
-        if not profile.get("employee") or review["entry"] != entry:
+        if not same_owner(request, profile) or review["entry"] != entry:
             return result("blocked", "Työntekijä tai tunnit eivät vastaa esikatselua.")
         refs = [profile["company"], profile["employee"], review["project"]]
         if review["project"].get("customer"):

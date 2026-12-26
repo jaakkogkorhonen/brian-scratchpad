@@ -28,16 +28,17 @@ type hourCommitRequest struct {
 	Action  string `json:"action"`
 }
 type hourHelperInput struct {
-	Action      string `json:"action"`
-	ID          string `json:"id"`
-	Version     int    `json:"version"`
-	Date        string `json:"date"`
-	Minutes     int    `json:"minutes"`
-	Description string `json:"description"`
-	ProjectID   int    `json:"projectId"`
-	TaskID      int    `json:"taskId"`
-	OdooID      int    `json:"odooId"`
-	Preview     string `json:"preview"`
+	Owner       odooOwner `json:"owner"`
+	Action      string    `json:"action"`
+	ID          string    `json:"id"`
+	Version     int       `json:"version"`
+	Date        string    `json:"date"`
+	Minutes     int       `json:"minutes"`
+	Description string    `json:"description"`
+	ProjectID   int       `json:"projectId"`
+	TaskID      int       `json:"taskId"`
+	OdooID      int       `json:"odooId"`
+	Preview     string    `json:"preview"`
 }
 
 func installHourCommit(mux *http.ServeMux, db *sql.DB, token, helper string) {
@@ -85,7 +86,12 @@ func installHourCommit(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			http.Error(w, "unavailable", 503)
 			return
 		}
-		data, err := runHourHelper(r.Context(), helper, hourHelperInput{Action: "day", Date: day})
+		owner := currentOwner(db)
+		if !owner.same(owner) {
+			http.Error(w, "Päivitä Odoo-luettelo ensin.", 409)
+			return
+		}
+		data, err := runHourHelper(r.Context(), helper, hourHelperInput{Owner: owner, Action: "day", Date: day})
 		if err != nil || data.Status != "day" {
 			http.Error(w, "unavailable", 502)
 			return
@@ -184,6 +190,12 @@ func installHourCommit(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			writeJSON(w, 503, hourReceipt{q.ID, q.Version, "blocked", "Odoon testiyhteyttä ei ole määritetty.", 0})
 			return
 		}
+		owner := currentOwner(db)
+		if !owner.same(owner) || (q.Action == "verify" && !owner.same(in.Owner)) {
+			http.Error(w, "Tarkista alkuperäinen tili ja päivitä Odoo-luettelo.", 409)
+			return
+		}
+		in.Owner = owner
 		if q.Action == "commit" {
 			if prior.Status != "ready" || prior.Version != q.Version {
 				conflict()

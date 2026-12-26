@@ -395,7 +395,8 @@ window.localMatchPanel = function (root, picker, api) {
       const result = await api('/api/local-catalog', { method: 'POST', body: JSON.stringify(window.scratchpadLocal ? { month: month() } : {}) });
 
       await load();
-      status.textContent = Number.isInteger(result?.tasks) ? 'Odoo-testistä haettiin '+result.projects+' projektia ja '+result.tasks+' tehtävää. Täsmäytä kuukausi uudelleen.' : 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.';
+      const account = result.owner?.employee ? [result.owner.employee,result.owner.company,'Odoo-testi'].join(' · ') + '. ' : '';
+      status.textContent = account + (Number.isInteger(result?.tasks) ? 'Odoo-testistä haettiin '+result.projects+' projektia ja '+result.tasks+' tehtävää. Täsmäytä kuukausi uudelleen.' : 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.');
     } catch (err) {
       status.textContent = `Luettelon päivitys ei onnistunut: ${err.message}`;
     } finally {

@@ -33,6 +33,10 @@ func hourCommitFixture(t *testing.T, helperBody string) (*sql.DB, *http.ServeMux
 	if err := os.WriteFile(helper, []byte("#!/bin/sh\n"+helperBody), 0700); err != nil {
 		t.Fatal(err)
 	}
+	tx, err := db.Begin()
+	if err != nil || bindOwner(tx, odooOwner{UserID: 1, EmployeeID: 2, CompanyID: 3}) != nil || tx.Commit() != nil {
+		t.Fatal("bind owner")
+	}
 	installHourCommit(mux, db, "secret", helper)
 	refs := `[{"system":"odoo_test","kind":"project","id":"31"},{"system":"odoo_test","kind":"task","id":"42"}]`
 	_, err = db.Exec(`INSERT INTO workspace_records(id,version,kind,title,body,next,done_when,date,customer,person,contact,project,task,minutes,match,reason,target,source_id,source_title,source_version,source_url,updated,refs) VALUES(?,1,'hours','Review','Review release','', '', '2027-01-08','','','','Project','Task',45,'confirmed','','','','',0,'','now',?)`, "hour-1", refs)

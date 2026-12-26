@@ -176,7 +176,7 @@
             result.rows=old?.rows || [];
           }
           await put(key,result);
-          return {days:result.rows.length,projects:result.projects.length,tasks:result.projects.reduce((sum,p)=>sum+(p.tasks?.length||0),0)};
+          return {owner:result.owner,days:result.rows.length,projects:result.projects.length,tasks:result.projects.reduce((sum,p)=>sum+(p.tasks?.length||0),0)};
         }
         const start=performance.now();
         const source=await read(key) || {rows:[],projects:[]};
@@ -193,7 +193,9 @@
             projectId:project?.id||0,project:project?.name||'',taskId:task?.id||0,task:task?.name||'',
             excluded:!!record.sourceId && records.some(parent=>parent.id===record.sourceId && parent.kind==='hours')});
         }
-        const decisions=await read('odoo-decisions') || {};
+        const o=source.owner;
+        const decisionKey=o?.userId ? ['odoo-decisions',o.companyId,o.userId,o.employeeId].join('-') : 'odoo-decisions';
+        const decisions=await read(decisionKey) || {};
         function resolve(d){
           const project=projects.find(p=>p.id===d.projectId);
           const task=project?.tasks?.find(t=>t.id===d.taskId);
@@ -205,7 +207,9 @@
           if(!row||row.version!==input.version)throw Error('Tuntirivi on muuttunut. Avaa kuukausi uudelleen.');
           if(!['once','series','similar'].includes(input.scope)||!subject(row,input.scope)||!resolve(input))throw Error('Tarkista projekti ja tehtävä.');
           decisions[input.scope+':'+subject(row,input.scope)]=input;
-          await put('odoo-decisions',decisions);
+          if(input.scope!=='once') delete decisions['once:'+subject(row,'once')];
+          if(input.scope==='similar' && row.series) delete decisions['series:'+row.series];
+          await put(decisionKey,decisions);
         }
         for(const row of rows){
           for(const scope of ['once','series','similar']){

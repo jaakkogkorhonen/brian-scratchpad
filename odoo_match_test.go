@@ -27,7 +27,7 @@ func TestOdooMatchEndpointPersistsOnlyVersionMatchedDrafts(t *testing.T) {
 		t.Fatal(err)
 	}
 	helper := filepath.Join(t.TempDir(), "odoo-helper")
-	content := "#!/bin/sh\nprintf '%s' '{\"environment\":\"odoo_test\",\"projects\":[{\"id\":8,\"name\":\"PX\",\"customer\":{\"id\":3,\"name\":\"Asiakas X\"},\"tasks\":[{\"id\":9,\"name\":\"Katselmointi\",\"project\":{\"id\":8,\"name\":\"PX\"},\"closed\":false}]}]}'"
+	content := "#!/bin/sh\nprintf '%s' '{\"environment\":\"odoo_test\",\"owner\":{\"userId\":1,\"employeeId\":2,\"companyId\":3},\"projects\":[{\"id\":8,\"name\":\"PX\",\"customer\":{\"id\":3,\"name\":\"Asiakas X\"},\"tasks\":[{\"id\":9,\"name\":\"Katselmointi\",\"project\":{\"id\":8,\"name\":\"PX\"},\"closed\":false}]}]}'"
 	if err := os.WriteFile(helper, []byte(content), 0700); err != nil {
 		t.Fatal(err)
 	}
