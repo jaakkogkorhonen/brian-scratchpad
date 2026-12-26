@@ -133,6 +133,11 @@
       const profile = await callTool("odoo_get_my_profile", {});
       const caps = await callTool("odoo_get_capabilities", {});
       if (!profile?.user?.id || JSON.stringify([profile.company?.id,profile.user.id])!==identity || !caps) throw fail("Odoo-profiilia ja käyttöoikeuksia ei voitu vahvistaa.");
+      const owner={userId:profile.user.id,companyId:profile.company?.id,employeeId:profile.employee?.id,company:profile.company?.name,employee:profile.employee?.name};
+      if(![owner.companyId,owner.userId,owner.employeeId].every(v=>Number.isSafeInteger(v)&&v>0))throw fail("Odoo-profiili on puutteellinen.");
+      const employee=await read("odoo-web-employee");
+      if(employee && employee!==owner.employeeId)throw fail("Työntekijä vaihtui. Avaa erillinen Chrome-profiili.");
+      if(!employee)await put("odoo-web-employee",owner.employeeId);
       const projectRows = await pages("odoo_search_projects", {}), taskRows = await pages("odoo_search_tasks", {});
       const projects = new Map();
       for (const row of projectRows) if (Number.isInteger(row.id) && row.id > 0 && typeof row.name === "string" && row.name.trim()) projects.set(row.id, { id: row.id, name: row.name, customer: ref(row.customer)?.name || "", tasks: [] });
@@ -142,11 +147,42 @@
         projects.get(p.id).tasks.push({ id: row.id, name: row.name, project: p, closed: false });
       }
       for (const p of projects.values()) p.tasks.sort((a,b) => a.name.localeCompare(b.name) || a.id-b.id);
-      return { environment: "odoo_test", projects: [...projects.values()].sort((a,b) => a.name.localeCompare(b.name) || a.id-b.id) };
+      return { environment: "odoo_test", owner, projects: [...projects.values()].sort((a,b) => a.name.localeCompare(b.name) || a.id-b.id) };
     }
     function ref(value) { return value && Number.isInteger(value.id) && typeof value.name === "string" ? { id: value.id, name: value.name } : null; }
     function disconnect() { token = null; expiresAt = 0; mcpSession = null; identity = null; }
-    return { connect, disconnect, catalog };
+    async function publish({action, entry, owner, preview, odooId}, savePending) {
+      if (!token || !identity || Date.now() >= expiresAt) await connect();
+      const accountToken=token;
+      const check = p => [p?.company?.id,p?.user?.id,p?.employee?.id].every((v,i) =>
+        Number.isSafeInteger(v) && v>0 && v===[owner.companyId,owner.userId,owner.employeeId][i]);
+      if (!check(await callTool("odoo_get_my_profile", {}))) throw fail("Palaa alkuperäiselle Odoo-tilille.");
+      if (action !== "verify") {
+        const review = await callTool("odoo_preview_timesheet", {entry});
+        if (!check(review.profile) || !review.preview_id || review.blockers?.length || review.duplicate_ids?.length ||
+            !Object.keys(entry).every(k => review.entry?.[k] === entry[k]) ||
+            review.project?.id !== entry.project_id || (review.task?.id ?? null) !== entry.task_id)
+          return {status:"blocked",message:"Tarkista työntekijä, kohdistus ja mahdollinen kaksoiskirjaus."};
+        const refs=[review.profile.company,review.profile.employee,review.project,review.project.customer,review.task];
+        const message=[...refs.filter(Boolean).map(r=>r.name),entry.date,entry.minutes+" min",entry.description].join(" · ");
+        if(action==="preview") return {status:"ready",message};
+        if(action!=="commit" || preview!==message) throw fail("Kohde muuttui. Esikatsele uudelleen.");
+        await savePending(0);
+        if(token!==accountToken)throw fail("Yhteys vaihtui. Tarkista kirjaus.");
+        const created=await callTool("odoo_create_timesheet",{entry,preview_id:review.preview_id});
+        if(!Number.isSafeInteger(created.id)||created.id<=0)throw fail("Tarkista kirjaus Odoosta.");
+        odooId=created.id;
+        await savePending(odooId);
+      }
+      if(token!==accountToken)throw fail("Yhteys vaihtui. Tarkista kirjaus.");
+      const report=await callTool("odoo_list_my_timesheets",{start_date:entry.date,end_date:entry.date});
+      const found=report.entries.filter(r=>(!odooId||r.id===odooId) && r.id>0 && r.date===entry.date &&
+        r.minutes===entry.minutes && r.description.trim()===entry.description && r.project.id===entry.project_id &&
+        (r.task?.id??null)===entry.task_id);
+      if(found.length!==1)return {status:"pending",odooId,message:"Tarkista epäselvä kirjaus."};
+      return {status:"confirmed",odooId:found[0].id,message:"Tarkistettu Odoosta · "+found[0].project.name+" · "+entry.date+" · "+entry.minutes+" min"};
+    }
+    return { connect, disconnect, catalog, publish };
   }
   window.createOdooWeb = createOdooWeb;
 })();

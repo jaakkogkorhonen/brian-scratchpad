@@ -48,3 +48,5 @@ Valitse **Yhteydet → Yhdistä Odoo-testiin** ja käytä työtiliä. Valitse **
 Kun oma arkisto on määritetty, valitse **Yhdistä yksityiseen Giteaan**. Tarkista arkiston osoite ennen käyttöavaimen antamista. Valitse Oma Drivessa **Näytä Giteassa arkistoidut tiedostot** tai avaa yksittäinen dokumentti ja valitse **Hae tiedosto Giteaan**. Google Docs -julkaisu tehdään erikseen.
 
 **Katkaise yhteydet** päättää sovelluksen muistissa olevat istunnot. Palvelun oma käyttöoikeus säilyy, kunnes se perutaan palvelussa tai vanhenee. Paikallinen työ jatkuu myös yhteyden katkaisun jälkeen. Eri työntekijät tarvitsevat omat Chrome-profiilit ja omat lähdeyhteydet.
+
+Luettelon päivitys näyttää työntekijän ja yrityksen. Käytä jokaiselle työntekijälle omaa työtilaa. Jos tunniste vaihtuu, vanha luettelo jää käyttöön paikallista työtä varten. Palaa alkuperäiselle tilille ennen [tuntien julkaisua](tuntikirjaukset.md#täsmäytä-omat-työt-ja-julkaise-toteuma).

@@ -176,3 +176,9 @@ Avaa Scratchpad samalla osoitteella ja samassa työtilin Chrome-profiilissa. Odo
 Macin Chromessa käyttäjäkohtainen sovitin haki Odoo-testin oikean luettelon aiemmalla Scratchpad-valtuutuksella. Katselmuksen havainnosta tehtiin paikallinen tuntiluonnos ilman minuutteja. Oma muistutus jäi lähteeseen. Asiakastarkistukseen jätettiin keskeneräinen lähdeviite. Sovittimen ja staattisen palvelun pysäyttämisen jälkeen sivu ladattiin uudelleen. Työnäkymässä näkyi kaksi kirjausta ja asiakastarkistuksen molemmat kentät palautuivat.
 
 Päivitys koonnista 438eeaf841cd4702a5b5 koontiin aa4990a7fda8341c89c9 säilytti lähdekirjauksen, tuntiluonnoksen ja asiakastarkistuksen. Chrome tarjosi asennusta. Asennusta, laitelepoa ja pakkosammutusta Chromebookilla ei kokeiltu. Tässä kokeessa ei uusittu OAuth-valtuutusta eikä tehty ulkoisia kirjauksia. Pysyvän HTTPS-jakelun ja Chromebookilta saavutettavan käyttäjäkohtaisen sovittimen käyttöönotto on avoin.
+
+## Tuntien julkaiseminen
+
+[Oman työn täsmäytys ja julkaisu](polut/tuntikirjaukset.md#täsmäytä-omat-työt-ja-julkaise-toteuma) toimii suoralla selainyhteydellä. Päivitä sekä selainkoonti että Node-välitin. Vanha Mac-sovitintila tukee selaimessa täsmäytystä, mutta lähetys tehdään siinä Macin työnäkymässä. Selain ei lähetä tunteja automaattisesti yhteyden palatessa.
+
+Macin Chrome-kokeessa paikallinen palvelu haki 58 projektia ja 80 tehtävää. Tammikuun 45 luonnoksesta 40 sai projektin, näistä kahdeksan myös tehtävän. Viisi jäi avoimeksi. Erillinen testikanta sisälsi päiväluonnokset ilman vanhaa kalenterivälimuistia ja päätöshistoriaa. Näkymä päivittyi yhdellä ajolla 225 millisekunnissa. Suoran selainversion kuittitilan palautuminen testattiin automaattisesti. Toisen työntekijän koe, oikean rivin luonti ja takaisinluku sekä Chromebook-koe ovat avoinna.

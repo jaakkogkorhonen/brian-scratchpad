@@ -32,3 +32,10 @@ test('archive history is scoped to the configured repository',()=>{
   assert.ok(archiveRoute(base,commits+'a'.repeat(40),'GET'));
   assert.ok(!archiveRoute(base,commits+'../another','GET'));
 });
+test('a single timesheet needs an exact entry and a preview for creation',()=>{
+  const entry={date:'2026-01-02',minutes:15,description:'Review',project_id:3,task_id:null};
+  const valid=args=>validRPC({jsonrpc:'2.0',method:'tools/call',params:{name:'odoo_create_timesheet',arguments:args}});
+  assert.equal(valid({entry}),false);
+  assert.equal(valid({entry,preview_id:'review'}),true);
+  assert.equal(valid({entry:{...entry,employee_id:2},preview_id:'review'}),false);
+});

@@ -10,6 +10,14 @@
 4. Jos työ jakautuu usealle projektille, valitse **Tee uusi tuntiluonnos tästä** kullekin osuudelle. Jo ensimmäinen tallennettu osuus siirtää alkuperäisen pois summasta. Tarkista siksi osien yhteismäärä.
 5. Palaa yhteenvetoon. Alkuperäinen päiväkirjaus löytyy avattavista lisätiedoista. Voit jättää tunnit luonnoksiksi. Lähetys Odoohon on erillinen toiminto.
 
+## Täsmäytä omat työt ja julkaise toteuma
+
+1. Avaa **Päivitä projektit ja tehtävät** omalla työtilillä. Tarkista työntekijä ja yritys. Jos tili vaihtui, palaa alkuperäiseen tiliin tai käytä toista työtilaa ja Chrome-profiilia.
+2. Valitse **Täsmäytä paikallisesti**. Tarkista myös sisäinen työ. Merkitse laskutettavuus erikseen. Tehtävän voi jättää tyhjäksi, jos projekti sallii sen. Rajaa oma valinta yhteen kertaan, sarjaan tai samankaltaisiin töihin.
+3. Valitse **Avaa tuntirivi työnäkymässä**. Tallenna toteutuneet minuutit ja kuvaus työn valmistuttua. Tarkista päivä ja kohde. Tallennus jättää rivin luonnokseksi.
+4. **Esikatsele** tarkistaa yhden rivin Odoon testissä. Tarkista työntekijä ja projekti. Vain **Kirjaa Odoohon** lähettää rivin. Näet kuitin, kun sama kirjaus löytyy päivän omista riveistä.
+5. Jos yhteys katkesi, avaa rivi ja valitse **Tarkista epäselvä kirjaus**. Tarkistus ei lähetä riviä uudelleen. Jos vanha kuitti koskee aiempaa versiota, tarkista muutokset suoraan Odoosta.
+
 [Katso miten tiedot säilyvät](../tekninen-design.md). Alla olevat vanhan päivätekstin muokkausta ja suoraa Odoo-täsmäytystä koskevat vaiheet kuvaavat aiempaa käyttöliittymää.
 
 ## Käyttö ilman Briania

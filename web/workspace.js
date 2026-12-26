@@ -388,7 +388,7 @@
       });
       if (dl.childNodes.length) card.append(dl);
       const hasHourChildren = rows.some((r) => r.kind === 'hours' && r.sourceId === current.id);
-      if (current.kind === 'hours' && current.id && !current.excluded && !hasHourChildren && !readOnly) {
+      if ((!localOnly || global.scratchpadWeb?.hourCommit && !global.scratchpadWebConfig?.bridge) && current.kind === 'hours' && current.id && !current.excluded && !hasHourChildren && !readOnly) {
         const commit = el('section', 'workspace-hour-commit');
         commit.append(el('h3', 'workspace-label', 'Kirjaa tunnit Odoon testiympäristöön'));
         commit.append(
@@ -775,7 +775,7 @@
       } catch (error) {
         notice(`Lähteitä ei voitu ladata: ${error.message}`, true);
       }
-      if (!localOnly) {
+      if (!localOnly || global.scratchpadWeb?.hourCommit && !global.scratchpadWebConfig?.bridge) {
         try {
           const result = await api('/api/hour-commit');
           hourReceipts = Array.isArray(result) ? result : [];

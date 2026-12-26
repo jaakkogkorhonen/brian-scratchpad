@@ -329,11 +329,18 @@ window.localMatchPanel = function (root, picker, api) {
       };
       body.append(controls);
       const pivots = el('div', 'local-match-pivots');
-      const source = () => records.find((r) => r.id === row.recordId) || (window.scratchpadLocal ? {
+      const source = () => {
+        const original=records.find((r) => r.id === row.recordId);
+        if(original && (!window.scratchpadLocal || !row.decided)) return original;
+        if(!window.scratchpadLocal) return null;
+        const base=original || {
         id:'',date:row.key.slice(6),kind:'hours',title:row.title,project:row.project,task:row.task,
         sourceId:row.key+':'+row.index,sourceTitle:row.title,sourceVersion:row.version,
-        refs:[...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]
-      } : null);
+        };
+        return {...base,project:row.project,task:row.task,
+        refs:[...(base.refs||[]).filter(r=>r.system!=='odoo_test' || !['project','task'].includes(r.kind)),...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]
+      };
+      };
       const pivot = el('button', 'text-button', 'Avaa tuntirivi työnäkymässä');
       pivot.type = 'button';
       pivot.onclick = () => {
@@ -346,7 +353,7 @@ window.localMatchPanel = function (root, picker, api) {
       split.hidden = !!row.excluded || !row.recordId;
       split.onclick = () => {
         const s = source();
-        if (s) window.openWorkspace({kind:'hours',date:s.date,title:s.title,customer:s.customer,project:s.project,task:s.task,minutes:0,body:'',sourceId:s.id,sourceTitle:s.title,sourceVersion:s.version,refs:[...(s.refs||[]),...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]});
+        if (s) window.openWorkspace({kind:'hours',date:s.date,title:s.title,customer:s.customer,project:s.project,task:s.task,minutes:0,body:'',sourceId:s.id,sourceTitle:s.title,sourceVersion:s.version,refs:[...(s.refs||[]).filter(r=>r.system!=='odoo_test' || !['project','task'].includes(r.kind)),...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]});
       };
       pivots.append(split);
       body.append(pivots);

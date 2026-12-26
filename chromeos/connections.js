@@ -42,6 +42,7 @@
     return data;
   }
   async function api(path,options={}){
+    if(web && path==='/api/hour-commit') return web.hourCommit(options);
     if(path==='/api/drive') return window.scratchpadDocuments.api(path,options);
     if(/^\/api\/local-(catalog|decision|match|import)(\?|$)/.test(path))
       return (hours || window.scratchpadHours.api)(path,options);

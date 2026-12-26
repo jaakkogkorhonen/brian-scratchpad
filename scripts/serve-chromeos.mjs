@@ -9,6 +9,18 @@ const allowed=new Set(['odoo_search_projects','odoo_search_tasks','odoo_get_my_p
 export function validRPC(data){
   if(data?.jsonrpc!=='2.0'||Array.isArray(data))return false;
   if(['initialize','notifications/initialized'].includes(data.method))return true;
+  if(data.method==='tools/call'){
+    const {name,arguments:a}=data.params||{};
+    if(name==='odoo_list_my_timesheets')return !!a?.start_date && a.start_date===a.end_date && Object.keys(a).length===2;
+    if(name==='odoo_preview_timesheet'||name==='odoo_create_timesheet'){
+      const e=a?.entry;
+      const create=name==='odoo_create_timesheet';
+      return !!e && Object.keys(a).length===(create?2:1) && (!create || (typeof a.preview_id==='string' && !!a.preview_id.trim()))
+        && Object.keys(e).length===5 && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number.isInteger(e.minutes) && e.minutes>0
+        && Number.isInteger(e.project_id) && e.project_id>0 && (e.task_id===null || Number.isInteger(e.task_id)&&e.task_id>0)
+        && typeof e.description==='string' && !!e.description.trim();
+    }
+  }
   return data.method==='tools/call' && allowed.has(data.params?.name);
 }
 export function validGrant(body,origin){
