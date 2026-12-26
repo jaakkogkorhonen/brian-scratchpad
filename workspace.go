@@ -18,6 +18,9 @@ type WorkspaceRef struct {
 }
 
 type WorkspaceRecord struct {
+	Status        string         `json:"status,omitempty"`
+	Due           string         `json:"due,omitempty"`
+	Question      string         `json:"question,omitempty"`
 	ID            string         `json:"id"`
 	Version       int            `json:"version"`
 	Kind          string         `json:"kind"`
@@ -53,6 +56,7 @@ func installWorkspace(mux *http.ServeMux, db *sql.DB, token string) error {
  contact TEXT NOT NULL, project TEXT NOT NULL, task TEXT NOT NULL, minutes INTEGER NOT NULL, match TEXT NOT NULL,
  reason TEXT NOT NULL, target TEXT NOT NULL, source_id TEXT NOT NULL, source_title TEXT NOT NULL,
  source_version INTEGER NOT NULL, source_url TEXT NOT NULL, updated TEXT NOT NULL, refs TEXT NOT NULL CHECK(json_valid(refs)));
+ CREATE TABLE IF NOT EXISTS workspace_progress(record_id TEXT PRIMARY KEY REFERENCES workspace_records(id) ON DELETE CASCADE,status TEXT NOT NULL CHECK(status IN ('open','done')),due TEXT NOT NULL,question TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS workspace_source_id_idx ON workspace_records(source_id) WHERE source_id<>'';
  CREATE INDEX IF NOT EXISTS workspace_updated_idx ON workspace_records(updated DESC,id);
  CREATE TABLE IF NOT EXISTS workspace_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL CHECK(json_valid(payload)),PRIMARY KEY(id,version));
@@ -72,7 +76,7 @@ func workspaceGet(w http.ResponseWriter, r *http.Request, db *sql.DB, token stri
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
-	rows, err := db.QueryContext(r.Context(), `SELECT id,version,kind,title,body,next,done_when,date,customer,person,contact,project,task,minutes,match,reason,target,source_id,source_title,source_version,source_url,updated,refs FROM workspace_records ORDER BY updated DESC,id`)
+	rows, err := db.QueryContext(r.Context(), `SELECT id,version,kind,title,body,next,done_when,date,customer,person,contact,project,task,minutes,match,reason,target,source_id,source_title,source_version,source_url,updated,refs,coalesce(p.status,'open'),coalesce(p.due,''),coalesce(p.question,'') FROM workspace_records LEFT JOIN workspace_progress p ON p.record_id=workspace_records.id ORDER BY updated DESC,id`)
 	if err != nil {
 		http.Error(w, "database error", 500)
 		return
@@ -82,7 +86,7 @@ func workspaceGet(w http.ResponseWriter, r *http.Request, db *sql.DB, token stri
 	for rows.Next() {
 		var x WorkspaceRecord
 		var refs string
-		if err = rows.Scan(&x.ID, &x.Version, &x.Kind, &x.Title, &x.Body, &x.Next, &x.DoneWhen, &x.Date, &x.Customer, &x.Person, &x.Contact, &x.Project, &x.Task, &x.Minutes, &x.Match, &x.Reason, &x.Target, &x.SourceID, &x.SourceTitle, &x.SourceVersion, &x.SourceURL, &x.Updated, &refs); err != nil {
+		if err = rows.Scan(&x.ID, &x.Version, &x.Kind, &x.Title, &x.Body, &x.Next, &x.DoneWhen, &x.Date, &x.Customer, &x.Person, &x.Contact, &x.Project, &x.Task, &x.Minutes, &x.Match, &x.Reason, &x.Target, &x.SourceID, &x.SourceTitle, &x.SourceVersion, &x.SourceURL, &x.Updated, &refs, &x.Status, &x.Due, &x.Question); err != nil {
 			http.Error(w, "database error", 500)
 			return
 		}
@@ -118,6 +122,16 @@ func workspacePost(w http.ResponseWriter, r *http.Request, db *sql.DB, token str
 	}
 	if err := dec.Decode(new(any)); err != io.EOF {
 		http.Error(w, "invalid record", 400)
+		return
+	}
+	if x.Kind != "task" && x.Kind != "promise" {
+		x.Status, x.Due, x.Question = "open", "", ""
+	}
+	if x.Status == "" {
+		x.Status = "open"
+	}
+	if x.Status != "open" && x.Status != "done" || x.Due != "" && !validLocalDate(x.Due) {
+		http.Error(w, "invalid progress", 400)
 		return
 	}
 	if !workspaceKinds[x.Kind] || strings.TrimSpace(x.Title) == "" || x.Minutes < 0 || x.Minutes > 1440 || x.SourceVersion < 0 || (x.Match != "" && !workspaceMatches[x.Match]) {
@@ -228,6 +242,18 @@ func writeWorkspace(tx *sql.Tx, x WorkspaceRecord, creating bool) error {
 	}
 	if err != nil {
 		return err
+	}
+	if x.Kind == "task" || x.Kind == "promise" {
+		if x.Status == "" {
+			x.Status = "open"
+		}
+		if _, err = tx.Exec("INSERT OR REPLACE INTO workspace_progress VALUES(?,?,?,?)", x.ID, x.Status, x.Due, x.Question); err != nil {
+			return err
+		}
+	} else if !creating {
+		if _, err = tx.Exec("DELETE FROM workspace_progress WHERE record_id=?", x.ID); err != nil {
+			return err
+		}
 	}
 	if _, err = tx.Exec("INSERT INTO workspace_history(id,version,saved_at,payload) VALUES(?,?,?,?)", x.ID, x.Version, x.Updated, string(payload)); err != nil {
 		return err

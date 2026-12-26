@@ -60,3 +60,7 @@ Selaimella ja avustajalla pääsee samaan työtilaan. Tämän osoittaa jatkamise
 [luvitus]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/luvitus.md
 [matriisi]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/luvitus.yaml
 [paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen
+
+## Jatka tehtävää tai lupausta
+
+Avaa työ päivän näkymästä tai aamudailysta. Tarkista lähde, viimeinen tulos, seuraava teko, valmistumisehto ja mahdollinen avoin kysymys. Valitse **Muokkaa**, täydennä tiedot ja valitse **Tallenna työtilaan**. Kun työ valmistuu, vaihda tilaksi **Valmis**. Voit palauttaa työn keskeneräiseksi työnäkymässä.

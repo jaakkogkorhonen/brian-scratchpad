@@ -62,3 +62,7 @@ Polku käyttää Muistilehtiön paikallisia kirjauksia ja pääkalenterin SQLite
 [koe]: ../tekninen-design.md#jatkamisen-koe
 [kalenteriliitos]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/kalenterin-liitos.md
 [kollega]: keskustelu-kollegan-kanssa.md
+
+## Varaa aikaa keskeneräiselle työlle
+
+Avoimet työt sisältävät myös työnäkymän tehtävät ja lupaukset. Valitse työ, varaa aikaa tai valitse **Avaa** nähdäksesi työn lähteen ja seuraavan teon. Määräpäivä on erillinen kirjauksen päivästä.

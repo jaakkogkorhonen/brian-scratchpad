@@ -111,6 +111,10 @@ const workspaceSource = (() => {
       });
     return result;
   }
-  return { item, calendar, hours };
+  function daily(items, records) {
+    return items.concat(records.filter(r => ['task','promise'].includes(r.kind))
+      .map(r => ({...r, id: 'workspace:' + r.id, record: r})));
+  }
+  return { item, calendar, hours, daily };
 })();
 if (typeof module !== 'undefined') module.exports = workspaceSource;
