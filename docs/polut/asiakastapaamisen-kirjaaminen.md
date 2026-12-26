@@ -72,3 +72,7 @@ Käyttäjän HubSpot-liitäntä osaa lukea yritysliitoksen ja päivittää sisä
 [matriisi]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/luvitus.yaml
 [skeema]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/sales_meeting.json
 [paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen
+
+## Tee tapaamisesta tuntiluonnos myös offline-tilassa
+
+Kirjoita **Tapaamisen kirjaus** -näkymässä omat muistiinpanot ja sovitut asiat erikseen. Valitse **Tee tuntiluonnos**. Lähde tallentuu ja uusi lomake avautuu. Tarkista työkuvaus, johon kopioituu vain tiimille tarkoitettu teksti. Minuutit jäävät tyhjiksi. Valitse **Tallenna työtilaan**. Voit avata lähteen ja luonnoksen myöhemmin Työnäkymässä. Tallennus ei lähetä tunteja Odoohon.

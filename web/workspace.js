@@ -89,10 +89,9 @@
       body:
         kind === 'hours' && legacyHours
           ? record.body || record.text || ''
-          : ['hubspot', 'document', 'gitea'].includes(kind) &&
-              record.kind === 'meeting' &&
-              Object.hasOwn(record, 'shared')
-            ? record.shared
+          : ['hubspot', 'document', 'gitea', 'hours'].includes(kind) &&
+              record.kind === 'meeting'
+            ? record.shared || ''
             : record.body || '',
       date: record.date || record.day || '',
       customer: record.customer || '',
@@ -770,13 +769,13 @@
       }
       external = [];
       hourReceipts = [];
+      try {
+        external =
+          typeof global.workspaceSources === 'function' ? (await global.workspaceSources()) || [] : [];
+      } catch (error) {
+        notice(`Lähteitä ei voitu ladata: ${error.message}`, true);
+      }
       if (!localOnly) {
-        try {
-          external =
-            typeof global.workspaceSources === 'function' ? (await global.workspaceSources()) || [] : [];
-        } catch (error) {
-          notice(`Lähteitä ei voitu ladata: ${error.message}`, true);
-        }
         try {
           const result = await api('/api/hour-commit');
           hourReceipts = Array.isArray(result) ? result : [];

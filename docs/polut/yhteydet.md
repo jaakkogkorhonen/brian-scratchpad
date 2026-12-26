@@ -38,3 +38,7 @@ Ensiasennuksessa tarvitaan [kalenteriapuri ja Google-asiakastiedosto](../google-
 3. Valitse työpäivä ja **Täsmäytä paikallisesti**. Voit tarkistaa päivän Odoo-rivit erikseen valitsemalla **Näytä Odoon testiin kirjatut tunnit**. Kaikki nämä toiminnot jättävät [tunnit luonnoksiksi](tuntikirjaukset.md).
 
 Jos Google näyttää virheen `403 org_internal`, avaa Muistilehtiö työtilin Chrome-profiilissa. Jos kirjautuminen on jo käynnissä, odota sen päättymistä ja käynnistä uusi kirjautuminen. Jos portti 18766 on käytössä, vapauta se kirjautumisen ajaksi. Odoo-haut toimivat myös sen jälkeen, kun muu palvelu on palannut porttiin.
+
+## ChromeOS-version yhteydet
+
+[Asenna ja jatka työtä selaimessa](../chromeos.md#asenna-ja-jatka-työtä-selaimessa). Käytä Yhteydet-painiketta sovittimen yhdistämiseen. Paikallinen työ jatkuu myös yhteyden katkaisun jälkeen. Eri työntekijät tarvitsevat omat Chrome-profiilit ja omat lähdeyhteydet.

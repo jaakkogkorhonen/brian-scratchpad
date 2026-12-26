@@ -58,7 +58,7 @@ test('external ids are classified read only by the supported source prefixes', (
   assert.equal(isExternalSource({ id: 'workspace:42' }), false);
 });
 
-test('meeting derivative uses only explicitly shared text for HubSpot, document and Gitea', () => {
+test('meeting derivative uses only explicitly shared text for HubSpot, documents, Gitea and hours', () => {
   const meeting = {
     id: 'item:7',
     version: 4,
@@ -69,9 +69,11 @@ test('meeting derivative uses only explicitly shared text for HubSpot, document 
     sourceUrl: 'https://example.test/7',
     refs: [{ system: 'hubspot', kind: 'meeting', id: '7' }],
   };
-  for (const kind of ['hubspot', 'document', 'gitea']) {
+  for (const kind of ['hubspot', 'document', 'gitea', 'hours']) {
     const derived = derivativeFrom(meeting, kind);
     assert.equal(derived.body, meeting.shared);
+    const {shared,...withoutShared}=meeting;
+    assert.equal(derivativeFrom(withoutShared,kind).body,'');
     assert.equal(derived.sourceId, meeting.id);
     assert.equal(derived.sourceVersion, 4);
     assert.equal(derived.sourceUrl, meeting.sourceUrl);
@@ -119,4 +121,18 @@ test('local workspace refresh reads only locally stored work records', async () 
   });
   assert.deepEqual(await workspace.refresh(), []);
   assert.deepEqual(calls, ['/api/workspace']);
+});
+
+test('PWA includes local calendar and notes without requesting remote receipts',async t=>{
+  const original=globalThis.workspaceSources;
+  t.after(()=>{globalThis.workspaceSources=original;});
+  const sources=[{id:'item:7'},{id:'calendar:2027-01-07:time'}];
+  globalThis.workspaceSources=async()=>sources;
+  const calls=[];
+  const workspace=createWorkspace({root:{},localOnly:true,api:async path=>{
+    calls.push(path);
+    return [{id:'local'}];
+  }});
+  assert.deepEqual(await workspace.refresh(),[{id:'local'},...sources]);
+  assert.deepEqual(calls,['/api/workspace']);
 });

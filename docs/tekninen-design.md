@@ -400,3 +400,13 @@ Odoo-apuri erottaa paluuportin varausvirheen yhteysvirheestä. Yhdyskäytävän 
 - Varmistus sisältää SQLiteen tallennetut lähdekopiot, versiot, luonnokset ja kuitit. Valtuutustiedostot ja Git-objektit eivät sisälly siihen. Tarkistus ei todenna tiedoston alkuperää. Palauta vain oma varmistus.
 
 Kaatumiskoe kattaa keskeytetyn tapahtuman ja saman version rinnakkaisen tallennuksen. Sivumäärärajan avulla toistettu SQLite-täyttymiskoe varmistaa, että epäonnistunut kirjoitus säilyttää viimeisen kuitatun luonnoksen. Palautustestit kattavat katkenneen tiedoston, nimiristiriidan, istuntotunnisteen, profiilin asetukset ja avoimen kannan varmistuksen.
+
+## ChromeOS-version paikalliset käyttäjäpolut
+
+[Toteutus ja koetulokset](chromeos.md#asenna-ja-jatka-työtä-selaimessa). Selain näyttää asennuspainikkeen saatuaan Chromen asennustapahtuman. Käyttäjä käynnistää asennuksen. Ohjelmaversion päivitys odottaa vanhan työtilan sulkemista.
+
+Tapaaminen ja asiakastiedon tarkistus käyttävät samoja lomakkeita Macissa ja PWA:ssa. SQLite tallentaa erilliset luonnokset avaimilla `meeting` ja `correction`. Työnäkymä yhdistää omat kirjaukset ja selaimeen jo haetut kalenteritapahtumat paikallisiin työtilariveihin. Lähde avataan lukutilassa. Johdannainen viittaa siihen tunnisteella ja versiolla. Tapaamisesta johdettavan tuntirivin työkuvaus saa vain jaettavan tekstin. Ilman jaettavaa tekstiä kuvaus jää tyhjäksi. Sama rajaus koskee HubSpot-, asiakirja- ja Gitea-luonnoksia.
+
+Web Lockin haltija käsittelee myös toisen välilehden Drive-linkit BroadcastChannelin kautta. Se odottaa luonnosjonon valmistumista ja jättää siirtymisen tekemättä, jos Drive-editorissa on tallentamattomia muutoksia. Ohjauksen kuittaus ei vahvista tiedoston hakua.
+
+Saman alkuperän sovittimen sallittuihin reitteihin kuuluu POST /api/connections/odoo. Reitti vaatii istunnon ja X-Scratchpad-otsakkeen. Käyttöliittymä näyttää kirjautumisen vain paikallisessa osoitteessa, koska OAuth-paluuportti 18766 on käyttäjän laitteella. Google-työpöytäkirjautuminen, Mac-varmistuksen vienti ja tuntien lähetys pysyvät tämän reittijoukon ulkopuolella.

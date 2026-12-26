@@ -9,6 +9,24 @@
   const storage = document.createElement("small");
   health.append(state, storage);
   document.querySelector(".topbar").after(health);
+  const install = document.createElement("button");
+  install.textContent = "Asenna Muistilehtiö";
+  install.hidden = true;
+  health.append(install);
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    install.hidden = false;
+    install.onclick = async () => {
+      install.hidden = true;
+      try {
+        await event.prompt();
+        await event.userChoice;
+      } catch {
+        state.textContent = "Asennus ei käynnistynyt. Jatka selaimessa.";
+      }
+    };
+  });
+  window.addEventListener("appinstalled", () => { install.hidden = true; });
   const channel = new BroadcastChannel("scratchpad-navigation-v1");
   const pending = new Map();
   let worker,
@@ -32,15 +50,20 @@
     }
     blocked.querySelector("p").textContent = message;
   }
+  const driveID = () => /^#drive\/([a-zA-Z0-9_-]{1,256})$/.exec(location.hash)?.[1];
   const noteID = () =>
-    /^#note\/([a-zA-Z0-9_-]{1,128})$/.exec(location.hash)?.[1];
+    /^#note\/([a-zA-Z0-9_-]{1,256})$/.exec(location.hash)?.[1];
   function openNote(id) {
     if (started && owner && id && typeof window.openLocalNote === "function")
       return window.openLocalNote(id);
   }
   channel.onmessage = async ({ data }) => {
     if (data?.type === "open" && owner && started && !document.querySelector(".local-backup[open]")) {
-      if (data.id && !(await openNote(data.id))) return;
+      if (data.id || data.drive) {
+        try { await window.workspaceDrafts.flushAll(); } catch { return; }
+        if (window.driveChangesPending?.(document.getElementById("view-drive"))) return;
+        if (data.drive ? !window.openLocalDrive?.(data.drive) : !(await openNote(data.id))) return;
+      }
       channel.postMessage({ type: "opened", nonce: data.nonce });
     } else if (data?.type === "opened" && blocked && data.nonce === requestID) {
       showBlock(dataMessage());
@@ -48,7 +71,7 @@
   };
   const requestID = crypto.randomUUID();
   const dataMessage = () =>
-    noteID()
+    driveID() ? "Dokumenttilinkki ohjattiin aiempaan ikkunaan." : noteID()
       ? "Muistiinpano avattiin aiemmassa ikkunassa."
       : "Työtila on jo auki. Jatka aiemmassa ikkunassa tai sulje se ja yritä uudelleen.";
   function startDB() {
@@ -84,7 +107,7 @@
           showBlock(
             "Työtila on jo auki toisessa ikkunassa. Sulje se ennen uudelleenyritystä.",
           );
-          channel.postMessage({ type: "open", id: noteID(), nonce: requestID });
+          channel.postMessage({ type: "open", id: noteID(), drive: driveID(), nonce: requestID });
           worker.terminate();
           reject(Error("Työtila käytössä"));
           return;

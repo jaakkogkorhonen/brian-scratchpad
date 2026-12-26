@@ -133,6 +133,9 @@
   }
   window.workspaceHours = host=>recentWork(host,'hours');
   async function saveAndContinue(item,button,meeting=false,kind) {
+    if(meeting && !['title','private','shared','next'].some(key=>$('#meeting-'+key).value.trim())){
+      notice('Kirjoita ensin tapaamisen aihe tai havainto.',true);return;
+    }
     if(!item.title && !item.body && !item.next && !item.shared){notice('Kirjoita ensin aihe tai havainto.',true);return;}
     button.disabled=true;
     try {
@@ -145,6 +148,7 @@
       await window.openWorkspace(workspaceSource.item(saved),kind);
     } finally { button.disabled=false; }
   }
+  $('#meeting-hours').onclick=e=>saveAndContinue(meetingItem(),e.currentTarget,true,'hours');
   $('#note-task').onclick=e=>saveAndContinue(readForm(),e.currentTarget,false,'task');
   $('#note-hours').onclick=e=>saveAndContinue(readForm(),e.currentTarget,false,'hours');
   $('#editor-workspace').onclick=e=>saveAndContinue(readForm(),e.currentTarget);
@@ -241,7 +245,7 @@
     if(draft && draft.version===item.version)item=draft;
     else if(draft)notice('Uudempi kirjaus löytyi. Vanha luonnos säilyy erikseen.',true);
     state.current = structuredClone(item); state.baseline = structuredClone(item); state.imported = item.kind==='task' && item.source.startsWith('brain:');
-    $('#note-actions').hidden = item.kind !== 'note';
+    $('#note-actions').hidden = !['note','meeting'].includes(item.kind);
     $('#first-use-guide').hidden = !(state.items.length === 0 && !item.id && item.source === 'scratchpad');
     $('#shared-block').hidden = item.kind !== 'meeting';
     $('#field-shared').value = item.shared || '';
@@ -426,7 +430,7 @@
   async function start(){
     if(localPWA){
       document.documentElement.classList.add('local-pwa');
-      $$('[data-view="meeting"],[data-view="correction"],[data-view="connections"]').forEach(el=>el.hidden=true);
+      $$('[data-view="connections"]').forEach(el=>el.hidden=true);
       $('#brian-json-file').hidden=true; document.querySelector('label[for="brian-json-file"]')?.setAttribute('hidden','');
     }
     $('.app-shell').inert=true;
@@ -445,14 +449,17 @@
       }
       void recentWork($('#workspace-recent'),undefined,workspaceRows);
       catchup.restore();
-      if (!localPWA) {
-        restoreMeetingDraft();
-        const corr=drafts.get('correction')||{};
-        for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
-      }
+      restoreMeetingDraft();
+      const corr=drafts.get('correction')||{};
+      for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
       if(state.view==='hours') localPWA ? renderLocalHours($('#view-hours')) : window.renderHours($('#view-hours'),api);
     } catch {$('#draft-status').textContent='Luonnoksia ei saatu avattua. Lataa sivu uudelleen.';} finally {$('.app-shell').inert=false;}
   }
+  window.openLocalDrive = id => {
+    if(!localPWA || !/^[A-Za-z0-9_-]{1,256}$/.test(id))return false;
+    showView('drive',id);
+    return true;
+  };
   function openDriveLink() {
     if (localPWA) {
       const note = /^#note\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);

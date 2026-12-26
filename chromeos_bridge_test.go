@@ -27,6 +27,7 @@ func TestChromeOSSourceBoundary(t *testing.T) {
 	if err = installChromeOSBridge(db, mux); err != nil {
 		t.Fatal(err)
 	}
+	installConnections(mux, "test", "", "")
 	session, err := newBrowserSession()
 	if err != nil {
 		t.Fatal(err)
@@ -35,6 +36,30 @@ func TestChromeOSSourceBoundary(t *testing.T) {
 	h, err := (&Server{db: db, token: "test", addrHost: host}).chromeOSHandler(root, session, mux)
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		path  string
+		auth  bool
+		token string
+		want  int
+	}{
+		{"/api/connections/odoo", false, "test", 401},
+		{"/api/connections/odoo", true, "", 403},
+		{"/api/connections/odoo", true, "test", 503},
+		{"/api/connections/google", true, "test", 404},
+		{"/api/hour-commit", true, "test", 404},
+		{"/api/recovery/export", true, "test", 404},
+	} {
+		req := httptest.NewRequest("POST", "http://"+host+tc.path, nil)
+		if tc.auth {
+			req.AddCookie(&http.Cookie{Name: session.name, Value: session.secret})
+		}
+		req.Header.Set("X-Scratchpad", tc.token)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != tc.want {
+			t.Errorf("%s got %d want %d", tc.path, w.Code, tc.want)
+		}
 	}
 	for _, c := range []struct {
 		path   string

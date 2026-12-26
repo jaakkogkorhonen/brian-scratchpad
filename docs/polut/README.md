@@ -51,3 +51,5 @@ Kun teet tapaamisesta tuntiluonnoksen, jatka [Tuntikirjauksissa](tuntikirjaukset
 Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit kuuluvat tuntiyhteenvetoon. Jos jaat yhden työn osiin, täytä kaikkien osuuksien minuutit erikseen.
 
 [Säilytä työ ja jatka uudella Macilla](tyotilan-palautus.md) kuvaa varmistuksen, palautuksen ja työn tarkistamisen.
+
+[ChromeOS-version käyttöönotto ja offline-kokeen tulokset](../chromeos.md#asenna-ja-jatka-työtä-selaimessa) kattavat tapaamisen, tuntiluonnoksen, asiakastarkistuksen ja päivityksen.

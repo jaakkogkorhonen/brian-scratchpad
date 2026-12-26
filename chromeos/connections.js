@@ -22,7 +22,7 @@
   }
   async function remote(path,options={}){
     const url=new URL(path,location.href);
-    if(url.origin!==location.origin || !['/api/calendar','/api/calendar/refresh','/api/chromeos/hours','/api/chromeos/nonworking','/api/drive','/api/local-catalog'].includes(url.pathname))
+    if(url.origin!==location.origin || !['/api/connections/odoo','/api/calendar','/api/calendar/refresh','/api/chromeos/hours','/api/chromeos/nonworking','/api/drive','/api/local-catalog'].includes(url.pathname))
       throw fail(403,"Yhteys ei tue tätä toimintoa.");
     const {token,webGoogle}=session || await connect();
     const headers={'X-Scratchpad':token,'Content-Type':'application/json'};
@@ -87,12 +87,32 @@
     status.setAttribute('role','status');
     const login=add(panel,'button','Valitse Google-työtili');
     login.hidden=true;
+    const odoo=add(panel,'button','Kirjaudu Odoo-testiin');
+    odoo.hidden=true;
+    odoo.onclick=async()=>{
+      odoo.disabled=true;
+      status.textContent='Avataan Odoo-testin kirjautuminen…';
+      try {
+        const {authorize}=await remote('/api/connections/odoo',{method:'POST'});
+        const url=new URL(authorize);
+        if(url.origin!=='https://gateway.test.gcp.gapps.fi'||url.pathname!=='/authorize')
+          throw Error('Kirjautumisosoitetta ei voitu varmistaa.');
+        if(panel.open && session){
+          status.textContent='';
+          const link=add(status,'a','Jatka työtilillä. Palaa sitten Tuntikirjauksiin ja päivitä projektit ja tehtävät.');
+          link.href=url.href;
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+        }
+      }catch(error){status.textContent=error.message;}
+      finally{odoo.disabled=false;}
+    };
     const disconnect=add(panel,'button','Katkaise yhteys');
     disconnect.hidden=true;
     disconnect.onclick=async()=>{
       await fetch('/api/chromeos/logout',{method:'POST',headers:{'X-Scratchpad':session.token}});
       google=session=null;
-      login.hidden=disconnect.hidden=true;
+      login.hidden=odoo.hidden=disconnect.hidden=true;
       form.hidden=false;
       status.textContent='Yhteys katkaistu. Paikallinen työtila säilyy.';
     };
@@ -115,6 +135,7 @@
     async function check(){
       const result=await connect();
       form.hidden=true;disconnect.hidden=false;
+      odoo.hidden=!['localhost','127.0.0.1'].includes(location.hostname);
       status.textContent='Yhteys sovittimeen avattu. Valitse palvelusta päivitettävä tieto.';
       if(result.webGoogle){
         if(!window.google?.accounts?.oauth2){

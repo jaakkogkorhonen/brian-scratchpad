@@ -61,3 +61,5 @@ Tämä koe todentaa uuden asiakkaan kirjautumisen ja Odoo-testin lukuyhteyden. K
 Macin Chrome-kokeessa lähteenä oli aiemman Odoo-kokeen paikallinen tietokanta. Varmistus luotiin työtilan ollessa auki ja palautettiin samasta välilehdestä eri profiiliin. Toistettu palautus samaan nimeen estyi. Kaikkien 39 taulun rivit täsmäsivät, mukaan lukien 58 projektia, 80 tehtävää ja uusi luonnos. SQLite integrity_check palautti ok. Palautetun profiilin käynnistyttyä Chrome näytti luonnoksen otsikon ja seuraavan teon.
 
 Tässä kokeessa sovellus käynnistettiin uudelleen samalla Macilla. Ladatun tiedoston siirto toiselle fyysiselle laitteelle, levyn todellinen täyttyminen ja virran katkaisu ovat vielä todentamatta.
+
+[ChromeOS-version käyttöönotto ja offline-kokeen tulokset](chromeos.md#asenna-ja-jatka-työtä-selaimessa) kattavat tapaamisen, tuntiluonnoksen, asiakastarkistuksen ja päivityksen.

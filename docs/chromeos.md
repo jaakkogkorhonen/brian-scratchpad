@@ -140,3 +140,18 @@ Julkaise staattiset tiedostot, manifesti ja kuvakkeet samasta osoitteesta. Nykyi
 ## Avoimet kysymykset ja riskit
 
 Ratkaise pilotin yhteydessä pysyvä HTTPS-osoite, ChromeOS-profiilien säilytyskäytäntö, varmistuksen kohde, Gitean saavutettavuus ja Odoo-yhdyskäytävän selaintuki. PWA:n päivittävä palvelin voi toimittaa paikallista aineistoa käsittelevää koodia. Rajaa julkaisuvaltuudet, käytä omaa alkuperää ja tarkista riippuvuudet. ChromeOS:n nopeusetu ja tietojen säilyminen pakotetussa sammutuksessa ovat vielä todentamatta.
+
+## Asenna ja jatka työtä selaimessa
+
+Avaa Scratchpad samalla osoitteella ja samassa työtilin Chrome-profiilissa. Odota **Valmis offline-käyttöön**. Kun Chrome tarjoaa asennusta, valitse **Asenna Muistilehtiö** ja vahvista asennus selaimessa. Voit jatkaa myös välilehdessä. Eri osoitteeseen tai porttiin avattu työtila käyttää erillistä kantaa.
+
+- [Tapaamisen kirjaus](polut/asiakastapaamisen-kirjaaminen.md) ja [asiakastiedon tarkistus](polut/asiakastiedon-korjaaminen.md) toimivat paikallisesti. Työnäkymässä näkyvät myös aiemmin tallennetut omat kirjaukset sekä haetut kalenteritapahtumat.
+- Valitse **Yhteydet** ja yhdistä sovittimeen. Jos sovitin ja Chrome ovat samalla laitteella paikallisessa osoitteessa, **Kirjaudu Odoo-testiin** käynnistää Scratchpadin kirjautumisen. Avaa muodostunut linkki. Kun saat kuittauksen, palaa tuntikirjauksiin ja päivitä projektit ja tehtävät. Sovittimelle tarvitaan myös `SCRATCHPAD_ODOO_TEST_HELPER`. Etäkäytössä paikallinen paluuosoite ei tavoita toisella laitteella olevaa sovitinta.
+- [Oman Driven](polut/oma-drive.md) dokumenttilinkki ohjataan työtilaa pitävään ikkunaan. Jos siirtyminen ei onnistu, tarkista ensin avoimen ikkunan tallentamattomat muutokset.
+- Valitse **Tarkista päivitykset**. Kun päivitys odottaa, varmista tallennuskuittaus, sulje ikkunat ja avaa sovellus uudelleen.
+
+### Kokeen tulokset
+
+Macin Chromessa käyttäjäkohtainen sovitin haki Odoo-testin oikean luettelon aiemmalla Scratchpad-valtuutuksella. Katselmuksen havainnosta tehtiin paikallinen tuntiluonnos ilman minuutteja. Oma muistutus jäi lähteeseen. Asiakastarkistukseen jätettiin keskeneräinen lähdeviite. Sovittimen ja staattisen palvelun pysäyttämisen jälkeen sivu ladattiin uudelleen. Työnäkymässä näkyi kaksi kirjausta ja asiakastarkistuksen molemmat kentät palautuivat.
+
+Päivitys koonnista 438eeaf841cd4702a5b5 koontiin aa4990a7fda8341c89c9 säilytti lähdekirjauksen, tuntiluonnoksen ja asiakastarkistuksen. Chrome tarjosi asennusta. Asennusta, laitelepoa ja pakkosammutusta Chromebookilla ei kokeiltu. Tässä kokeessa ei uusittu OAuth-valtuutusta eikä tehty ulkoisia kirjauksia. Pysyvän HTTPS-jakelun ja Chromebookilta saavutettavan käyttäjäkohtaisen sovittimen käyttöönotto on avoin.

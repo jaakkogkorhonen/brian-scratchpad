@@ -50,7 +50,7 @@ func (s *Server) chromeOSHandler(root string, session *browserSession, sources *
 	scoped.HandleFunc("GET /api/chromeos/session", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]string{"identity": identity, "token": s.token, "webGoogle": webGoogle})
 	})
-	for _, route := range []string{"GET /api/chromeos/hours", "GET /api/calendar", "POST /api/calendar/refresh", "POST /api/drive", "POST /api/local-catalog"} {
+	for _, route := range []string{"POST /api/connections/odoo", "GET /api/chromeos/hours", "GET /api/calendar", "POST /api/calendar/refresh", "POST /api/drive", "POST /api/local-catalog"} {
 		var handler http.Handler = sources
 		if webGoogle != "" && (strings.Contains(route, "calendar") || strings.Contains(route, "drive")) {
 			handler = s.browserGoogle(handler)

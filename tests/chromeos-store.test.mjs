@@ -245,3 +245,17 @@ test("day plan saves via UI POST and skips known absences and holidays offline",
     assert.equal(post("/api/daily",plan).status,409);
   } finally {close();}
 });
+
+test("Meeting and correction drafts survive reopening the local store independently", () => {
+  const {db,api,close}=storeFixture();
+  try {
+    const drafts = {meeting:{private:"oma",shared:"sovittu"},correction:{"corr-source":"viite"}};
+    for (const [key,data] of Object.entries(drafts)) {
+      const result=api("/api/drafts",{method:"POST",body:JSON.stringify({key,data,version:0})});
+      assert.equal(result.status,200);
+    }
+    const reopened=createStore(db);
+    const rows=reopened("/api/drafts").body;
+    assert.deepEqual(Object.fromEntries(rows.map(row=>[row.key,row.data])),drafts);
+  } finally { close(); }
+});
