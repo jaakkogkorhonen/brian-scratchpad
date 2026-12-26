@@ -1,5 +1,7 @@
 # Käyttäjän polut
 
+[Yhdistä oma työtili](yhteydet.md), kun haluat päivittää Google Kalenterin tai Odoon testiluettelon.
+
 Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen johtavia toimia ja tarkistettavaa tulosta.
 
 | Kun haluat | Valitse |

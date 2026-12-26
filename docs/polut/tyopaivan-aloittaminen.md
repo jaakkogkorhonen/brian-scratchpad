@@ -1,5 +1,7 @@
 # Työpäivän aloittaminen
 
+[Yhdistä oma Google Kalenteri](yhteydet.md) ensimmäistä päivitystä varten.
+
 Tila. Ehdotus. Pääpolku.
 
 ## Käyttö ilman Briania

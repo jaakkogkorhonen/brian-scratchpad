@@ -4,7 +4,9 @@
 
 Ensimmäinen vaihe on toteutettu. Tuntien valmistelu ja täsmäytys käyttävät samaa [paikallista tietomallia](tekninen-design.md). Yhdellä Macilla tehty koe kattoi olemassa olevan kannan päivityksen ja uudelleenkäynnistyksen.
 
-Seuraavat vaiheet ovat vielä suunnitelmia.
+Toinen vaihe on toteutettu. [Yhteydet](polut/yhteydet.md) toimivat ilman Codexia. Yhdellä Macilla Chrome varmisti Google Kalenterin lähdetiedot ja luki Odoo-testistä 58 projektia ja 80 tehtävää. Tammikuun 45 luonnoksesta 41 kohdistui projektille ja 9 myös tehtävälle. Kirjausta ei tehty. Puhtaan käyttäjätilin asennus on vielä todentamatta.
+
+Alkuperäisen suunnitelman ensimmäinen kohta on valmis. Seuraavana on tyhjällä kannalla aloittaminen.
 
 1. Erota Google- ja Odoo-yhteydet kehittäjän työkaluista. Kollegan pitää voida käyttää omia tunnuksiaan ilman Codexia. Paikallinen työ toimii myös ilman Briania.
 2. Ohjaa uusi käyttäjä tyhjästä kannasta ensimmäiseen muistiinpanoon, siitä tehtävään tai tuntiriviin ja takaisin keskeneräiseen työhön myös offline-tilassa.

@@ -86,6 +86,7 @@ func main() {
 	odooHelper := os.Getenv("SCRATCHPAD_ODOO_TEST_HELPER")
 	// Legacy day text is a read-only source after migration.
 	installLocalMatch(mux, db, token)
+	installConnections(mux, token, os.Getenv("SCRATCHPAD_CALENDAR_CONNECT_HELPER"), odooHelper)
 	installLocalCatalog(mux, db, token, odooHelper)
 	installHourCommit(mux, db, token, os.Getenv("SCRATCHPAD_ODOO_COMMIT_HELPER"))
 	installBrain(mux, db, token)

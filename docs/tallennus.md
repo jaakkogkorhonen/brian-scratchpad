@@ -1,5 +1,9 @@
 # Tallennus ja palautus
 
+## Yhteyksien valtuutukset
+
+Työtila ja lähdetietojen paikalliset kopiot säilyvät SQLitessä. Google- ja Odoo-valtuutukset ovat erillisiä käyttäjäkohtaisia tiedostoja, joiden oikeudet ovat `0600`. Google käyttää oletuksena hakemistoa `~/.config/brian-scratchpad/google` ja Odoo tiedostoa `~/.local/state/brian-scratchpad/odoo-oauth.json`. Älä jaa näitä tiedostoja asennuspaketissa. Toiselle profiilille käytä erillisiä `SCRATCHPAD_DATA_DIR`-, `SCRATCHPAD_GOOGLE_CONFIG`- ja `XDG_STATE_HOME`-hakemistoja. Pelkkä Chrome-profiilin vaihto ei vaihda SQLite-kantaa tai tallennettuja valtuutuksia.
+
 ## Tuntirivin tallennus
 
 Tietueen tunniste ja versio yhdistävät työnäkymän, täsmäytyksen ja kuittauksen. Alkuperäisen päivän tekstiä voi lukea. Sen muokkaus on poistettu käytöstä. Ota ennen päivitystä yhtenäinen SQLite-varmistus esimerkiksi SQLite Backup APIlla. Tarkista palautus erillisessä hakemistossa vertaamalla lähteitä, kohdistuksia ja minuutteja sekä ajamalla `PRAGMA quick_check`.

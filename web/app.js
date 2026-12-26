@@ -20,6 +20,31 @@
     if (!response.ok) { const error = new Error(data.message || data.error || `Pyyntö epäonnistui (${response.status})`); error.status = response.status; error.data = data; throw error; }
     return data;
   };
+  const logins = $$('[data-connect]');
+  logins.forEach(button => button.addEventListener('click', async () => {
+    const status = $('#login-result');
+    logins.forEach(b => b.disabled = true);
+    status.textContent = 'Viimeistele kirjautuminen selaimessa ja palaa tähän näkymään.';
+    try {
+      const result = await api('/api/connections/' + button.dataset.connect, {method:'POST'});
+      if (result.authorize) {
+        const link = document.createElement('a');
+        link.href = result.authorize;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Jatka työtilillä tässä selainprofiilissa';
+        status.replaceChildren(link);
+        return;
+      }
+      status.textContent = button.dataset.connect === 'google'
+        ? 'Kalenterin lukuvaltuutus tallennettu. Voit päivittää Aamudailyn.'
+        : 'Odoo-kirjautuminen onnistui. Voit päivittää projektiluettelon.';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      logins.forEach(b => b.disabled = false);
+    }
+  }));
   const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
   window.workspaceDrafts = drafts;
   window.workspaceSources = async () => {
@@ -82,7 +107,7 @@
     if(name==='catchup')catchup.render();
     if(name==='hours')window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));
-    const labels = {workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
+    const labels = {connections:'Yhteydet', workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }

@@ -1,4 +1,5 @@
 #!/bin/sh
 set -eu
-test "$#" = 1 && test -r "$1" || { echo "Anna työpöytäsovelluksen OAuth-asiakastiedoston polku." >&2; exit 2; }
-exec "$HOME/.config/brian-scratchpad/calendar-runtime/bin/python" -I "$(dirname "$0")/calendar-auth.py" connect "$1"
+test "$#" -le 1 || { echo "Käyttö: connect-calendar [oauth-client.json]" >&2; exit 2; }
+PYTHON=${SCRATCHPAD_CALENDAR_PYTHON:-"$HOME/.config/brian-scratchpad/calendar-runtime/bin/python"}
+exec "$PYTHON" -I "$(dirname "$0")/calendar-auth.py" connect ${1+"$1"}

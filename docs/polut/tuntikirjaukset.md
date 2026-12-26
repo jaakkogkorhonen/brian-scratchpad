@@ -1,5 +1,7 @@
 # Tuntikirjaukset
 
+[Kirjaudu Odoo-testiin](yhteydet.md) ennen ensimmäistä luettelon päivitystä. Paikallinen työ ei edellytä kirjautumista.
+
 ## Valmistele ja tarkista tunnit
 
 1. Avaa **Tuntikirjaukset** ja valitse työpäivä. **Uusi tuntiluonnos** käyttää valittua päivää. Jos teit luonnoksen tapaamisesta, avaa jo syntynyt rivi.

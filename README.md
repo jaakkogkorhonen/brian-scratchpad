@@ -26,7 +26,7 @@ Tarvitset Go-työkalut projektin go.mod-tiedoston mukaisesti. Ensimmäinen koont
 
 ```sh
 go build -o scratchpad .
-./scratchpad
+./"Käynnistä Muistilehtiö.command"
 ```
 
 Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin. Lopeta se päätteessä painamalla Ctrl+C. Seuraavalla kerralla käynnistä sama ohjelma. Tiedot säilyvät käyttäjän omassa hakemistossa. Selain ei tarvitse laajennusta.
@@ -51,19 +51,7 @@ Haun epäonnistuessa sovellus ilmoittaa, jos käytössä on paikallinen kopio. P
 
 ### Suoran päivityksen käyttöönotto
 
-Jos organisaatiolla on jo lukuoikeudellinen tunnisteapuohjelma, aseta `SCRATCHPAD_CALENDAR_TOKEN_HELPER` sen absoluuttiseen polkuun. Ohjelman pitää kirjoittaa vakiotulosteeseen pelkkä lyhytikäinen Google OAuth -käyttötunnus. Palvelin kutsuu ohjelmaa vain päivittäessään tapahtumia. Älä laita tunnuksia selaimeen, lähdekoodiin tai versionhallintaan.
-
-Mukana tuleva Google OAuth -apuohjelma pyytää vain oikeuden `calendar.events.readonly`. Ota Google Calendar API käyttöön omassa projektissasi ja lataa työpöytäsovelluksen OAuth-asiakastiedosto repon ulkopuolelle. Valitse omassa selaimessasi se Google-tili, jonka pääkalenteria haluat käyttää. Käytä eri Google-tileille eri paikallisia tietohakemistoja.
-
-```sh
-uv venv "$HOME/.config/brian-scratchpad/calendar-runtime"
-uv pip install --python "$HOME/.config/brian-scratchpad/calendar-runtime/bin/python" google-auth-oauthlib==1.6.0
-scripts/connect-calendar /absolute/path/to/desktop-client.json
-export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
-./scratchpad
-```
-
-Apuohjelma säilyttää päivitettävän valtuutuksen käyttäjän omassa tiedostossa `~/.config/brian-scratchpad/google/calendar-user.json` oikeuksilla `0600`. Se ei käytä tai korvaa gcloudin kirjautumisia. Jos Google peruu valtuutuksen, suorita yhteyden muodostus uudelleen. Valtuutuksen voi perua Google-tilin yhteyksistä. Paikallinen SQLite-kopio säilyy erikseen.
+Google Calendar -yhteys käyttää kunkin käyttäjän omaa OAuth-valtuutusta ja paikallista profiilia. Se toimii ilman Codexia. Asennus, profiilin erottelu, ensimmäinen kirjautuminen ja uudelleenyhdistäminen ovat [Google Kalenterin oman yhteyden ohjeessa](docs/google-yhteys.md).
 
 Aamudaily lukee vain paikallista SQLitea. **Päivitä kalenteri** hakee valitun päivän Googlelta ja tallentaa sen paikallisesti. Näet viimeisen onnistuneen haun ajan. Avaaminen, päivän vaihtaminen ja välilehdelle palaaminen eivät käynnistä päivitystä.
 
@@ -95,11 +83,9 @@ Muokkaus tallentaa luonnosta SQLiteen. Odota kuittausta ennen sulkemista. Päiv�
 
 ## Odoo-testitäsmäytys
 
-Käynnistä Scratchpad repon juuresta asetuksella `export SCRATCHPAD_ODOO_TEST_HELPER="$PWD/scripts/odoo-test-read"`. Tarvitset Python 3.10+:n, Codex CLI:n sekä toimistoverkon tai VPN:n. Kirjautumiseen tarvitaan vapaa portti 8765.
+[Oman työtilin yhdistäminen](docs/polut/yhteydet.md) toimii ilman Codexia. Käynnistin löytää apurit viereisestä `scripts`-hakemistosta. Odoo tarvitsee Python 3.10+:n, pääsyn testiyhdyskäytävään ja kirjautumisen ajaksi vapaan portin 8765. Yhteys käyttää Pythonin vakiokirjastoa. Valitse **Yhteydet → Kirjaudu Odoohon** ja jatka kirjautumista samassa Chrome-työprofiilissa. Komentorivillä vaihtoehto on `scripts/odoo-test-read --login`, joka avaa oletusselaimen.
 
-Tuntikirjausten **Täsmäytä Odoohon** käyttää vain testikäyttöön tarkoitettua hosted-yhdyskäytävää osoitteessa `https://gateway.test.gcp.gapps.fi/servers/odoo`. Pyyntö tehdään erillisellä Codex app-server -istunnolla ja väliaikaisella MCP-palvelinasetuksella; yhteys ei muuta käyttäjän `config.toml`-tiedostoa. Yhdyskäytävän OAuth-valtuutus on erillinen ja kirjautuminen on nimenomainen komento `scripts/odoo-test-read --login`. Tavallinen täsmäytyspyyntö ei käynnistä kirjautumista.
-
-Täsmäytys hakee projektit työluonnoksen asiakkaan ja tehtävän nimellä ja hakee niille avoimet tehtävät. Se ehdottaa tunnisteita vain, kun asiakas vastaa yksiselitteisesti Odoo-projektin asiakkaaseen ja tehtävä vastaa yksiselitteisesti avoimeen tehtävään. Ehdotus lisätään erilliselle `alustava odoo_test` -riville; luonnoksen omia tekstejä ja minuutteja ei muuteta. Epäselvä haku jää tarkistettavaksi. Tämä testiyhdyskäytävän toiminto on uusi eikä sen onnistunutta live-käyttöä ole vielä todennettu. Se ei kirjaa tunteja eikä korvaa Odoo MCP:n esikatselua tai tallennuskuittausta.
+Tavallinen `./scratchpad` toimii edelleen paikallisesti ilman apureita. [Tekninen design](docs/tekninen-design.md) kuvaa valtuutukset ja testiyhteyden rajat.
 
 ## Tietojen sijainti ja rajat
 
@@ -113,6 +99,7 @@ Brianin verkkohaku, HubSpotin päivitykset ja niiden uudelleenluku ovat [tavoite
 go test ./...
 go vet ./...
 node --test
+python3 -B -m unittest tests.test_odoo_helper
 ```
 
 Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittamaan omaan ohjelmaan ja olemassa olevaan tehtävään, jolla on jatkotoimi. Aja `go test -count=1 -run TestLocalBrainResume`. Testi lukee paikallisen kopion eikä kirjoita Giteaan.
@@ -123,7 +110,7 @@ Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittama
 
 ### Paikallinen täsmäytys
 
-Valitse **Tuntikirjaukset → Täsmäytä Odoon testitietoihin** ja myöhemmin **Täsmäytä paikallisesti**. Molemmat vertaavat luonnoksia SQLiteen tallennettuihin projekteihin ja tehtäviin. Paikallinen uusinta toimii ilman verkkoa. [Kuukauden täsmäytyksen käyttäjäpolku](docs/polut/tuntikirjaukset.md#täsmäytä-kuukausi-paikallisessa-sqlitessä) kuvaa myös aiempien tilausviitteiden käytön. Tunnit jäävät luonnoksiksi.
+Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät** ja sen jälkeen **Täsmäytä paikallisesti**. Jälkimmäinen vertaa luonnoksia SQLiteen tallennettuihin projekteihin ja tehtäviin. Paikallinen uusinta toimii ilman verkkoa. [Kuukauden täsmäytyksen käyttäjäpolku](docs/polut/tuntikirjaukset.md#täsmäytä-kuukausi-paikallisessa-sqlitessä) kuvaa myös aiempien tilausviitteiden käytön. Tunnit jäävät luonnoksiksi.
 
 ### Sisäisen työn ja laskutettavuuden mittaus
 

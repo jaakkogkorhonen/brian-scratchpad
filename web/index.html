@@ -40,6 +40,7 @@
         <button class="nav-item" data-view="correction"><span class="nav-icon">↗</span> Asiakastiedon tarkistus</button>
         <button class="nav-item" data-view="hours"><span class="nav-icon">◴</span> Tuntikirjaukset</button>
         <button class="nav-item" data-action="end-day"><span class="nav-icon">☾</span> Päivän päättäminen</button>
+        <button class="nav-item" data-view="connections"><span class="nav-icon">⇄</span> Yhteydet</button>
       </nav>
       <div class="sidebar-bottom"><span class="sync-dot" id="connection-dot"></span><span id="connection-label">Yhdistetään työtilaan…</span><button class="icon-button" id="refresh-button" title="Päivitä kirjaukset" aria-label="Päivitä kirjaukset">↻</button></div>
     </aside>
@@ -50,6 +51,22 @@
 
       <p class="work-result" id="draft-status" role="status"></p>
       <section class="view" id="view-workspace" hidden></section>
+      <section class="view" id="view-connections" hidden>
+        <p class="eyebrow">OMA TYÖTILA</p>
+        <h1>Yhteydet</h1>
+        <p class="lede">Voit työskennellä myös ilman yhteyksiä. Kirjautuminen avautuu selaimessa ja tiedot haetaan vasta omasta pyynnöstäsi.</p>
+        <section class="panel">
+          <h2>Google Kalenteri</h2>
+          <p>Yhdistä työtilisi kalenteri lukua varten. Valitse sitten Aamudailyssa Päivitä kalenteri.</p>
+          <button class="button secondary" data-connect="google">Yhdistä Google Kalenteri</button>
+        </section>
+        <section class="panel">
+          <h2>Odoo · testiympäristö</h2>
+          <p>Valitse kirjautumisen jälkeen Tuntikirjauksissa Päivitä projektit ja tehtävät. Tunnit säilyvät luonnoksina, kunnes lähetät ne erikseen.</p>
+          <button class="button secondary" data-connect="odoo">Kirjaudu Odoohon</button>
+        </section>
+        <p role="status" id="login-result"></p>
+      </section>
       <section class="view" id="view-hours" hidden></section>
       <section class="view" id="view-home">
         <div class="page-heading"><div><p class="eyebrow" id="greeting">OMA TYÖTILA</p><h1 id="home-title">Hyvää huomenta</h1><p class="lede" id="home-subtitle">Avaa keskeneräinen työ ja jatka siitä, mihin jäit.</p></div><div><button class="button secondary" data-action="start-day">Aamudaily</button><label class="button secondary" for="brian-json-file">Tuo Brianin tietoja</label><input id="brian-json-file" type="file" accept=".json,application/json" hidden></div></div>

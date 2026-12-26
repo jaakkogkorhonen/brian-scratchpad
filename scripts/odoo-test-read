@@ -1,17 +1,29 @@
 #!/usr/bin/env python3
-"""Read a small, targeted Odoo project/task view through Codex app-server."""
+"""Read Odoo through its MCP gateway using an app-owned OAuth session."""
 
 from __future__ import annotations
 
 import json
-import re
-import shutil
-import subprocess
+import base64
+import hashlib
+import http.server
+import os
+import secrets
+import time
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
 import sys
+from pathlib import Path
 from typing import Any
 
 
-SERVER = "odoo_hosted"
+ENDPOINT = "https://gateway.test.gcp.gapps.fi/servers/odoo"
+CLIENT_ID = os.environ.get("SCRATCHPAD_ODOO_CLIENT_ID", "codex")
+CALLBACK_PORT = int(os.environ.get("SCRATCHPAD_ODOO_CALLBACK_PORT", "8765"))
+OAUTH_ISSUER = "https://gateway.test.gcp.gapps.fi"
 PAGE_SIZE = 50
 
 
@@ -19,110 +31,199 @@ class HelperError(Exception):
     pass
 
 
-def config_args() -> list[str]:
-    # One TOML inline table keeps the test-only hosted entry out of config.toml.
-    value = (
-        'mcp_servers.odoo_hosted={url="https://gateway.test.gcp.gapps.fi/servers/odoo",'
-        'scopes=["mcp"],startup_timeout_sec=60,tool_timeout_sec=90,'
-        'oauth={client_id="codex",callback_port=8765,'
-        'callback_url="http://127.0.0.1:8765/callback"}}'
-    )
-    return ["-c", value]
+def token_path() -> Path:
+    root = os.environ.get("XDG_STATE_HOME")
+    if not root:
+        root = str(Path.home() / ".local" / "state")
+    return Path(root) / "brian-scratchpad" / "odoo-oauth.json"
+
+
+def load_tokens() -> dict[str, Any]:
+    try:
+        data = json.loads(token_path().read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("access_token"), str):
+            return {}
+        return data
+    except (OSError, ValueError):
+        return {}
+
+
+def save_tokens(data: dict[str, Any]) -> None:
+    path = token_path()
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
+        json.dump(data, f)
+    os.replace(f.name, path)
+
+
+def http_json(url: str, *, method: str = "GET", headers: dict[str, str] | None = None,
+              body: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, str]]:
+    raw = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=raw, headers=headers or {}, method=method)
+    try:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, response_headers, newurl):
+                return None
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=90) as response:
+            content = response.read()
+            response_headers = {k.lower(): v for k, v in response.headers.items()}
+            if response_headers.get("content-type", "").startswith("text/event-stream"):
+                payloads = [line[5:].strip() for line in content.decode("utf-8", "replace").splitlines()
+                            if line.startswith("data:")]
+                return (json.loads(payloads[-1]) if payloads else {}, response_headers)
+            return (json.loads(content) if content else {}, response_headers)
+    except urllib.error.HTTPError as exc:
+        exc.read(2048)
+        raise HelperError(f"Odoo gateway HTTP {exc.code}") from None
+
+
+def oauth_metadata() -> tuple[str, dict[str, Any]]:
+    candidates = ["https://gateway.test.gcp.gapps.fi/.well-known/oauth-protected-resource/servers/odoo"]
+    resource_meta: dict[str, Any] = {}
+    for url in dict.fromkeys(candidates):
+        try:
+            resource_meta, _ = http_json(url)
+            if isinstance(resource_meta.get("authorization_servers"), list):
+                break
+        except HelperError:
+            continue
+    if resource_meta.get("authorization_servers") != [OAUTH_ISSUER]:
+        raise HelperError("Odoo OAuth issuer did not match the pinned gateway")
+    return OAUTH_ISSUER, {"authorization_endpoint": OAUTH_ISSUER + "/authorize",
+                          "token_endpoint": OAUTH_ISSUER + "/token"}
+
+
+def token_request(url: str, fields: dict[str, str]) -> dict[str, Any]:
+    if url != OAUTH_ISSUER + "/token":
+        raise HelperError("Odoo OAuth token endpoint must use HTTPS")
+    data = urllib.parse.urlencode(fields).encode()
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, response_headers, newurl):
+                return None
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
+            result = json.loads(response.read())
+    except Exception:
+        raise HelperError("Odoo OAuth token request failed") from None
+    if not isinstance(result, dict) or not isinstance(result.get("access_token"), str):
+        raise HelperError("Odoo OAuth token response invalid")
+    result["expires_at"] = int(time.time()) + int(result.get("expires_in", 3600))
+    if fields.get("grant_type") == "refresh_token" and "refresh_token" not in result:
+        result["refresh_token"] = fields["refresh_token"]
+    save_tokens(result)
+    return result
 
 
 def login() -> int:
-    codex = shutil.which("codex")
-    if not codex:
-        raise HelperError("codex executable not found")
-    # Explicit opt-in only. Normal read mode never runs an OAuth login.
-    result = subprocess.run(
-        [codex, "mcp", "login", SERVER, *config_args()], check=False
-    )
-    return result.returncode
+    _, meta = oauth_metadata()
+    redirect = f"http://127.0.0.1:{CALLBACK_PORT}/callback"
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    state = secrets.token_urlsafe(24)
+    received: dict[str, str] = {}
+    class Callback(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path != "/callback":
+                self.send_error(404)
+                return
+            query = urllib.parse.parse_qs(parsed.query)
+            if query.get("state", [""])[0] == state:
+                received.update({k: v[0] for k, v in query.items() if v})
+            if not received:
+                self.send_error(400)
+                return
+            try:
+                if "code" in received and "error" not in received:
+                    token_request(meta["token_endpoint"], {"grant_type":"authorization_code", "client_id":CLIENT_ID,
+                        "code":received["code"], "redirect_uri":redirect, "code_verifier":verifier,
+                        "resource":ENDPOINT})
+                    received["saved_ok"] = True
+            except (HelperError, OSError):
+                pass
+            ok = received.get("saved_ok") is True
+            self.send_response(200 if ok else 400)
+            self.send_header("Content-Type","text/html; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.end_headers()
+            self.wfile.write(b"<title>Scratchpad</title><script>history.replaceState(null, '', '/callback')</script>")
+            self.wfile.write(("Odoo-yhteys on valmis. Palaa Muistilehtiöön." if ok else "Kirjautuminen epäonnistui. Palaa Muistilehtiöön.").encode())
+        def log_message(self, *_): pass
+    try:
+        server = http.server.HTTPServer(("127.0.0.1", CALLBACK_PORT), Callback)
+    except OSError:
+        raise HelperError("Odoo login callback port is unavailable") from None
+    params = {"response_type":"code", "client_id":CLIENT_ID, "redirect_uri":redirect,
+              "code_challenge":challenge, "code_challenge_method":"S256", "state":state,
+              "resource":ENDPOINT, "scope":"mcp"}
+    url = meta["authorization_endpoint"] + "?" + urllib.parse.urlencode(params)
+    print("Opening the Odoo sign-in page in your browser.", file=sys.stderr)
+    server.timeout = 1
+    if os.environ.get("SCRATCHPAD_LOGIN_IN_TAB") == "1":
+        print(url, flush=True)
+    else:
+        webbrowser.open(url)
+    deadline = time.monotonic() + 180
+    try:
+        while not received and time.monotonic() < deadline:
+            server.handle_request()
+    finally:
+        server.server_close()
+    if received.get("saved_ok") is not True:
+        raise HelperError("Odoo OAuth login was not completed")
+    print("Odoo sign-in saved for this Scratchpad user.", file=sys.stderr)
+    return 0
 
 
 class AppServer:
     def __init__(self) -> None:
-        codex = shutil.which("codex")
-        if not codex:
-            raise HelperError("codex executable not found")
-        self.proc = subprocess.Popen(
-            [codex, "app-server", "--stdio", *config_args()],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            encoding="utf-8",
-            bufsize=1,
-        )
-        self.next_id = 1
+        self.tokens = load_tokens()
+        if not self.tokens:
+            raise HelperError("Odoo sign-in required; run --login")
+        self.session = None
+        self.req_id = 0
+        self.server = ENDPOINT
+        _, self.meta = oauth_metadata()
+        self._refresh()
 
     def close(self) -> None:
-        if self.proc.poll() is None:
-            self.proc.terminate()
-            try:
-                self.proc.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
-                self.proc.wait(timeout=2)
+        return
 
-    def request(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
-        if self.proc.stdin is None or self.proc.stdout is None:
-            raise HelperError("app-server stdio unavailable")
-        request_id = self.next_id
-        self.next_id += 1
-        self.proc.stdin.write(
-            json.dumps(
-                {"jsonrpc": "2.0", "id": request_id, "method": method, "params": params},
-                separators=(",", ":"),
-            )
-            + "\n"
-        )
-        self.proc.stdin.flush()
-        while True:
-            line = self.proc.stdout.readline()
-            if not line:
-                raise HelperError("app-server exited before replying")
-            try:
-                message = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if message.get("id") != request_id:
-                continue
-            if "error" in message:
-                # Do not expose server or Odoo response text in helper diagnostics.
-                status = re.search(r"\b(401|403)\b", json.dumps(message["error"]))
-                if status:
-                    raise HelperError(f"Odoo hosted access denied (HTTP {status.group(1)})")
-                raise HelperError(f"app-server request failed: {method}")
-            result = message.get("result")
-            if not isinstance(result, dict):
-                raise HelperError("app-server returned an invalid response")
-            return result
+    def _refresh(self) -> None:
+        if self.tokens.get("expires_at", 0) > time.time() + 30:
+            return
+        refresh = self.tokens.get("refresh_token")
+        if not refresh:
+            raise HelperError("Odoo sign-in expired; run --login")
+        self.tokens = token_request(self.meta["token_endpoint"], {"grant_type":"refresh_token",
+            "client_id":CLIENT_ID, "refresh_token":refresh, "resource":ENDPOINT})
 
     def start(self) -> str:
-        self.request(
-            "initialize",
-            {"clientInfo": {"name": "odoo-test-read", "version": "1.0"}},
-        )
-        if self.proc.stdin is None:
-            raise HelperError("app-server stdio unavailable")
-        self.proc.stdin.write(
-            json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n"
-        )
-        self.proc.stdin.flush()
-        response = self.request("thread/start", {"ephemeral": True})
-        thread = response.get("thread")
-        thread_id = thread.get("id") if isinstance(thread, dict) else None
-        if not isinstance(thread_id, str) or not thread_id:
-            raise HelperError("app-server did not start an ephemeral thread")
-        return thread_id
+        self._rpc("initialize", {"protocolVersion":"2025-03-26", "capabilities":{},
+                                  "clientInfo":{"name":"brian-scratchpad","version":"1.0"}})
+        self._rpc("notifications/initialized", {})
+        return "mcp"
+
+    def _rpc(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        self.req_id += 1
+        message = {"jsonrpc":"2.0", "id":self.req_id, "method":method, "params":params}
+        if method.startswith("notifications/"):
+            del message["id"]
+        self._refresh()
+        headers = {"Authorization":"Bearer " + self.tokens["access_token"], "Content-Type":"application/json",
+                   "Accept":"application/json, text/event-stream"}
+        if self.session: headers["Mcp-Session-Id"] = self.session
+        response, response_headers = http_json(self.server, method="POST", headers=headers, body=message)
+        self.session = response_headers.get("mcp-session-id", self.session)
+        if not isinstance(response, dict): raise HelperError("Odoo MCP returned an invalid response")
+        if "error" in response:
+            raise HelperError("Odoo MCP request failed")
+        return response
 
     def call(self, thread_id: str, tool: str, arguments: dict[str, Any]) -> Any:
-        result = self.request(
-            "mcpServer/tool/call",
-            {"server": SERVER, "threadId": thread_id, "tool": tool, "arguments": arguments},
-        )
+        result = self._rpc("tools/call", {"name":tool, "arguments":arguments})
+        result = result.get("result", {})
         if result.get("isError") is True:
             raise HelperError("Odoo MCP call failed")
         if "structuredContent" in result and result["structuredContent"] is not None:

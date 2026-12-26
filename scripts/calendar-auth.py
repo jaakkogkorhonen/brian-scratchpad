@@ -11,6 +11,34 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 SCOPE = 'https://www.googleapis.com/auth/calendar.events.readonly'
 ROOT = Path(os.environ.get('SCRATCHPAD_GOOGLE_CONFIG', Path.home()/'.config/brian-scratchpad/google'))
 FILE = ROOT/'calendar-user.json'
+CLIENT_FILE = ROOT/'calendar-client.json'
+AUTH_URI = 'https://accounts.google.com/o/oauth2/auth'
+TOKEN_URI = 'https://oauth2.googleapis.com/token'
+
+
+def load_client_config(source=None):
+    if source is not None:
+        return json.loads(Path(source).read_text())
+    if CLIENT_FILE.exists():
+        return json.loads(CLIENT_FILE.read_text())
+    # Older installs stored these client fields in the authorized-user token.
+    # Build the installed-app config in memory so reconnect can use its own client.
+    user = json.loads(FILE.read_text())
+    return {'installed': {
+        'client_id': user['client_id'],
+        'client_secret': user['client_secret'],
+        'auth_uri': AUTH_URI,
+        'token_uri': TOKEN_URI,
+        'redirect_uris': ['http://localhost'],
+    }}
+
+
+def store_client_config(config):
+    ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w', dir=ROOT, delete=False) as fp:
+        json.dump(config, fp)
+        os.chmod(fp.name, 0o600)
+    os.replace(fp.name, CLIENT_FILE)
 
 
 def store(credentials):
@@ -24,10 +52,11 @@ def store(credentials):
 
 def main():
     os.umask(0o077)
-    if len(sys.argv)==3 and sys.argv[1]=='connect':
-        config = json.loads(Path(sys.argv[2]).read_text())
+    if len(sys.argv) in (2, 3) and sys.argv[1]=='connect':
+        explicit_client = len(sys.argv) == 3
+        config = load_client_config(sys.argv[2] if explicit_client else None)
         installed = config['installed']
-        if installed['auth_uri'] != 'https://accounts.google.com/o/oauth2/auth' or installed['token_uri'] != 'https://oauth2.googleapis.com/token':
+        if installed['auth_uri'] != AUTH_URI or installed['token_uri'] != TOKEN_URI:
             raise ValueError('Unexpected OAuth endpoint')
         flow = InstalledAppFlow.from_client_config(config, scopes=[SCOPE], autogenerate_code_verifier=True)
         credentials = flow.run_local_server(
@@ -37,6 +66,8 @@ def main():
         if set(credentials.granted_scopes or credentials.scopes or []) != {SCOPE}:
             raise ValueError('Unexpected scopes')
         store(credentials)
+        if explicit_client:
+            store_client_config(config)
         print('Kalenterin lukuvaltuutus tallennettu.')
     elif len(sys.argv)==2 and sys.argv[1]=='token':
         if sys.stdout.isatty():

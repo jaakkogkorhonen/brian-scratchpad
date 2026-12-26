@@ -1,3 +1,4 @@
 #!/bin/sh
 set -eu
-exec "$HOME/.config/brian-scratchpad/calendar-runtime/bin/python" -I "$(dirname "$0")/calendar-auth.py" token
+PYTHON=${SCRATCHPAD_CALENDAR_PYTHON:-"$HOME/.config/brian-scratchpad/calendar-runtime/bin/python"}
+exec "$PYTHON" -I "$(dirname "$0")/calendar-auth.py" token

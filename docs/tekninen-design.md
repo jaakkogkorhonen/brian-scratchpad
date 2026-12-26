@@ -1,5 +1,13 @@
 # Scratchpadin tekninen suunnitelma
 
+## Itsenäiset yhteydet
+
+Käynnistin valitsee paikalliset apurit. `POST /api/connections/google` käynnistää Google-tilin valinnan tapahtumien lukuoikeudella. `POST /api/connections/odoo` käynnistää kertakäyttöisen paluupalvelun ja palauttaa kirjautumislinkin samaan Chrome-profiiliin. Molemmat vaativat paikallisen istunnon otsakkeen. Käyttö- ja päivitystunnukset pysyvät apureilla. [Tallennus](tallennus.md) kuvaa profiilirajat.
+
+Odoo-apuri tarkistaa resurssin valtuutuspalvelimen ja käyttää OAuth-koodivirtaa, PKCE S256 -tarkistusta ja satunnaista tilatunnistetta. Testiyhdyskäytävän rekisteröity julkinen asiakastunniste on `codex`. Se on palvelun rekisteröintinimi. Apuri ei käynnistä Codexia eikä lue sen asetuksia tai tunnuksia. Oma rekisteröinti voidaan valita muuttujilla `SCRATCHPAD_ODOO_CLIENT_ID` ja `SCRATCHPAD_ODOO_CALLBACK_PORT`, kun vastaava paluuosoite on rekisteröity.
+
+Luku ja erillinen kirjaus käyttävät saman käyttäjän suoraa MCP-yhteyttä osoitteeseen `https://gateway.test.gcp.gapps.fi/servers/odoo`. Aamudaily ja täsmäytys toimivat paikallisesti. Lähteen päivitys käynnistyy käyttäjän pyynnöstä. Valtuutuksen vanheneminen ei käynnistä uutta selainkirjautumista taustalla.
+
 ## Yhteinen paikallinen tuntirivi
 
 [Tuntikirjausten käyttäjäpolku](polut/tuntikirjaukset.md) käyttää samaa `workspace_records`-taulun `hours`-riviä alkaen tapaamisesta tai käsin tehdystä luonnoksesta aina mahdolliseen Odoo-kuittaukseen. Muutos säilyttää tunnisteen ja tallentaa uuden version historiaan. Kuittaus liittyy tiettyyn versioon.
@@ -103,7 +111,7 @@ Yhteyskatkossa pysyvä paikallinen jono säilyttää julkaisemattoman työn. Ind
 
 ## Tuntikirjausten kohde 1.1.2027 alkaen
 
-Odoo on toteutuneiden tuntien kirjauspaikka. SQLite säilyttää luonnokset. [Odoo MCP](https://github.com/Gapps-Oy/gapps-odoo-mcp#timesheets) ei edellytä Briania. Selainversion **Täsmäytä Odoon testitietoihin** -toiminto on rajattu testikäyttöön: paikallinen palvelin kutsuu `scripts/odoo-test-read`-apuohjelmaa, joka avaa erillisen Codex app-server -istunnon ja väliaikaisen `odoo_hosted` MCP-asetuksen osoitteeseen `https://gateway.test.gcp.gapps.fi/servers/odoo`. Apuohjelma tarkistaa profiilin ja ominaisuudet, hakee projektit asiakkaan nimellä sekä hakee projektien avoimet tehtävät. Profiilia ja ominaisuuksia ei palauteta selaimelle. Työkalu tekee vain lukuoperaatioita.
+Odoo on toteutuneiden tuntien kirjauspaikka. SQLite säilyttää luonnokset. [Odoo MCP](https://github.com/Gapps-Oy/gapps-odoo-mcp#timesheets) ei edellytä Briania. [Yhteydet](polut/yhteydet.md) käyttää itsenäisiä apureita. Vanha päivätekstin täsmäytyskuvaus alla on historiallinen. Nykyinen kuukausitäsmäytys lukee SQLitestä.
 
 Täsmäytys vaatii asiakkaan ja tehtävän sisältävän työotsikon muodossa `Asiakas · Tehtävä`. Pelkkä kuvaus tai yleinen sisäinen työ jätetään haun ulkopuolelle. Projekti hyväksytään vain yksiselitteisellä asiakasnimiosumalla ja tehtävä vain yksiselitteisellä avoimen tehtävän nimiosumalla. Ehdotus merkitään `alustava odoo_test` ja lisätään luonnokseen uutena rivinä. Aiemmat ehdotusrivit muodostetaan uudelleen. Muut rivit, käyttäjän tunnisteet ja minuutit säilyvät. Täsmäytys ei hae päivän olemassa olevia tuntikirjauksia, esikatsele erää eikä luo tuntikirjauksia. Testiyhdyskäytävän onnistunutta live-käyttöä ei ole vielä todennettu. Tavallisen täsmäytyksen epäonnistuessa sovellus näyttää virheen. OAuth-kirjautuminen on erillinen, käyttäjän käynnistämä `scripts/odoo-test-read --login`. Normaali luku ei kirjaudu automaattisesti.
 
