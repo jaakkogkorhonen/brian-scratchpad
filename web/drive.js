@@ -31,7 +31,7 @@
     }
     return rows;
   }
-  function createDrive(root, api) {
+  function createDrive(root, api, initialID) {
     let files = [],
       current = null,
       versions = [],
@@ -493,7 +493,8 @@
         status(txt(e.message || "Toimintoa ei voitu tehdä."), true);
       }
     }
-    void list("list");
+    if (initialID) void open({ id: initialID });
+    else void list("list");
     return {
       list,
       open,
@@ -503,8 +504,9 @@
     };
   }
   const instances = new WeakMap();
-  global.renderDrive = (root, api) => {
-    if (!instances.has(root)) instances.set(root, createDrive(root, api));
+  global.renderDrive = (root, api, initialID) => {
+    if (!instances.has(root)) instances.set(root, createDrive(root, api, initialID));
+    else if (initialID) void instances.get(root).open({ id: initialID });
     return instances.get(root);
   };
   if (typeof module !== "undefined")

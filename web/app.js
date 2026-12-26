@@ -100,12 +100,12 @@
   const asDate = (item) => item.updated ? new Date(item.updated) : new Date(0);
   const formatDate = (value) => value ? new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : 'Ei vielä tallennettu';
   const kindLabel = (kind) => ({ topic:'PUHEEKSI', mine:'OMA LUPAUS', theirs:'KOLLEGAN LUPAUS', task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
-  function showView(name) {
+  function showView(name, driveID) {
     state.view = name;
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
     if(name==='catchup')catchup.render();
-    if(name==='drive')window.renderDrive($('#view-drive'),api);
+    if(name==='drive')window.renderDrive($('#view-drive'),api,driveID);
     if(name==='hours')window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));
     const labels = {drive:'Oma Drive', connections:'Yhteydet', workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
@@ -331,5 +331,12 @@
       if(state.view==='hours')window.renderHours($('#view-hours'),api);
     } catch {$('#draft-status').textContent='Luonnoksia ei saatu avattua. Lataa sivu uudelleen.';} finally {$('.app-shell').inert=false;}
   }
-  start();
+  function openDriveLink() {
+    const match = /^#drive\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);
+    if (match) showView('drive', match[1]);
+  }
+  start().then(() => {
+    openDriveLink();
+    window.addEventListener('hashchange', openDriveLink);
+  });
 })();

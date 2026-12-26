@@ -74,6 +74,14 @@ test("Drive mount lists local files without refreshing the remote source", async
     assert.equal(first, second);
     await new Promise((resolve) => setImmediate(resolve));
     assert.deepEqual(calls, ["list"]);
+
+    const requests = [];
+    global.renderDrive(new Node("root"), async (_path, options) => {
+      requests.push(JSON.parse(options.body));
+      return { file: { id: "doc-3", name: "Doc" }, draft: "v3" };
+    }, "doc-3");
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(requests.map(({action, id}) => [action, id]), [["open", "doc-3"]]);
   } finally {
     global.document = originalDocument;
   }
