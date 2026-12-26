@@ -177,6 +177,14 @@
         const result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
         if(current===generation) {
           renderData(result || {}, 'refresh');
+          if (window.scratchpadLocal && !ctx.manualDate && ctx.canSwitch?.()) {
+            const today = new Intl.DateTimeFormat('sv-SE').format(new Date());
+            const next = await ctx.api('/api/workday?date='+today);
+            if (next.date!==selectedDate && ctx.canSwitch() && current===generation) {
+              await ctx.api('/api/calendar/refresh?date='+next.date, {method:'POST',body:'{}'});
+              if (ctx.canSwitch() && current===generation) ctx.changeDate('');
+            }
+          }
         }
       } catch (error) {
         if(current!==generation)return;

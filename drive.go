@@ -58,7 +58,13 @@ type driveVersion struct {
 	Kind    string   `json:"kind"`
 	Names   []string `json:"names"`
 }
+type driveReceipt struct {
+	Version  string `json:"version"`
+	Base     string `json:"base"`
+	Revision int    `json:"revision"`
+}
 type driveDoc struct {
+	Receipt  *driveReceipt  `json:"receipt,omitempty"`
 	File     driveFile      `json:"file"`
 	Text     string         `json:"text"`
 	Draft    *string        `json:"draft"`
@@ -97,6 +103,9 @@ func driveGoogle(ctx context.Context, in map[string]string) (driveReply, error) 
 	path := os.Getenv("SCRATCHPAD_DRIVE_HELPER")
 	if !filepath.IsAbs(path) {
 		return out, driveAccessErr
+	}
+	if access := googleAccess(ctx); access != "" {
+		in["browser_access"] = access
 	}
 	b, _ := json.Marshal(in)
 	cmd := exec.CommandContext(ctx, path)
@@ -209,6 +218,12 @@ func (d *driveStore) open(id string) (driveDoc, error) {
 		return x, err
 	}
 	x.File.Dirty = x.Draft != nil
+	var receipt driveReceipt
+	if err = d.db.QueryRow("SELECT verified,base,revision FROM drive_publications WHERE id=? AND verified IS NOT NULL AND verified<>'' ORDER BY rowid DESC LIMIT 1", id).Scan(&receipt.Version, &receipt.Base, &receipt.Revision); err == nil {
+		x.Receipt = &receipt
+	} else if err != sql.ErrNoRows {
+		return x, err
+	}
 	rows, err := d.db.Query("SELECT sha,version,created,kind,names FROM drive_versions WHERE id=? ORDER BY rowid DESC", id)
 	if err != nil {
 		return x, err

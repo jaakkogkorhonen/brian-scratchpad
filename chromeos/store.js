@@ -1,3 +1,4 @@
+import { createDay } from "./day.js";
 export const workspaceSchema = `CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
 CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS item_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
@@ -8,7 +9,8 @@ CREATE TABLE IF NOT EXISTS workspace_entities(kind TEXT NOT NULL,name TEXT NOT N
 CREATE TABLE IF NOT EXISTS workspace_links(record_id TEXT NOT NULL,field TEXT NOT NULL,entity_kind TEXT NOT NULL,entity_name TEXT NOT NULL,PRIMARY KEY(record_id,field));
 CREATE TABLE IF NOT EXISTS daily_state(date TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
-CREATE TABLE IF NOT EXISTS user_settings(profile TEXT PRIMARY KEY,gitea_repo TEXT NOT NULL DEFAULT '');`;
+CREATE TABLE IF NOT EXISTS user_settings(profile TEXT PRIMARY KEY,gitea_repo TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS local_cache(key TEXT PRIMARY KEY,data TEXT NOT NULL CHECK(json_valid(data)));`;
 const json = (value) => JSON.stringify(value);
 const fail = (status, message, data = undefined) => ({
   status,
@@ -59,7 +61,11 @@ export function createStore(db) {
     due: x.due,
   });
   const readItems = () =>
-    rows("SELECT * FROM items ORDER BY updated DESC,id").map(itemFrom);
+    rows("SELECT * FROM items ORDER BY updated DESC,id").map((row) => {
+      const item = itemFrom(row);
+      const extra = rows("SELECT data FROM local_cache WHERE key=?", [`catchup:item:${item.id}`])[0];
+      return extra ? { ...item, ...JSON.parse(extra.data) } : item;
+    });
   const workspaceSelect = `SELECT r.*,coalesce(p.status,'open') status,coalesce(p.due,'') due,coalesce(p.question,'') question FROM workspace_records r LEFT JOIN workspace_progress p ON p.record_id=r.id ORDER BY r.updated DESC,r.id`;
   const readWorkspace = () =>
     rows(workspaceSelect).map((r) => ({
@@ -99,7 +105,8 @@ export function createStore(db) {
     return (
       weekday !== 0 &&
       weekday !== 6 &&
-      !rows("SELECT day FROM holidays WHERE day=?", [day]).length
+      !rows("SELECT day FROM holidays WHERE day=?", [day]).length &&
+      !rows("SELECT 1 FROM local_cache, json_each(local_cache.data) d WHERE local_cache.key='nonworking' AND d.key=? AND d.value=1", [day]).length
     );
   };
   const seekWorkday = (start, step) => {
@@ -141,6 +148,9 @@ export function createStore(db) {
       (!validDate(x.due) && x.due !== "")
     )
       return fail(400, "invalid item");
+    if (x.answer !== undefined && typeof x.answer !== "string") return fail(400, "invalid answer");
+    if (x.asked !== undefined && typeof x.asked !== "string") return fail(400, "invalid asked time");
+    if (x.depends !== undefined && (!Array.isArray(x.depends) || x.depends.some((value) => typeof value !== "string"))) return fail(400, "invalid dependencies");
     const old = x.id ? rows("SELECT * FROM items WHERE id=?", [x.id])[0] : null;
     if (x.id && (!old || old.version !== x.version))
       return fail(409, "version conflict");
@@ -150,6 +160,16 @@ export function createStore(db) {
       x.version = 1;
     } else x.version++;
     x.updated = now();
+    const previousExtra = x.id ? rows("SELECT data FROM local_cache WHERE key=?", [`catchup:item:${x.id}`])[0] : null;
+    const previous = previousExtra ? JSON.parse(previousExtra.data) : {};
+    const catchupExtra = {
+      answer: x.answer ?? previous.answer ?? "",
+      asked: x.asked ?? previous.asked ?? "",
+      depends: x.depends ?? previous.depends ?? [],
+    };
+    if (x.kind === "waiting" && !catchupExtra.asked)
+      catchupExtra.asked = x.updated;
+    Object.assign(x, catchupExtra);
     const vals = [
       x.id,
       x.title,
@@ -178,6 +198,9 @@ export function createStore(db) {
         x.version,
         x.updated,
         json(x),
+      ]);
+      run("INSERT INTO local_cache VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data", [
+        `catchup:item:${x.id}`, json(catchupExtra),
       ]);
     });
     return ok(x);
@@ -326,9 +349,27 @@ export function createStore(db) {
           : "open",
     });
   }
+  const day = createDay(db);
   const route = (path, options = {}) => {
     const method = (options.method || "GET").toUpperCase(),
       body = options.body;
+    const key = path.match(/^\/local\/cache\/([a-zA-Z0-9_.:%@-]{1,512})$/)?.[1];
+    if (key) {
+      if (method === "GET") {
+        const row = rows("SELECT data FROM local_cache WHERE key=?", [key])[0];
+        return ok(row ? JSON.parse(row.data) : null);
+      }
+      if (method === "POST") {
+        let value;
+        try { value = JSON.parse(body); } catch { return fail(400,"Virheellinen sisältö."); }
+        if (value === null) run("DELETE FROM local_cache WHERE key=?", [key]);
+        else run("INSERT INTO local_cache VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data", [key,body]);
+        return ok(value);
+      }
+      return fail(405,"Tuntematon toiminto.");
+    }
+    const dayResult = day(path, options);
+    if (dayResult !== undefined) return dayResult;
     if (path === "/api/state" && method === "GET") {
       const taskTable =
         rows(
@@ -399,7 +440,7 @@ export function createStore(db) {
     }
     if (path.startsWith("/api/daily")) {
       const u = new URL(path, "https://scratchpad.invalid"),
-        date = u.searchParams.get("date");
+        date = u.searchParams.get("date") || (method === "POST" ? JSON.parse(body || "{}").date : "");
       if (!validDate(date || "")) return fail(400, "invalid date");
       const stored = rows("SELECT version,data FROM daily_state WHERE date=?", [
         date,

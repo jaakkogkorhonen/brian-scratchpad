@@ -128,7 +128,10 @@ def login():
 
 
 class Client:
-    def __init__(self):
+    def __init__(self, browser_access=None):
+        if browser_access:
+            self.token = {'access_token': browser_access, 'expires_at': float('inf')}
+            return
         if not TOKEN_FILE.exists():
             raise DriveError('Google Drive sign-in required; run drive --login')
         self.client = load_client()
@@ -358,7 +361,7 @@ def main():
         raise DriveError('usage: drive [--login]')
     request = json.load(sys.stdin)
     if not isinstance(request, dict): raise DriveError('request must be a JSON object')
-    client = Client()
+    client = Client(request.pop('browser_access', None)) if 'browser_access' in request else Client()
     action = request.get('action')
     if request.get('account') is not None and request['account'].casefold() != client.account().casefold():
         raise DriveError('request account mismatch')

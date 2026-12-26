@@ -56,6 +56,9 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const shell = await cache.match(new URL('index.html', self.registration.scope).href);
+      if (shell?.redirected) return new Response(shell.body, {
+        headers: shell.headers, status: shell.status, statusText: shell.statusText
+      });
       if (shell) return shell;
       return fetch(request);
     })());

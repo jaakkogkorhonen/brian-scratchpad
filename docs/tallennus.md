@@ -1,6 +1,6 @@
 # Tallennus ja palautus
 
-[ChromeOS-version varmistus ja palautus](chromeos.md#päivitä-ja-siirrä-työtila) tehdään selaimen omasta työtilasta tyhjään Chrome-profiiliin. Selainversion tiedostomuoto on erillinen Mac-palvelun tietokannasta.
+[ChromeOS-version työpäivä ja yhteydet](chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Ulkoiset haut ja arkistointi tarvitsevat erikseen käynnistetyn käyttäjäkohtaisen sovittimen. Koe tehtiin Macin Chromessa. Chromebookin laitekoe on avoin.
 
 ## Drive-tiedostot
 

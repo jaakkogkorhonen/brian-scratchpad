@@ -156,6 +156,7 @@
     started() {
       started = true;
       if (!owner) return;
+      window.scratchpadConnections.setup(health);
       const panel = document.createElement("dialog");
       panel.className = "local-backup";
       panel.setAttribute("aria-label", "Varmistus ja palautus");

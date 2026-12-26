@@ -2,6 +2,37 @@
 
 **Tila – paikallinen työtila, päivitys ja siirto toiseen Chrome-profiiliin on toteutettu.** Staattisen sovelluspaketin voi rakentaa ja avata selaimessa localhost-osoitteesta tai julkaista HTTPS-alkuperään. Kuori sisältää manifestin, kuvakkeet, version mukaan nimetyn service worker -välimuistin ja SQLite Wasm -työskentelysäikeen. Toteutusta ei ole vielä kokeiltu ChromeOS-laitteella, eikä offline-käyttöä, asennusta, päivitystä tai tietojen palautusta ole todennettu sillä.
 
+## Työpäivä ja yhteydet
+
+1. Avaa **Yhteydet** ja syötä sovittimen näyttämä kertakoodi. Jos palautat vanhan työtilan, palauta se ennen yhdistämistä tyhjään profiiliin.
+2. Päivitä kalenteri erikseen. **Aamudaily** lukee seuraavan työpäivän tiedot paikallisesta SQLitestä. Tarkista haun ajankohta. Viikonloput, tunnetut vapaapäivät ja koko päivän poissaolot vaikuttavat valintaan.
+3. Kirjaa **Kollegan kanssa** -näkymässä puheenaihe tai lupaus. Osallistujan sähköpostiosoite yhdistää asian tapaamisiin. Tarkista päivän päätteeksi aikakriittiset asiat erikseen.
+4. Valitse **Tuntikirjaukset**, kuukausi ja **Hae kuukauden luonnokset ja testiluettelo**. **Päivitä projektit ja tehtävät** lukee odoo_testin luettelon uudelleen. **Täsmäytä paikallisesti** toimii myös ilman yhteyttä. Työn tarkoitus ja laskutettavuus ovat eri tietoja. Projekti voi täsmätä ilman tehtävää. Tunnit säilyvät luonnoksina.
+5. Avaa **Oma Drive**, valitse dokumentti ja **Avaa paikallinen sisältö**. **Hae tiedosto Giteaan** näyttää kohteen ennen arkistointia. Tarkista Gitean tallennusviesti ja Google Docsin viimeisin julkaisukuittaus erikseen. Pelkkä arkistointi ei julkaise muutosta Driveen.
+
+### Käynnistä yhden käyttäjän sovitin Macilla
+
+Käytä omaa Scratchpad-profiilia, johon Google-, Gitea- ja Odoo-yhteydet on jo määritetty. Rakenna repon juuresta tyhjään kohdehakemistoon.
+
+```sh
+node scripts/build-chromeos.mjs "$PWD/../scratchpad-pwa"
+go build -o ../scratchpad-bridge .
+export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
+export SCRATCHPAD_DRIVE_HELPER="$PWD/scripts/drive"
+export SCRATCHPAD_ODOO_TEST_HELPER="$PWD/scripts/odoo-test-read"
+SCRATCHPAD_CHROMEOS_DIR="$PWD/../scratchpad-pwa" SCRATCHPAD_ADDR=127.0.0.1:18842 ../scratchpad-bridge
+```
+
+Avaa http://127.0.0.1:18842/ samalla koneella. Pidä osoite ja portti samoina. Staattinen paketti toimii yksin paikalliseen työhön. Sovitin tarjoaa rajatut lähdereitit samasta alkuperästä ja sitoo työtilan lähdeprofiiliin. Istuntoa ei palauteta varmistuksesta. Valinnainen `SCRATCHPAD_GOOGLE_WEB_CLIENT_ID` edellyttää rekisteröityä selainasiakasta. Selainvaltuutus säilyy muistissa. Kokeessa käytettiin Macin Google-valtuutusta. Chromebookin localhost ei tavoita Macia. Kollegajakoon tarvitaan vielä Chromebookilta saavutettava käyttäjäkohtainen yhteys ja sen laitekoe.
+
+### Vertailu oikealla aineistolla Macin Chromessa
+
+Kalenteripäivityksen jälkeen aamudaily avasi 7.1.2027 ja näytti kahdeksan tapaamista. Puheenaihe näkyi oikean osallistujan tapaamisissa. Päivän päättäminen avattiin jättämällä keskeneräiset asiat avoimiksi.
+
+Tammikuun 45 luonnoksesta 41 sai projektin ja 9 tehtävän. Kaikki 45 projektin ja tehtävän tunnisteparia vastasivat Macin vertailua. Neljä jäi ilman projektia molemmissa. Aluksi aiempien ehdotusten teksti vaikutti hakuun. Täsmäytin erottaa nyt tuotetut merkinnät alkuperäisestä tekstistä hakua varten. Luettelon päivityksen jälkeen Chrome näytti yhdessä ajossa 457 ms täsmäytyksestä näkymän päivittymiseen.
+
+Scratchpadin oma testidokumentti arkistoitiin yksityiseen Giteaan. Näkyviin jäi aiemman julkaisun kuittaus Google Docsin versiolle 12, pohjana 10. Uutta julkaisua ei tehty.
+
 ## Päivitä ja siirrä työtila
 
 1. Valitse **Tarkista päivitykset**. Jos päivitys odottaa, odota luonnoksen tallennuskuittausta. Sulje kaikki saman profiilin Scratchpad-ikkunat ja avaa sovellus samasta osoitteesta. Tarkista **Sovellusversio vahvistettu**. Ensimmäinen versio päivittyy avattaessa ilman erillistä painiketta.
@@ -13,12 +44,12 @@
 
 Edellisen julkaisun työtila avattiin saman paikallisen osoitteen kautta. Ennen päivitystä jätettiin yksi uusi teksti automaattitallennetuksi. Päivityksen jälkeen sen otsikko, havainto ja seuraava teko säilyivät. Uusi erillinen Chrome-profiili näytti samassa osoitteessa nolla kirjausta ennen palautusta. Palautuksen jälkeen tehtävä ja tuntiluonnos viittasivat alkuperäisen muistiinpanon ensimmäiseen versioon. Myös keskeneräisen tekstin kaikki kolme kenttää palautuivat.
 
-Molemmat viennit läpäisivät SQLite-eheystarkistuksen. Kaikkien 11 taulun rivit ja koko tiedoston tavut täsmäsivät. Mukana oli yksi muistiinpano, kaksi jatkokirjausta, yhteensä kolme historiaversiota ja kolme luonnosriviä, joista yksi oli avoin. Kokeessa käytettiin latauslinkkiä. Ulkoisia julkaisukuitteja ei ollut. Nykyinen selainversio ei toteuta ulkoisten kuittien siirtoa. Gitean tiedostot ja palveluiden valtuutukset eivät sisälly varmistukseen.
+Molemmat viennit läpäisivät SQLite-eheystarkistuksen. Kaikkien 11 taulun rivit ja koko tiedoston tavut täsmäsivät. Mukana oli yksi muistiinpano, kaksi jatkokirjausta, yhteensä kolme historiaversiota ja kolme luonnosriviä, joista yksi oli avoin. Kokeessa käytettiin latauslinkkiä. Ulkoisia julkaisukuitteja ei ollut. Versiossa 2 myös paikallinen local_cache-taulu kuuluu varmistukseen. Se voi sisältää työtietoja ja dokumenttien kuittauksia. Gitean tiedostot ja palveluiden valtuutukset eivät sisälly varmistukseen.
 
 ### Tekninen toteutus ja rajat
 
 - Aktivoinnissa säilytetään aiempien versioiden välimuistit, kunnes työtila aukeaa ja sivun versio vastaa aktiivista service workeria. Myöhemmin asennettavaa versiota ei poisteta. Käyttöliittymä ei vaihdu kesken työn.
-- SQLite hyväksyy alkuperäisen numeroimattoman rakenteen ja version 1. Uudempaa rakennetta ei avata kirjoitettavaksi. Epäonnistunut migraatio perutaan. Vanhan sovelluspaketin säilytys ei vielä toteuta automaattista version palautusta.
+- SQLite hyväksyy alkuperäisen numeroimattoman rakenteen sekä versiot 1 ja 2. Uudempaa rakennetta ei avata kirjoitettavaksi. Epäonnistunut migraatio perutaan. Vanhan sovelluspaketin säilytys ei vielä toteuta automaattista version palautusta.
 - Vienti odottaa luonnoskirjoitukset, rakentaa sallitut taulut erilliseen SQLite-kantaan ja lukee tavut takaisin. Palautus tarkistaa rakenteen, version ja eheyden sekä kopioi rivit parametrisoiduilla lisäyksillä yhteen transaktioon. Rivisisältö ja määrät vertaillaan ennen vahvistusta. Käynnistyksen tarkistusrivi jää paikalliseksi.
 - Siirto käsittelee koko varmistuksen muistissa. Suurten aineistojen muistirajaa, Chromebookin hallintakäytäntöjä ja siirtoa natiivin Mac-sovelluksen tietokannasta ei ole todennettu.
 

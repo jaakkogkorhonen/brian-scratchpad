@@ -157,6 +157,38 @@ test("pivot form UUID survives autosave and clearing, control characters fail", 
   }
 });
 
+test("colleague waiting answers, promise status and linked work persist locally", () => {
+  const { api, close } = storeFixture();
+  try {
+    const waiting = {
+      id: "", title: "a@example.com · Odotan vastausta", body: "Vahvista määrä", next: "Odota vastausta",
+      doneWhen: "", source: "catchup", kind: "waiting", shared: "", target: "a@example.com",
+      previous: "", status: "open", updated: "", version: 0, due: "2026-12-28",
+      answer: "", asked: "", depends: ["task-1"],
+    };
+    const saved = api("/api/save", { method: "POST", body: JSON.stringify(waiting) });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(api("/api/state").body.items[0].depends, ["task-1"]);
+    api("/local/cache/calendar:2026-12-28", { method: "POST", body: JSON.stringify({
+      date: "2026-12-28", verifiedAt: "2026-12-25T10:00:00Z", events: [{
+        id: "evt", title: "Suunnittelu", attendees: [{ email: "a@example.com", name: "A" }, { email: "b@example.com", name: "B" }],
+      }],
+    }) });
+    const agenda = api("/api/calendar?date=2026-12-28").body.events[0];
+    assert.deepEqual(agenda.attendees[0].topics, [{ kind: "waiting", body: "Vahvista määrä", due: "2026-12-28" }]);
+    assert.deepEqual(agenda.attendees[1].topics, []);
+    const answered = { ...saved.body, answer: "Määrä vahvistettu", status: "done" };
+    const update = api("/api/save", { method: "POST", body: JSON.stringify(answered) });
+    assert.equal(update.status, 200);
+    assert.equal(update.body.answer, "Määrä vahvistettu");
+    assert.ok(update.body.asked);
+    assert.equal(update.body.status, "done");
+    const promise = { ...waiting, id: "", version: 0, kind: "mine", title: "Lähetä yhteenveto", body: "Lähetän yhteenvedon", depends: [], answer: "", asked: "", status: "open" };
+    assert.equal(api("/api/save", { method: "POST", body: JSON.stringify(promise) }).status, 200);
+    assert.equal(api("/api/state").body.items.some(item => item.kind === "mine"), true);
+  } finally { close(); }
+});
+
 import { openStore } from "../chromeos/schema.js";
 
 test("upgrade preserves a draft, rolls back failures and refuses future schemas", () => {
@@ -178,11 +210,11 @@ test("upgrade preserves a draft, rolls back failures and refuses future schemas"
       sql.includes("quick_check") ? "error" : db.selectValue(sql) }));
     assert.equal(db.selectValue("PRAGMA user_version"), 0);
     const updated = openStore(db);
-    assert.equal(db.selectValue("PRAGMA user_version"), 1);
-    assert.deepEqual(updated("/api/drafts").body, [{ ...draft, version: 1 }]);
-    db.exec("PRAGMA user_version=2");
-    assert.throws(() => openStore(db), /uudemman/);
     assert.equal(db.selectValue("PRAGMA user_version"), 2);
+    assert.deepEqual(updated("/api/drafts").body, [{ ...draft, version: 1 }]);
+    db.exec("PRAGMA user_version=3");
+    assert.throws(() => openStore(db), /uudemman/);
+    assert.equal(db.selectValue("PRAGMA user_version"), 3);
   } finally { native.close(); }
 });
 
@@ -199,4 +231,17 @@ test("Only earlier reviews contribute active minutes", () => {
     assert.deepEqual(api("/api/observations?before=" + date).body, []);
     assert.deepEqual(api("/api/observations?before=2020-01-03").body, [observations]);
   } finally { close(); }
+});
+
+test("day plan saves via UI POST and skips known absences and holidays offline", () => {
+  const {api,close}=storeFixture();
+  try {
+    const post=(path,value)=>api(path,{method:"POST",body:JSON.stringify(value)});
+    post("/local/cache/nonworking",{"2027-01-05":true,"2027-01-06":true});
+    assert.equal(api("/api/workday?date=2027-01-05").body.date,"2027-01-07");
+    const plan={date:"2027-01-07",version:0,data:{morning:{selected:[]}}};
+    assert.equal(post("/api/daily",plan).status,200);
+    assert.deepEqual(api("/api/daily?date=2027-01-07").body.data,plan.data);
+    assert.equal(post("/api/daily",plan).status,409);
+  } finally {close();}
 });

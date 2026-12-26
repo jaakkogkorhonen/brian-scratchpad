@@ -18,6 +18,20 @@ window.localMatchPanel = function (root, picker, api) {
   root.append(actions);
   const run = el('button', 'button secondary', 'Täsmäytä paikallisesti');
   run.type = 'button';
+  if(window.scratchpadLocal) {
+    const loadDrafts=el('button','button secondary','Hae kuukauden luonnokset ja testiluettelo');
+    loadDrafts.type='button';
+    loadDrafts.onclick=async()=>{
+      loadDrafts.disabled=true;
+      try{
+        status.textContent='Haetaan valitun kuukauden lähderivit…';
+        const result=await api('/api/local-import',{method:'POST',body:JSON.stringify({month:month()})});
+        await load();
+        status.textContent='Paikalliseen työtilaan haettu '+result.days+' päivän luonnokset ja '+result.projects+' projektia Odoon testiluettelosta.';
+      } catch(err){status.textContent=err.message;} finally{loadDrafts.disabled=false;}
+    };
+    actions.append(loadDrafts);
+  }
   actions.append(run);
   const refresh = el('button', 'button secondary', 'Päivitä projektit ja tehtävät');
   refresh.type = 'button';
@@ -197,7 +211,7 @@ window.localMatchPanel = function (root, picker, api) {
       const context = [row.project, row.task || taskInfo, row.reason.split('http')[0]]
         .filter(Boolean)
         .join(' · ');
-      const parts = records.filter((h) => h.sourceId === row.recordId && h.kind === 'hours');
+      const parts = records.filter((h) => row.recordId && h.sourceId === row.recordId && h.kind === 'hours');
       if (parts.length) {
         const assigned = parts.reduce((n, h) => n + Number(h.minutes || 0), 0);
         body.append(
@@ -315,17 +329,21 @@ window.localMatchPanel = function (root, picker, api) {
       };
       body.append(controls);
       const pivots = el('div', 'local-match-pivots');
-      const source = () => records.find((r) => r.id === row.recordId) || null;
+      const source = () => records.find((r) => r.id === row.recordId) || (window.scratchpadLocal ? {
+        id:'',date:row.key.slice(6),kind:'hours',title:row.title,project:row.project,task:row.task,
+        sourceId:row.key+':'+row.index,sourceTitle:row.title,sourceVersion:row.version,
+        refs:[...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]
+      } : null);
       const pivot = el('button', 'text-button', 'Avaa tuntirivi työnäkymässä');
       pivot.type = 'button';
       pivot.onclick = () => {
         const s = source();
-        if (s) window.openWorkspace(s, 'edit');
+        if (s) window.openWorkspace(s, s.id?'edit':undefined);
       };
       pivots.append(pivot);
       const split = el('button', 'text-button', 'Tee uusi tuntiluonnos tästä');
       split.type = 'button';
-      split.hidden = !!row.excluded;
+      split.hidden = !!row.excluded || !row.recordId;
       split.onclick = () => {
         const s = source();
         if (s) window.openWorkspace({kind:'hours',date:s.date,title:s.title,customer:s.customer,project:s.project,task:s.task,minutes:0,body:'',sourceId:s.id,sourceTitle:s.title,sourceVersion:s.version,refs:[...(s.refs||[]),...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]});
@@ -374,7 +392,7 @@ window.localMatchPanel = function (root, picker, api) {
     refresh.disabled = true;
     status.textContent = 'Päivitetään projektit ja tehtävät…';
     try {
-      const result = await api('/api/local-catalog', { method: 'POST', body: '{}' });
+      const result = await api('/api/local-catalog', { method: 'POST', body: JSON.stringify(window.scratchpadLocal ? { month: month() } : {}) });
 
       await load();
       status.textContent = 'Luettelo päivitetty. Täsmäytä kuukausi uudelleen.';

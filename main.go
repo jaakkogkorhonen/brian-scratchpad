@@ -147,8 +147,18 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	handler := srv.guard(session.protect(mux))
+	if root := os.Getenv("SCRATCHPAD_CHROMEOS_DIR"); root != "" {
+		if err = installChromeOSBridge(db, mux); err != nil {
+			log.Fatal(err)
+		}
+		handler, err = srv.chromeOSHandler(root, session, mux)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 	fmt.Printf("Scratchpad · %s · http://%s/\nKertakoodi: %s\n", profile.Name, addr, session.code)
-	log.Fatal(http.Serve(listener, srv.guard(session.protect(mux))))
+	log.Fatal(http.Serve(listener, handler))
 }
 
 func (s *Server) guard(next http.Handler) http.Handler {

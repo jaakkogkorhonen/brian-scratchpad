@@ -93,6 +93,7 @@
     const find = add(controls, "button", "Hae", "button primary");
     find.type = "submit";
     btn(controls, "Päivitä luettelo", () => list("refresh"));
+    btn(controls, "Näytä Giteassa arkistoidut tiedostot", () => list("archive-list"));
     controls.addEventListener("submit", (event) => {
       event.preventDefault();
       q = search.value;
@@ -116,6 +117,8 @@
       status(
         action === "refresh"
           ? "Päivitetään tiedostoluetteloa…"
+          : action === "archive-list"
+            ? "Luetaan aiemmin arkistoidut tiedostot…"
           : "Haetaan tiedostoja…",
       );
       try {
@@ -128,7 +131,9 @@
         visibleCount = 50;
         renderList();
         status(
-          result.updated
+          action === "archive-list"
+            ? files.length + (files.length === 1 ? " arkistoitu tiedosto" : " arkistoitua tiedostoa") + " · Gitean paikallinen luettelo"
+            : result.updated
             ? files.length +
                 (files.length === 1 ? " osuma" : " osumaa") +
                 " · Luettelo päivitetty " +
@@ -201,7 +206,7 @@
       if (busy) return;
       try {
         const result = await call("open", { id: file.id });
-        current = result.file || file;
+        current = { ...(result.file || file), receipt: result.receipt };
         versions = result.versions || [];
         savedDraft = result.draft;
         baseVersion = result.baseVersion || "";
@@ -222,6 +227,14 @@
         "Muokkaus on paikallinen luonnos. Tallenna Giteaan tai julkaise Google Docsiin vain erillisellä toiminnolla.",
         "drive-meta",
       );
+      if (current.receipt?.version)
+        add(
+          editor,
+          "p",
+          `Viimeisin Google Docs -julkaisu varmennettiin versioon ${current.receipt.version}` +
+            (current.receipt.base ? ` (pohja ${current.receipt.base})` : "") + ".",
+          "drive-meta",
+        );
       if (
         current.version != null &&
         baseVersion &&
@@ -510,7 +523,12 @@
             : "Tallennetaan…",
       );
       try {
-        const result = await call(action, { id, text, revision });
+        const result = await call(action, {
+          id,
+          text,
+          revision,
+          ...(global.scratchpadLocal && action === "fetch" ? { preserveDraft: savedDraft != null || unsaved.has(id) } : {}),
+        });
         if (
           action === "draft" ||
           action === "save" ||
@@ -523,7 +541,7 @@
           result.versions?.[0]?.kind === "published" &&
           result.draft == null;
         if (recovered && unsaved.get(id) === savedDraft) unsaved.delete(id);
-        current = result.file || current;
+        current = { ...(result.file || current), receipt: result.receipt || current.receipt };
         versions = result.versions || versions;
         savedDraft = result.draft;
         baseVersion = result.baseVersion ?? baseVersion;

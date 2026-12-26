@@ -1,6 +1,7 @@
 import { workspaceSchema } from "./store.js";
-// Version 1 portable snapshots. Keep this table list in lockstep with store.js.
+// Version 2 portable snapshots. Keep this table list in lockstep with store.js.
 const TABLES = {
+  local_cache: ["key", "data"],
   drafts: ["key", "version", "data"],
   items: ["id", "title", "body", "next", "done_when", "source", "kind", "shared", "target", "previous", "status", "updated", "version", "due"],
   item_history: ["id", "version", "saved_at", "payload"],
@@ -23,7 +24,8 @@ function requireDb(db) {
   if (!db || typeof db.exec !== "function" || typeof db.selectObjects !== "function") throw new TypeError("SQLite WASM oo1 database required");
 }
 function schemaCheck(db, allowProbe = false) {
-  if (db.selectValue("PRAGMA user_version") !== 1) fail("unsupported schema version");
+  const version = db.selectValue("PRAGMA user_version");
+  if (version !== 2 && !(version === 1 && !allowProbe)) fail("unsupported schema version");
   if (db.selectValue("PRAGMA quick_check") !== "ok") fail("quick_check failed");
   if (db.selectValue("SELECT count(*) FROM sqlite_master WHERE type IN ('index','trigger','view') AND name NOT LIKE 'sqlite_%'") !== 0) fail("unexpected indexes, triggers, or views");
   const found = db.selectValues("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").filter((n) => !(allowProbe && n === "browser_probe")).sort();
@@ -31,9 +33,10 @@ function schemaCheck(db, allowProbe = false) {
     const probeSql = db.selectValue("SELECT sql FROM sqlite_master WHERE type='table' AND name='browser_probe'");
     if (String(probeSql).replace(/\s+/g, " ").replace(/, /g, ",").trim().toLowerCase() !== "create table browser_probe(id integer primary key,value text not null)") fail("unexpected browser_probe definition");
   }
-  const expected = Object.keys(TABLES).sort();
+  const expected = Object.keys(TABLES).filter(t => version === 2 || t !== "local_cache").sort();
   if (JSON.stringify(found) !== JSON.stringify(expected)) fail("unexpected table set");
   for (const [table, columns] of Object.entries(TABLES)) {
+    if (!expected.includes(table)) continue;
     const info = db.selectObjects(`PRAGMA table_info(${table})`).map((r) => r.name);
     if (JSON.stringify(info) !== JSON.stringify(columns)) fail(`unexpected columns in ${table}`);
     const sql = db.selectValue("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", [table]);
@@ -42,13 +45,14 @@ function schemaCheck(db, allowProbe = false) {
 }
 function compareRows(source, target) {
   for (const table of Object.keys(TABLES)) {
+    if (table === "local_cache" && source.selectValue("PRAGMA user_version") === 1) continue;
     const query = `SELECT * FROM ${table} ORDER BY rowid`;
     if (JSON.stringify(source.selectObjects(query)) !== JSON.stringify(target.selectObjects(query)))
       fail("data mismatch");
   }
 }
 function countsOf(db) {
-  return Object.fromEntries(Object.keys(TABLES).map((t) => [t, db.selectValue(`SELECT count(*) FROM ${t}`)]));
+  return Object.fromEntries(Object.keys(TABLES).map((t) => [t, t === "local_cache" && db.selectValue("PRAGMA user_version") === 1 ? 0 : db.selectValue(`SELECT count(*) FROM ${t}`)]));
 }
 function dbFrom(sqlite, bytes) {
   const db = new sqlite.oo1.DB(":memory:", "c");
@@ -75,7 +79,7 @@ export function exportSnapshot(sqlite, db) {
         const names = cols.join(",");
         for (const row of db.selectObjects(`SELECT ${names} FROM ${table} ORDER BY rowid`)) clean.exec({sql:`INSERT INTO ${table}(${names}) VALUES(${cols.map(()=>"?").join(",")})`,bind:cols.map((c)=>row[c])});
       }
-      clean.exec("PRAGMA user_version=1; COMMIT");
+      clean.exec("PRAGMA user_version=2; COMMIT");
     } catch (e) { clean.exec("ROLLBACK"); throw e; }
     const counts = countsOf(clean);
     if (clean.selectValue("PRAGMA quick_check") !== "ok") throw new Error("Snapshot quick_check failed");
@@ -103,10 +107,11 @@ export function restoreSnapshot(sqlite, db, bytes) {
     db.exec("BEGIN IMMEDIATE");
     try {
       for (const [table, cols] of Object.entries(TABLES)) {
+        if (table === "local_cache" && source.selectValue("PRAGMA user_version") === 1) continue;
         const names = cols.join(","), marks = cols.map(()=>"?").join(",");
         for (const row of source.selectObjects(`SELECT ${names} FROM ${table} ORDER BY rowid`)) db.exec({sql:`INSERT INTO ${table}(${names}) VALUES(${marks})`,bind:cols.map((c)=>row[c])});
       }
-      db.exec("PRAGMA user_version=1");
+      db.exec("PRAGMA user_version=2");
       compareRows(source, db);
       const actual = countsOf(db);
       if (JSON.stringify(actual) !== JSON.stringify(counts)) throw new Error("Restored row counts differ");

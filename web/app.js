@@ -12,7 +12,7 @@
   const escapeText = (value) => String(value || '');
   const notice = (message, error = false) => { const el = $('#notice'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false; clearTimeout(notice.timer); notice.timer = setTimeout(() => { el.hidden = true; }, 3600); };
   const api = async (path, options = {}) => {
-    if (localPWA) return window.scratchpadLocal.api(path, options);
+    if (localPWA) return (window.scratchpadConnections || window.scratchpadLocal).api(path, options);
     const headers = { ...(options.headers || {}) };
     if (options.body) headers['Content-Type'] = 'application/json';
     if (state.token) headers['X-Scratchpad'] = state.token;
@@ -94,7 +94,7 @@
   const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
   window.workspaceDrafts = drafts;
   window.workspaceSources = async () => {
-    if (localPWA) return state.items.map(workspaceSource.item);
+
     const [events, current] = await Promise.all([api('/api/workspace/calendar'),api('/api/state')]);
     return [
       ...(current.items || []).map(workspaceSource.item),
@@ -211,11 +211,25 @@
     const intro=document.createElement('p'); intro.className='lede'; intro.textContent='Paikalliset tuntikirjaukset säilyvät luonnoksina tällä laitteella.'; root.append(intro);
     const add=document.createElement('button'); add.type='button'; add.className='button primary'; add.textContent='＋ Uusi tuntiluonnos';
     add.onclick=()=>window.openWorkspace({kind:'hours',date:localDay(new Date())}); root.append(add);
+    const picker=document.createElement('select');
+    picker.setAttribute('aria-label','Täsmäytyskuukausi');
+    picker.className='line-input';
+    const now=new Date();
+    for(let i=-12;i<=12;i++){
+      const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+      const label=new Intl.DateTimeFormat('fi-FI',{month:'long',year:'numeric'}).format(d);
+      picker.add(new Option(label,localDay(d).slice(0,7),false,i===0));
+    }
+    const panel=document.createElement('section');
+    panel.className='panel local-match-panel';
+    panel.append(picker);
+    root.append(panel);
+    window.localMatchPanel(panel,picker,api);
     try {
       const [records,draftRows]=await Promise.all([api('/api/workspace'),api('/api/drafts')]);
       const hours=records.filter(r=>r.kind==='hours').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
       const pending=draftRows.filter(r=>r.key.startsWith('hours:')&&r.data?.text);
-      if(!hours.length&&!pending.length){ root.append(empty('◴','Tuntiluonnoksia ei vielä ole','Aloita tuntikirjaus työnäkymästä.','Luo tuntiluonnos',()=>add.click())); return; }
+      if(!hours.length&&!pending.length)return;
       for(const row of hours){const button=document.createElement('button');button.type='button';button.className='remote-task';button.textContent=[row.date, row.title||'Tuntiluonnos',row.minutes?`${row.minutes} min`:''].filter(Boolean).join(' · ');button.onclick=()=>window.openWorkspace(row,'edit');root.append(button);}
       for(const row of pending){const card=document.createElement('article');card.className='panel';const title=document.createElement('h2');title.textContent=`${row.key.slice(6)} · alkuperäinen päiväkirjaus`;const body=document.createElement('p');body.textContent=row.data.text;card.append(title,body);root.append(card);}
     } catch(error) { const status=document.createElement('p');status.setAttribute('role','status');status.textContent=`Tuntiluonnoksia ei saatu ladattua: ${error.message}`;root.append(status); }
@@ -264,7 +278,7 @@
     }
     const saved = await saveItem({ ...item, status: item.status === 'done' ? 'open' : 'done' }, { keepEditor: state.view === 'editor' }); if (saved && state.view === 'editor') setEditor(saved, { imported: state.imported }); }
   async function loadState() {
-    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; if (!localPWA) selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); if(!localPWA && state.view==='catchup')catchup.render(); if(!localPWA)void loadBrain().then(remoteWork); }
+    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); if(state.view==='catchup')catchup.render(); if(!localPWA)void loadBrain().then(remoteWork); }
     catch (error) { $('#connection-label').textContent = 'Työtilaa ei saatu avattua'; $('#connection-dot').classList.remove('online'); notice(`Työtilaa ei saatu avattua: ${error.message}`, true); }
   }
   async function loadBrain() {
@@ -372,7 +386,7 @@
       if(state.view!==name||request!==dayRequest)return;
       workRows=records; state.items=local.items; state.token=local.token;
       state.brainTasks=Array.isArray(local.brainTasks)?local.brainTasks:state.brainTasks;
-      if(name!=='morning') await loadBrain();
+      if(!localPWA && name!=='morning') await loadBrain();
       if(state.view!==name||request!==dayRequest)return;
       const key=name+':'+date, part=name==='morning'?'morning':'evening';
       const pending=drafts.get(key);
@@ -411,7 +425,7 @@
   async function start(){
     if(localPWA){
       document.documentElement.classList.add('local-pwa');
-      $$('[data-action="start-day"],[data-action="end-day"],[data-view="catchup"],[data-view="meeting"],[data-view="correction"],[data-view="drive"],[data-view="connections"]').forEach(el=>el.hidden=true);
+      $$('[data-view="meeting"],[data-view="correction"],[data-view="connections"]').forEach(el=>el.hidden=true);
       $('#brian-json-file').hidden=true; document.querySelector('label[for="brian-json-file"]')?.setAttribute('hidden','');
     }
     $('.app-shell').inert=true;
@@ -429,11 +443,11 @@
         if (drafts.get(firstUseKey)) $('#draft-status').textContent='Luonnos tallessa tällä laitteella';
       }
       void recentWork($('#workspace-recent'),undefined,workspaceRows);
+      catchup.restore();
       if (!localPWA) {
         restoreMeetingDraft();
         const corr=drafts.get('correction')||{};
         for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
-        catchup.restore();
       }
       if(state.view==='hours') localPWA ? renderLocalHours($('#view-hours')) : window.renderHours($('#view-hours'),api);
     } catch {$('#draft-status').textContent='Luonnoksia ei saatu avattua. Lataa sivu uudelleen.';} finally {$('.app-shell').inert=false;}
@@ -442,6 +456,8 @@
     if (localPWA) {
       const note = /^#note\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);
       if (note) window.openLocalNote(note[1]);
+      const drive = /^#drive\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);
+      if (drive) showView('drive', drive[1]);
       return;
     }
     const match = /^#drive\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);

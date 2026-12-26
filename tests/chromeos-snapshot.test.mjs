@@ -21,7 +21,7 @@ async function sqlite() {
 function dbFixture(s) {
   const db = new s.oo1.DB(":memory:", "c");
   createStore(db);
-  db.exec("PRAGMA user_version=1");
+  db.exec("PRAGMA user_version=2");
   return db;
 }
 
@@ -40,7 +40,7 @@ test("SQLite Wasm snapshot excludes browser_probe and restores exact application
     assert.deepEqual(restoreSnapshot(s, target, snapshot.bytes), snapshot.counts);
     assert.equal(target.selectValue("SELECT data FROM drafts WHERE key=?", ["editor:test"]), '{"text":"muistiinpano"}');
     assert.equal(target.selectValue("SELECT count(*) FROM holidays"), 1);
-    assert.equal(target.selectValue("PRAGMA user_version"), 1);
+    assert.equal(target.selectValue("PRAGMA user_version"), 2);
     for (const table of Object.keys(snapshot.counts)) {
       assert.deepEqual(
         target.selectObjects(`SELECT * FROM ${table} ORDER BY rowid`),
@@ -88,5 +88,15 @@ test("foreign schema, corrupt file and mid-restore failure leave the target empt
     assert.throws(() => restoreSnapshot(s, interrupted, bytes), /interrupted/);
     assert.equal(target.selectValue("SELECT count(*) FROM holidays"), 0);
     assert.equal(target.selectValue("PRAGMA quick_check"), "ok");
+  } finally { source.close(); target.close(); }
+});
+
+test("version 1 restores into the day workspace without cached connections", async () => {
+  const s = await sqlite(), source = dbFixture(s), target = dbFixture(s);
+  try {
+    source.exec("DROP TABLE local_cache; PRAGMA user_version=1; INSERT INTO holidays VALUES('2027-01-06')");
+    restoreSnapshot(s, target, s.capi.sqlite3_js_db_export(source.pointer));
+    assert.equal(target.selectValue("SELECT count(*) FROM holidays"), 1);
+    assert.equal(target.selectValue("SELECT count(*) FROM local_cache"), 0);
   } finally { source.close(); target.close(); }
 });

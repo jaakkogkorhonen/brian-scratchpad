@@ -1,6 +1,6 @@
 # Käyttäjän polut
 
-[ChromeOS-version paikallinen työtila](../chromeos.md) tallentaa muistiinpanot, tehtävät ja tuntiluonnokset selaimen SQLite-kantaan. Macin Chromessa testattiin offline-käyttö, päivitys keskeneräisen työn aikana sekä varmistus ja palautus erilliseen Chrome-profiiliin. Chromebookin laitekoe on vielä tekemättä.
+[ChromeOS-version työpäivä ja yhteydet](../chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Ulkoiset haut ja arkistointi tarvitsevat erikseen käynnistetyn käyttäjäkohtaisen sovittimen. Koe tehtiin Macin Chromessa. Chromebookin laitekoe on avoin.
 
 [Oma Drive](oma-drive.md) yhdistää tiedostojen haun, Gitea-versiot, luonnokset ja jatkamisen tehtävänä tai tunteina.
 

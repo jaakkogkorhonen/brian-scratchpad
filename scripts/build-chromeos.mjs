@@ -77,7 +77,7 @@ await writeFile(join(output, 'icon-maskable-512.png'), makeIcon(512, true));
 
 const htmlPath = join(output, 'index.html');
 let html = await readFile(htmlPath, 'utf8');
-const policy = "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; frame-src 'none'; form-action 'self'";
+const policy = "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; form-action 'self'";
 if (!html.includes('http-equiv="Content-Security-Policy"')) {
   html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${policy}">`);
 }
@@ -96,6 +96,7 @@ if (!html.includes('src="client.js"')) {
   if (!html.includes('src="transfer.js"')) html = html.replace(clientScript, '<script src="transfer.js" defer></script>\n  $1');
   if (!html.includes('src="update.js"')) html = html.replace(clientScript, '<script src="update.js" defer></script>\n  $1');
 }
+html = html.replace('<script src="client.js" defer>', '<script src="documents.js" defer></script>\n  <script src="hours.js" defer></script>\n  <script src="connections.js" defer></script>\n  <script src="client.js" defer>');
 if (!html.includes('name="scratchpad-version"')) {
   html = html.replace('<meta name="viewport"', '<meta name="scratchpad-version" content="__BUILD_VERSION__">\n  <meta name="viewport"');
 }
