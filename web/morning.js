@@ -125,6 +125,7 @@
     const taskRows = el('div', 'morning-task-list');
 
     if (!openItems.length) taskRows.append(el('p', 'morning-empty-copy', 'Avoimia töitä ei ole tallennettu.'));
+    const history=ctx.api("/api/observations?before="+date).catch(()=>null);
     openItems.forEach((item) => {
       const id = String(item.id || '');
       const row = el('div', 'morning-task-row');
@@ -138,7 +139,7 @@
         see.type='button';see.onclick=()=>ctx.open(q);copy.append(see);
       }
       if(waiting.length){check.disabled=true;}
-      const minutes = el('input', 'morning-minutes'); minutes.type = 'number'; minutes.min = '0'; minutes.step = '15'; minutes.inputMode = 'numeric'; minutes.value = morning.allocations[id] ?? ''; minutes.placeholder = 'min'; minutes.setAttribute('aria-label', `Aikaa minuuteissa työlle ${item.title || 'Nimetön kirjaus'}`); minutes.disabled = check.disabled || !check.checked;
+      const minutes = el('input', 'morning-minutes'); minutes.type = 'number'; minutes.min = '0'; minutes.step = '1'; minutes.inputMode = 'numeric'; minutes.value = morning.allocations[id] ?? ''; minutes.placeholder = 'min'; minutes.setAttribute('aria-label', `Aikaa minuuteissa työlle ${item.title || 'Nimetön kirjaus'}`); minutes.disabled = check.disabled || !check.checked;
       check.addEventListener('change', () => {
         const selected = new Set(morning.selected);
         if (check.checked) selected.add(id); else selected.delete(id);
@@ -148,6 +149,7 @@
       });
       minutes.addEventListener('input', () => { const val = Number(minutes.value); if (minutes.value === '') delete morning.allocations[id]; else if (Number.isFinite(val)) morning.allocations[id] = Math.max(0, val); updateTotal(); markDirty(); });
       const open = el('button', 'button secondary morning-open', 'Avaa'); open.type = 'button'; open.addEventListener('click', () => ctx.open?.(item));
+      workLearning.suggest(copy,item,morning,history,minutes,markDirty);
       row.append(check, copy, minutes, open); taskRows.append(row);
     });
     openPanel.append(taskRows); main.append(openPanel);

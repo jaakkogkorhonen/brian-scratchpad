@@ -19,6 +19,34 @@ func installDaily(mux *http.ServeMux, db *sql.DB, token string) {
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS daily_state(date TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL)`); err != nil {
 		panic(err)
 	}
+	mux.HandleFunc("GET /api/observations", func(w http.ResponseWriter, r *http.Request) {
+		before := r.URL.Query().Get("before")
+		if !validLocalDate(before) {
+			dailyError(w, 400, "invalid date")
+			return
+		}
+		rows, err := db.QueryContext(r.Context(), `SELECT json_extract(data,'$.evening.observations') FROM daily_state
+ WHERE date < ? AND date <= ? AND json_type(data,'$.evening.observations')='object' ORDER BY date`, before, time.Now().Format("2006-01-02"))
+		if err != nil {
+			dailyError(w, 500, "database error")
+			return
+		}
+		defer rows.Close()
+		history := []json.RawMessage{}
+		for rows.Next() {
+			var raw string
+			if rows.Scan(&raw) != nil {
+				dailyError(w, 500, "database error")
+				return
+			}
+			history = append(history, json.RawMessage(raw))
+		}
+		if rows.Err() != nil {
+			dailyError(w, 500, "database error")
+			return
+		}
+		writeJSON(w, 200, history)
+	})
 	mux.HandleFunc("/api/daily", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		switch r.Method {

@@ -156,3 +156,18 @@ test("pivot form UUID survives autosave and clearing, control characters fail", 
     close();
   }
 });
+
+test("Only earlier reviews contribute active minutes", () => {
+  const { api, close } = storeFixture();
+  try {
+    const observations = { task: { group: "review", actual: 25 } };
+    const data = { evening: { observations, checks: {} } };
+    const date = "2020-01-02";
+    api("/api/daily?date=" + date, {
+      method: "POST",
+      body: JSON.stringify({ date, version: 0, data }),
+    });
+    assert.deepEqual(api("/api/observations?before=" + date).body, []);
+    assert.deepEqual(api("/api/observations?before=2020-01-03").body, [observations]);
+  } finally { close(); }
+});

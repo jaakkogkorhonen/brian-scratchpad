@@ -362,3 +362,13 @@ Työajan rajat ovat muokattavat. Oletus on 9–17 selaimen paikallista aikaa. T�
 Päiväkohtaiset kentät `workStart` ja `workEnd` tallentuvat aamun suunnitelmaan SQLiteen. Aiempi `availableMinutes` on valinnainen enimmäisaika, myös nolla on sallittu. Käytettävä aika on pienempi kalenterin vapaasta ajasta ja omasta rajasta. Ilman varmennettua kalenterikopiota käytetään vain annettua rajaa ja välien pituudet jäävät tuntemattomiksi. Johdettua ennustetta ei tallenneta.
 
 Aloitettavissa olevat tehtävät ja omat lupaukset järjestetään määräajan ja valinnan mukaan. Työ voi mahtua päivän kokonaisaikaan mutta vaatia ensimmäistä vapaata väliä pidemmän jakson. Avoin vastaus estää työn varaamisen. Myöhästyminen, puuttuva varaus tai kesto, odotus ja erääntyvien töiden yhteinen aikavaje näkyvät erikseen. Arvio ei siirrä määräaikoja, varaa kalenteria tai kirjaa toteutuneita tunteja. Havaituista kestoista oppiminen kuuluu myöhempään vaiheeseen.
+
+## Havaintoihin perustuva oppiminen
+
+Tämä vaihe toteuttaa edellä myöhemmäksi kuvatun kestoista oppimisen. Havaintoyksikkö on yhden tehtävän tai oman lupauksen aktiivinen työjakso yhden päivän aikana. Käyttäjä kokoaa saman päivän jaksot yhteen ja nimeää vertailukelpoisen työtyypin itse. Työn otsikkoa tai asiakasta ei käytetä luokitteluun.
+
+Aamun työtyyppi on kentässä `morning.groups`. Päivän tarkistuksen tallennus säilyttää käyttäjän antamat aktiiviset minuutit, työtyypin ja silloin tiedossa olevan valitun työn arvion profiilin SQLite-kannan `daily_state`-rivillä kohdassa `evening.observations`. Korjaus korvaa saman päivän saman työn havainnon. Tyhjä minuuttikenttä poistaa sen. Tallennus käyttää päivän version tarkistusta. Pelkkä luonnos, odotus, kalenterivaraus tai laskutustieto ei tuota havaintoa. Odoohon ei kirjoiteta.
+
+Aamudaily lukee paikallisesti vain suunnittelupäivää edeltävät viimeistään tänään tallennetut päiväkohtaiset havainnot reitiltä `GET /api/observations?before=YYYY-MM-DD`. Sama rajaus toimii ChromeOS:n SQLite-sovittimessa. Vertailu ohittaa reunavälit ja kirjainkoon. Hyväksytty kesto on 1–1440 kokonaista minuuttia. Vähintään kolmesta kestosta tarjotaan lähimpään minuuttiin pyöristettyä mediaania. Kolme on ensimmäisen ehdotuksen toteutusraja. Se ei takaa ennustetarkkuutta.
+
+Arvion osuvuutta kuvaavat parien määrä, toteuman ja arvion erotuksen mediaani sekä itseisarvojen mediaani. Ilman arviota mitattu työ vaikuttaa vain kestoon ja havaintomäärään. Käyttäjä päättää ehdotuksen käytöstä. Todellinen ennustetarkkuus jää mitattavaksi aineiston karttuessa.

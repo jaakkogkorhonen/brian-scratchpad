@@ -81,6 +81,7 @@ else window.renderEvening = function(root,ctx) {
   };
   if(rows.some(r=>!r.due))panel.append(defer);
   root.append(panel);
+  const validateTimes=workLearning.reviewPanel(root,ctx,review,update);
   const verify=el('section','','panel evening-panel');
   verify.append(el('h2','Tarkista myös muut kanavat'),el('p','Muistilehtiö ei lue sähköpostia, kalenteria tai asiakasjärjestelmiä.','work-result'));
   for(const [key,text] of [['answers','Kukaan ei odota minulta vastausta enää tänään.'],['delivery','Tänään luvatut toimitukset on hoidettu tai uusi aika on sovittu.'],['blocked','Muiden huomisen työtä estävät asiat on hoidettu tai vastuu on siirretty.']]){
@@ -91,11 +92,12 @@ else window.renderEvening = function(root,ctx) {
   }
   const save=el('button','Tallenna tarkistus','button primary');
   save.onclick=async()=>{
+    if(validateTimes && !validateTimes())return;
     save.disabled=true;
-    const old=JSON.stringify([decisions,checks]);
+    const old=JSON.stringify([decisions,checks,review.observations]);
     const ok=await ctx.save();
     save.disabled=false;
-    if(old===JSON.stringify([decisions,checks]))message.textContent=ok?'Tarkistus tallennettu tälle laitteelle.':'Tarkistusta ei tallennettu. Tarkista päivän tiedot uudelleen.';
+    if(old===JSON.stringify([decisions,checks,review.observations]))message.textContent=ok?'Tarkistus tallennettu tälle laitteelle.':'Tarkistusta ei tallennettu. Tarkista päivän tiedot uudelleen.';
   };
   root.append(verify,save,message);update();
   message.textContent=review.savedAt?'Viimeksi tallennettu '+new Date(review.savedAt).toLocaleTimeString('fi-FI'):'';

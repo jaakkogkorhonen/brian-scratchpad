@@ -80,3 +80,9 @@ Valitse työn kohdalla **Odotan vastausta** nähdäksesi kysymyksen. Kirjaa saat
 5. Tarkista erääntyvät työt ja vastausta odottavat tehtävät. Jos aikaa puuttuu, muuta valintoja itse ja valitse **Tallenna aamun suunnitelma**.
 
 Aamudaily ei merkitse töitä valmiiksi. Päivän päättäminen on oma tarkistuksensa.
+
+## Kuinka paljon aikaa varaan samanlaiselle työlle?
+
+Kirjoita tehtävän tai oman lupauksen **Työtyyppi** samalla nimellä kuin [päivän tarkistuksessa](tyopaivan-paattaminen.md). Näet havaintojen määrän. Jos aiemmilla työjaksoilla oli arvio, positiivinen erotus kertoo arvion ylittymisestä ja negatiivinen alittumisesta. Virheen itseisarvo kertoo poikkeaman suuruuden suunnasta riippumatta.
+
+Kolmen aiemman työjakson jälkeen voit valita työn ja painaa **Käytä mediaania**. Tarkista heti, mahtuuko työ päivään. Voit muuttaa minuutteja itse. Valitse **Tallenna aamun suunnitelma**.

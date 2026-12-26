@@ -63,3 +63,9 @@ Tehtävät ja lupaukset ovat mukana iltatarkistuksessa. Valitse **Avaa työ** ta
 ### Vastausta odottavat työt
 
 Tarkista myös odottavien töiden määräajat. Kirjaa saatu vastaus kysymyksen **Kirjaa vastaus** -toiminnolla. Pelkkä iltatarkistuksen kuittaus ei ratkaise kysymystä eikä sulje tehtävää.
+
+## Mihin työaika kului?
+
+Voit merkitä tehtävälle tai omalle lupaukselle työtyypin ja tänään aktiivisesti käyttämäsi minuutit. Laske päivän työjaksot yhteen ja jätä tauot ja odottaminen pois. Jätä minuutit tyhjäksi, jos et tiedä kestoa.
+
+Valitse **Tallenna tarkistus**. Voit korjata minuutit saman päivän aikana tai poistaa havainnon tyhjentämällä minuutit ja tallentamalla uudestaan. Havainto auttaa [seuraavan päivän suunnittelussa](tyopaivan-aloittaminen.md). Se ei päätä tehtävää, kuittaa päivän velvoitteita eikä tee tuntikirjausta.
