@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!web/
+!web/**
+!chromeos/
+!chromeos/**
+!scripts/
+!scripts/build-web.mjs
+!scripts/serve-web.mjs

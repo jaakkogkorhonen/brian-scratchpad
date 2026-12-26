@@ -51,8 +51,11 @@ export function serve(root,origin,archive=process.env.SCRATCHPAD_GITEA_REPO){
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Content-Security-Policy',"frame-ancestors 'none'");
     try{
-      if(req.headers.host!==site.host)return end(403);
       const path=new URL(req.url,origin).pathname;
+      // GKE's HTTP health probe may use a service IP Host header. Keep this
+      // endpoint independent of the public app Host while protecting app routes.
+      if(path==='/healthz')return req.method==='GET'?end(200,'ok'):end(405);
+      if(req.headers.host!==site.host)return end(403);
       if(path.startsWith('/relay/gitea/')){
         const target=path.slice('/relay/gitea'.length);
         if(!archiveRoute(archive,target,req.method)||req.headers['x-scratchpad-archive']!==archive ||
@@ -118,7 +121,8 @@ export async function start(){
   const origin=process.env.SCRATCHPAD_ORIGIN||'http://127.0.0.1:'+port;
   const root=resolve(process.argv[2]);
   await readFile(resolve(root,'manifest.webmanifest'));
-  serve(root,origin).listen(port,'127.0.0.1',()=>console.log(origin));
+  const bind=process.env.SCRATCHPAD_BIND==='0.0.0.0'?'0.0.0.0':'127.0.0.1';
+  serve(root,origin).listen(port,bind,()=>console.log(origin));
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) await start();

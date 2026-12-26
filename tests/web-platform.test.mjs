@@ -27,3 +27,15 @@ test('One web package serves Chrome on every desktop and retains the installed w
     assert.ok(body[1].equals(await readFile(join(dir,'web','index.html'))));
   }
 });
+
+test('GKE health checks ignore Host while application routes retain the origin check',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'scratchpad health '));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const server=serve(dir,'https://scratchpad.example');
+  const request=(method,url,host)=>new Promise(resolve=>server.emit('request',
+    {method,url,headers:{host}},
+    {setHeader(){},end(data){resolve([this.statusCode,data])}}));
+  assert.deepEqual(await request('GET','/healthz','10.0.0.4:8080'),[200,'ok']);
+  assert.deepEqual(await request('POST','/healthz','10.0.0.4:8080'),[405,'']);
+  assert.deepEqual(await request('GET','/','10.0.0.4:8080'),[403,'']);
+});
