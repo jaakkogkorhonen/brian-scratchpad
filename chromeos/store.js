@@ -388,6 +388,15 @@ export function createStore(db) {
       );
       return ok({ version });
     }
+    if (method === "GET" && path.startsWith("/api/observations?")) {
+      const before = new URL(path, "https://scratchpad.invalid").searchParams.get("before");
+      if (!validDate(before || "")) return fail(400, "invalid date");
+      const today = new Date().toLocaleDateString("sv-SE");
+      return ok(rows(
+        "SELECT json_extract(data,'$.evening.observations') AS obs FROM daily_state WHERE date < ? AND date <= ? AND json_type(data,'$.evening.observations')='object' ORDER BY date",
+        [before, today],
+      ).map(row => JSON.parse(row.obs)));
+    }
     if (path.startsWith("/api/daily")) {
       const u = new URL(path, "https://scratchpad.invalid"),
         date = u.searchParams.get("date");

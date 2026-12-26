@@ -115,3 +115,19 @@ func TestDailyRejectsInvalidDateAndPayload(t *testing.T) {
 		t.Errorf("non-object data status %d", got.Code)
 	}
 }
+
+func TestObservationHistory(t *testing.T) {
+	s, h := dailyTestHandler(t)
+	for i, n := range []int{20, 35} {
+		state := dailyState{Date: "2020-01-02", Version: i, Data: map[string]any{"evening": map[string]any{"observations": map[string]any{"work": map[string]int{"actual": n}}, "private": "secret"}}}
+		if got := dailyRequest(h, "POST", "/api/daily", s.token, state); got.Code != 200 {
+			t.Fatal(got.Body)
+		}
+	}
+	for day, want := range map[string]string{"2020-01-02": "[]", "2020-01-03": `[{"work":{"actual":35}}]`} {
+		got := dailyRequest(h, "GET", "/api/observations?before="+day, "", nil)
+		if got.Code != 200 || string(bytes.TrimSpace(got.Body.Bytes())) != want {
+			t.Fatal(got.Body)
+		}
+	}
+}

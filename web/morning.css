@@ -4,3 +4,6 @@
 .plan-bounds input {width:100%;margin-top:5px}
 .plan-summary h3 {font-size:15px;margin:18px 0 6px}
 .plan-summary .text-button {display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:7px 0}
+
+.learning-field {display:block;font-size:12px;margin:6px 0;color:#526058}
+.learning-field input {width:100%;max-width:15rem;box-sizing:border-box;padding:6px;border:1px solid #ccd7d1;border-radius:6px}
