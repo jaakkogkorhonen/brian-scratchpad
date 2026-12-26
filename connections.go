@@ -71,7 +71,7 @@ func installConnections(mux *http.ServeMux, token, google, odoo string) {
 			}
 			link, err := bufio.NewReader(pipe).ReadString('\n')
 			if r.PathValue("provider") == "odoo" && strings.TrimSpace(link) == "callback-unavailable" {
-				loginError = "Odoon kirjautumisporttia ei saatu avattua. Sulje porttia käyttävä sovellus kirjautumisen ajaksi ja valitse Kirjaudu Odoohon uudelleen. Oletusportti on 8765."
+				loginError = "Odoon kirjautumisporttia ei saatu avattua. Sulje porttia käyttävä sovellus kirjautumisen ajaksi ja valitse Kirjaudu Odoohon uudelleen. Oletusportti on 18766."
 			}
 			if err != nil || !strings.HasPrefix(link, prefix) {
 				cancel()

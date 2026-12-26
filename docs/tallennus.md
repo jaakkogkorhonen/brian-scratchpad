@@ -8,7 +8,7 @@
 
 ## Yhteyksien valtuutukset
 
-Työtila ja lähdetietojen paikalliset kopiot säilyvät SQLitessä. Google- ja Odoo-valtuutukset ovat erillisiä käyttäjäkohtaisia tiedostoja, joiden oikeudet ovat `0600`. Google käyttää oletuksena hakemistoa `~/.config/brian-scratchpad/google` ja Odoo tiedostoa `~/.local/state/brian-scratchpad/odoo-oauth.json`. Älä jaa näitä tiedostoja asennuspaketissa.
+Työtila ja lähdetietojen paikalliset kopiot säilyvät SQLitessä. Google- ja Odoo-valtuutukset ovat erillisiä käyttäjäkohtaisia tiedostoja, joiden oikeudet ovat `0600`. Google käyttää oletuksena hakemistoa `~/.config/brian-scratchpad/google` ja Odoo tiedostoa `~/.local/state/brian-scratchpad/odoo-scratchpad-oauth.json`. Älä jaa näitä tiedostoja asennuspaketissa.
 
 Asetuksella `SCRATCHPAD_PROFILE=oma` sovellus eristää profiilin käyttäjän asetushakemistoon: `brian-scratchpad/profiles/oma/data`, `google`, `state` ja `gitea/config.json`. Macilla asetushakemisto on tavallisesti `~/Library/Application Support`. Aseta sama profiili palvelun käynnistykseen sekä `backup`- ja `restore`-komentoihin. Pelkkä Chrome-profiilin vaihto ei vaihda paikallista kantaa tai valtuutuksia.
 
@@ -52,3 +52,5 @@ Luo varmistus sovelluksen ollessa pysäytettynä komennolla `SCRATCHPAD_PROFILE=
 ## Paikallinen tuntikohdistus
 
 `odoo_test_project_snapshot` ja `odoo_test_task_snapshot` sisältävät viimeksi ladatun projekti- ja tehtäväluettelon. `local_calendar_context` sisältää kalenteriviitteiden paikallisen asiayhteyden. Kalenteripäivän poistaminen poistaa myös kyseisen päivän asiayhteyden. `local_match_rows` sisältää korvattavat tulokset luonnosavaimen ja rivin järjestysnumeron mukaan. `local_decisions` säilyttää käyttäjän valitsemat poikkeukset ja niiden soveltamisalan. Laskenta käyttää yhtä transaktiota. Se ei muuta lähdeluonnoksia eikä luo lähetyskuitteja.
+
+Uusi Scratchpad-asiakas jättää aiemman asiakkaan odoo-oauth.json-tiedoston koskematta. Uudelleenkirjautuminen tallentaa erillisen valtuutuksen. Valtuutuksen poisto koskee uutta tiedostoa.

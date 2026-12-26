@@ -24,6 +24,15 @@ class OdooHelperTests(unittest.TestCase):
             self.assertEqual("fixture", odoo.load_tokens()["access_token"])
             self.assertEqual("brian-scratchpad", path.parent.name)
 
+    def test_scratchpad_registration_and_grant_isolation(self):
+        self.assertEqual("scratchpad", odoo.CLIENT_ID)
+        self.assertEqual(18766, odoo.CALLBACK_PORT)
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"XDG_STATE_HOME": root}):
+            self.assertEqual("odoo-scratchpad-oauth.json", odoo.token_path().name)
+            odoo.save_tokens({"access_token": "fixture"})
+            with patch.object(odoo, "CLIENT_ID", "other"):
+                self.assertEqual({}, odoo.load_tokens())
+
     def test_mcp_call_uses_direct_http_and_session_header(self):
         client = odoo.AppServer.__new__(odoo.AppServer)
         client.tokens = {"access_token": "fixture", "expires_at": 9_999_999_999}

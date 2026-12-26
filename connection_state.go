@@ -25,7 +25,7 @@ func installConnectionState(mux *http.ServeMux, token, google, odoo string, busy
 	files := map[string]string{
 		"google": filepath.Join(root, "calendar-user.json"),
 		"drive":  filepath.Join(root, "drive-user.json"),
-		"odoo":   filepath.Join(state, "brian-scratchpad", "odoo-oauth.json"),
+		"odoo":   filepath.Join(state, "brian-scratchpad", "odoo-scratchpad-oauth.json"),
 	}
 	helpers := map[string]string{"google": google, "drive": os.Getenv("SCRATCHPAD_DRIVE_HELPER"), "odoo": odoo}
 	present := func(path string) bool {

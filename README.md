@@ -103,7 +103,7 @@ Muistiinpano tallentuu automaattisesti SQLiteen. Odota tallennuksen kuittausta e
 
 ## Odoo-testitäsmäytys
 
-[Oman työtilin yhdistäminen](docs/polut/yhteydet.md) toimii ilman Codexia. Käynnistin löytää apurit viereisestä `scripts`-hakemistosta. Odoo tarvitsee Python 3.10+:n, pääsyn testiyhdyskäytävään ja kirjautumisen ajaksi vapaan portin 8765. Yhteys käyttää Pythonin vakiokirjastoa. Valitse **Yhteydet → Kirjaudu Odoohon** ja jatka kirjautumista samassa Chrome-työprofiilissa. Komentorivillä vaihtoehto on `scripts/odoo-test-read --login`, joka avaa oletusselaimen.
+[Oman työtilin yhdistäminen](docs/polut/yhteydet.md) toimii ilman Codexia. Käynnistin löytää apurit viereisestä `scripts`-hakemistosta. Odoo tarvitsee Python 3.10+:n, pääsyn testiyhdyskäytävään ja kirjautumisen ajaksi vapaan portin 18766. Yhteys käyttää Pythonin vakiokirjastoa. Valitse **Yhteydet → Kirjaudu Odoohon** ja jatka kirjautumista samassa Chrome-työprofiilissa. Komentorivillä vaihtoehto on `scripts/odoo-test-read --login`, joka avaa oletusselaimen.
 
 Tavallinen `./scratchpad` toimii edelleen paikallisesti ilman apureita. [Tekninen design](docs/tekninen-design.md) kuvaa valtuutukset ja testiyhteyden rajat.
 

@@ -21,8 +21,8 @@ from typing import Any
 
 
 ENDPOINT = "https://gateway.test.gcp.gapps.fi/servers/odoo"
-CLIENT_ID = os.environ.get("SCRATCHPAD_ODOO_CLIENT_ID", "codex")
-CALLBACK_PORT = int(os.environ.get("SCRATCHPAD_ODOO_CALLBACK_PORT", "8765"))
+CLIENT_ID = os.environ.get("SCRATCHPAD_ODOO_CLIENT_ID", "scratchpad")
+CALLBACK_PORT = int(os.environ.get("SCRATCHPAD_ODOO_CALLBACK_PORT", "18766"))
 OAUTH_ISSUER = "https://gateway.test.gcp.gapps.fi"
 PAGE_SIZE = 50
 
@@ -35,13 +35,13 @@ def token_path() -> Path:
     root = os.environ.get("XDG_STATE_HOME")
     if not root:
         root = str(Path.home() / ".local" / "state")
-    return Path(root) / "brian-scratchpad" / "odoo-oauth.json"
+    return Path(root) / "brian-scratchpad" / "odoo-scratchpad-oauth.json"
 
 
 def load_tokens() -> dict[str, Any]:
     try:
         data = json.loads(token_path().read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or not isinstance(data.get("access_token"), str):
+        if not isinstance(data, dict) or data.get("client_id") != CLIENT_ID or not isinstance(data.get("access_token"), str):
             return {}
         return data
     except (OSError, ValueError):
@@ -52,7 +52,7 @@ def save_tokens(data: dict[str, Any]) -> None:
     path = token_path()
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
-        json.dump(data, f)
+        json.dump({**data, "client_id": CLIENT_ID}, f)
     os.replace(f.name, path)
 
 

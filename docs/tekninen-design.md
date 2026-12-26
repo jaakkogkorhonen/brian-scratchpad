@@ -30,7 +30,7 @@ Chrome-kokeessa erillinen tyhjä kanta avattiin ilman ulkoisten palvelujen asetu
 
 Käynnistin valitsee paikalliset apurit. `POST /api/connections/google` käynnistää Google-tilin valinnan tapahtumien lukuoikeudella. `POST /api/connections/odoo` käynnistää kertakäyttöisen paluupalvelun ja palauttaa kirjautumislinkin samaan Chrome-profiiliin. Molemmat vaativat paikallisen istunnon otsakkeen. Käyttö- ja päivitystunnukset pysyvät apureilla. [Tallennus](tallennus.md) kuvaa profiilirajat.
 
-Odoo-apuri tarkistaa resurssin valtuutuspalvelimen ja käyttää OAuth-koodivirtaa, PKCE S256 -tarkistusta ja satunnaista tilatunnistetta. Testiyhdyskäytävän rekisteröity julkinen asiakastunniste on `codex`. Se on palvelun rekisteröintinimi. Apuri ei käynnistä Codexia eikä lue sen asetuksia tai tunnuksia. Oma rekisteröinti voidaan valita muuttujilla `SCRATCHPAD_ODOO_CLIENT_ID` ja `SCRATCHPAD_ODOO_CALLBACK_PORT`, kun vastaava paluuosoite on rekisteröity.
+Odoo-apuri tarkistaa resurssin valtuutuspalvelimen ja käyttää OAuth-koodivirtaa, PKCE S256 -tarkistusta ja satunnaista tilatunnistetta. Testiyhdyskäytävän julkinen asiakastunniste on `scratchpad`. Ainoa rekisteröity paluuosoite on `http://127.0.0.1:18766/callback`. Käyttäjä vahvistaa Odoo-yhteyden yhdyskäytävässä. Apuri ei käynnistä Codexia eikä lue sen asetuksia tai tunnuksia. Oma rekisteröinti voidaan valita muuttujilla `SCRATCHPAD_ODOO_CLIENT_ID` ja `SCRATCHPAD_ODOO_CALLBACK_PORT`, kun vastaava paluuosoite on rekisteröity.
 
 Luku ja erillinen kirjaus käyttävät saman käyttäjän suoraa MCP-yhteyttä osoitteeseen `https://gateway.test.gcp.gapps.fi/servers/odoo`. Aamudaily ja täsmäytys toimivat paikallisesti. Lähteen päivitys käynnistyy käyttäjän pyynnöstä. Valtuutuksen vanheneminen ei käynnistä uutta selainkirjautumista taustalla.
 
@@ -389,4 +389,4 @@ Käynnistimen tiedostovalinta välittää Google-työpöytäasiakkaan asetukset 
 
 [Yhteydet](polut/yhteydet.md) lukee istunnon ja X-Scratchpad-otsakkeen suojaamasta GET /api/connections -reitistä kunkin apurin saatavuuden, asetuksen ja paikallisen valtuutustiedoston olemassaolon. Tarkistus ei lue salaisuuksia selaimeen eikä testaa verkkopalvelua. Näkymä päivittyy avattaessa, selaimeen palattaessa ja käyttäjän pyynnöstä. POST /api/connections/{provider}/disconnect hyväksyy vain tunnetun palvelun, käyttää samaa lukkoa kuin kirjautuminen ja poistaa vain kyseisen profiilin kyseisen palvelun paikallisen valtuutustiedoston. Se ei peru etävaltuutusta eikä tyhjennä SQLitea.
 
-Odoo-apuri erottaa paluuportin varausvirheen yhteysvirheestä. Yhdyskäytävän nykyinen asiakasrekisteröinti edellyttää porttia 8765. Kirjautumista ei ohjata toisen sovelluksen paluuosoitteeseen.
+Odoo-apuri erottaa paluuportin varausvirheen yhteysvirheestä. Yhdyskäytävän nykyinen asiakasrekisteröinti edellyttää porttia 18766. Kirjautumista ei ohjata toisen sovelluksen paluuosoitteeseen.

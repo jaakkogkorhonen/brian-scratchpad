@@ -33,8 +33,8 @@ Ensiasennuksessa tarvitaan [kalenteriapuri ja Google-asiakastiedosto](../google-
 
 ## Odoo-testiyhteys
 
-1. Valitse **Yhteydet → Kirjaudu Odoohon → Jatka työtilillä tässä selainprofiilissa**. Viimeistele kirjautuminen kolmen minuutin kuluessa. Palaa Muistilehtiöön, kun näet ilmoituksen valmiista yhteydestä.
+1. Valitse **Yhteydet → Kirjaudu Odoohon → Jatka työtilillä tässä selainprofiilissa**. Tarkista työtili, asiakas **scratchpad**, kohde **odoo** ja paluuosoite `http://127.0.0.1:18766/callback`. Vahvista yhteys kolmen minuutin kuluessa. Aiemman version käyttäjä kirjautuu kerran uudelleen. Paikalliset luonnokset säilyvät. Palaa Muistilehtiöön, kun näet ilmoituksen valmiista yhteydestä.
 2. Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät**. Tämä päivittää paikallisen luettelon.
 3. Valitse työpäivä ja **Täsmäytä paikallisesti**. Voit tarkistaa päivän Odoo-rivit erikseen valitsemalla **Näytä Odoon testiin kirjatut tunnit**. Kaikki nämä toiminnot jättävät [tunnit luonnoksiksi](tuntikirjaukset.md).
 
-Jos Google näyttää virheen `403 org_internal`, avaa Muistilehtiö työtilin Chrome-profiilissa. Jos kirjautuminen on jo käynnissä, odota sen päättymistä ja käynnistä uusi kirjautuminen. Jos portti 8765 on käytössä, vapauta se kirjautumisen ajaksi. Odoo-haut toimivat myös sen jälkeen, kun muu palvelu on palannut porttiin.
+Jos Google näyttää virheen `403 org_internal`, avaa Muistilehtiö työtilin Chrome-profiilissa. Jos kirjautuminen on jo käynnissä, odota sen päättymistä ja käynnistä uusi kirjautuminen. Jos portti 18766 on käytössä, vapauta se kirjautumisen ajaksi. Odoo-haut toimivat myös sen jälkeen, kun muu palvelu on palannut porttiin.
