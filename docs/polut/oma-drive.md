@@ -13,7 +13,7 @@
 - Gitea-luonnos tallentaa oman tekstin lisäksi uuden version yksityiseen tiedostovarastoon. Alkuperäinen tiedosto säilyy Drivessa ennallaan.
 - Automaattinen paikallinen tallennus ei luo Gitea-versiota eikä julkaise muutosta Google Docsiin. Nämä ovat erillisiä, käyttäjän käynnistämiä toimintoja.
 - Valitse aiempi versio ja sen tiedostomuoto, kun haluat ladata tiedoston tai vertailla tekstejä. Tarvitset yhteyden Giteaan. Binääritiedoston sisältöä ei indeksoida tekstinä.
-- Voit jatkaa havaintoa tehtävänä tai tuntikirjausluonnoksena. Lähdeviite säilyy työnäkymässä. Tuntien lähetys on erillinen toiminto.
+- Voit jatkaa havaintoa tehtävänä tai tuntikirjausluonnoksena. Lähdeviite säilyy Kirjauksissa. Tuntien lähetys on erillinen toiminto.
 
 ## Julkaise Google Docsissa
 

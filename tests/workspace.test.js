@@ -136,3 +136,64 @@ test('PWA includes local calendar and notes without requesting remote receipts',
   assert.deepEqual(await workspace.refresh(),[{id:'local'},...sources]);
   assert.deepEqual(calls,['/api/workspace']);
 });
+
+test('kind filter matches one exact record kind', () => {
+  const rows = [
+    { id: 'note', kind: 'note' },
+    { id: 'meeting', kind: 'meeting' },
+    { id: 'promise', kind: 'promise' },
+    { id: 'task', kind: 'task' },
+    { id: 'hours', kind: 'hours' },
+  ];
+  for (const kind of ['note', 'meeting', 'promise', 'task']) {
+    assert.deepEqual(filterRecords(rows, { kind }).map((row) => row.id), [kind]);
+  }
+});
+
+test('status filter treats records without status as open', () => {
+  const rows = [
+    { id: 'implicit-open', kind: 'task' },
+    { id: 'explicit-open', kind: 'promise', status: 'open' },
+    { id: 'done', kind: 'task', status: 'done' },
+  ];
+  assert.deepEqual(filterRecords(rows, { status: 'open' }).map((row) => row.id), [
+    'implicit-open',
+    'explicit-open',
+  ]);
+  assert.deepEqual(filterRecords(rows, { status: 'done' }).map((row) => row.id), ['done']);
+});
+
+test('shared text participates in the common search', () => {
+  const rows = [
+    { id: 'shared', kind: 'meeting', shared: 'Asiakkaalle jaettava yhteenveto' },
+    { id: 'private', kind: 'meeting', body: 'Vain sisäinen teksti' },
+  ];
+  assert.deepEqual(filterRecords(rows, { q: 'jaettava yhteenveto' }).map((row) => row.id), ['shared']);
+});
+
+test('calendar participant names remain searchable and filterable for multi attendee events', () => {
+  const workspaceSource = require('../web/sources.js');
+  const event = workspaceSource.calendar({
+    id: 'event-1',
+    date: '2027-01-08',
+    start: '2027-01-08T10:00:00Z',
+    verifiedAt: '2027-01-07T12:00:00Z',
+    title: 'Suunnittelupalaveri',
+    attendees: [{ name: 'Aino' }, { name: 'Mika' }],
+  });
+  assert.equal(event.person, '');
+  assert.deepEqual(filterRecords([event], { person: 'Aino' }).map((row) => row.id), [event.id]);
+  assert.deepEqual(filterRecords([event], { person: 'Mika' }).map((row) => row.id), [event.id]);
+  assert.deepEqual(filterRecords([event], { q: 'Mika' }).map((row) => row.id), [event.id]);
+});
+
+test('records with colliding titles are preserved as distinct matches', () => {
+  const rows = [
+    { id: 'meeting-1', kind: 'meeting', title: 'Viikkopalaveri' },
+    { id: 'meeting-2', kind: 'meeting', title: 'Viikkopalaveri' },
+  ];
+  assert.deepEqual(filterRecords(rows, { q: 'viikkopalaveri' }).map((row) => row.id), [
+    'meeting-1',
+    'meeting-2',
+  ]);
+});

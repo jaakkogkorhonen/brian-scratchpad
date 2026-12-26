@@ -1,5 +1,7 @@
 # Kesken jääneen työn jatkaminen
 
+Kirjaukset yhdistää haun. Vanhan oman kirjauksen otsikko avaa alkuperäisen editorin; paluu säilyttää hakutilan ja valitsee aiemman tuloksen.
+
 Tila. Ehdotus. Pääpolku.
 
 ## Käyttö ilman Briania
@@ -63,4 +65,4 @@ Selaimella ja avustajalla pääsee samaan työtilaan. Tämän osoittaa jatkamise
 
 ## Jatka tehtävää tai lupausta
 
-Avaa työ päivän näkymästä tai aamudailysta. Tarkista lähde, viimeinen tulos, seuraava teko, valmistumisehto ja mahdollinen avoin kysymys. Valitse **Muokkaa**, täydennä tiedot ja valitse **Tallenna työtilaan**. Kun työ valmistuu, vaihda tilaksi **Valmis**. Voit palauttaa työn keskeneräiseksi työnäkymässä.
+Avaa työ päivän näkymästä tai aamudailysta. Tarkista lähde, viimeinen tulos, seuraava teko, valmistumisehto ja mahdollinen avoin kysymys. Valitse **Muokkaa**, täydennä tiedot ja valitse **Tallenna työtilaan**. Kun työ valmistuu, vaihda tilaksi **Valmis**. Voit palauttaa työn keskeneräiseksi Kirjauksissa.

@@ -43,9 +43,9 @@ Tyhjässä kannassa Scratchpad avaa suoraan uuden muistiinpanon ja näyttää oh
 
 [Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
-## Työnäkymä
+## Kirjaukset
 
-Työnäkymä on toteutettu paikallinen näkymä omien kirjausten ja niihin liittyvien lähteiden selaamiseen. Se suodattaa päivän, henkilön, asiakkaan ja projektin mukaan, näyttää vanhoja merkintöjä vain luettavina lähteinä ja tallentaa omat versioidut kirjaukset SQLiteen. Täsmällinen kenttä- ja HTTP-sopimus sekä toiminnan rajat ovat [Työnäkymän dokumentissa](docs/tyonakyma.md). Nopeustavoitteet ovat suunnittelutavoitteita, eivät mitattuja tuloksia.
+Sivupalkin **Kirjaukset** kokoaa vanhat omat kirjaukset, työtilakirjaukset, tuntirunkojen luonnokset ja jo haetut kalenteritapahtumat yhteen hakuun. Rajaa tyypin, tilan, päivän, asiakkaan, henkilön tai projektin mukaan. Kalenteritapahtuma merkitään tuloksessa omana lähteenään. Vanhan kirjauksen otsikko avaa sen alkuperäisen editorin; paluu palauttaa hakurajaukset ja tulosvalinnan. Lähteen avaaminen ei julkaise tai muuta alkuperäistä tietuetta. Kenttä- ja HTTP-sopimus sekä tarkemmat rajat ovat [Kirjausten dokumentissa](docs/tyonakyma.md). Nopeustavoitteet ovat suunnittelutavoitteita, eivät mitattuja tuloksia.
 
 ## Mitä mitataan
 

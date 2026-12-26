@@ -341,7 +341,7 @@ window.localMatchPanel = function (root, picker, api) {
         refs:[...(base.refs||[]).filter(r=>r.system!=='odoo_test' || !['project','task'].includes(r.kind)),...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]
       };
       };
-      const pivot = el('button', 'text-button', 'Avaa tuntirivi työnäkymässä');
+      const pivot = el('button', 'text-button', 'Avaa tuntirivi kirjauksissa');
       pivot.type = 'button';
       pivot.onclick = () => {
         const s = source();

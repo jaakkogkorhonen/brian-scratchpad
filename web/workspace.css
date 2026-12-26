@@ -325,3 +325,27 @@
 .workspace-hour-commit { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--border, #d9e0e8); border-radius: 10px; background: #f8fafc; }
 .workspace-hour-commit .button { margin: .25rem .5rem .25rem 0; }
 .workspace-hour-receipt { font-weight: 600; }
+
+.workspace-title {
+  color: #17543f;
+  background: transparent;
+  border: 0;
+  padding: 3px 0;
+  min-height: 28px;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.workspace-title:hover, .workspace-title:focus-visible { text-decoration: underline; }
+.workspace-title:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.workspace-row-copy { flex: 1; }
+.workspace-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.workspace-filters input[type=search] { grid-column: span 2; }
+@media (max-width: 1020px) {
+  .workspace-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .workspace-filters { grid-template-columns: minmax(0, 1fr); }
+  .workspace-filters input[type=search] { grid-column: 1; }
+}

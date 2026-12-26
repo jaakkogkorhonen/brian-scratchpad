@@ -1,12 +1,14 @@
 # Tuntikirjaukset
 
+Kirjaukset yhdistää haun ja tuloslistan. Tuntirivi avautuu edelleen omassa tuntikirjausten editorissaan.
+
 [Kirjaudu Odoo-testiin](yhteydet.md) ennen ensimmäistä luettelon päivitystä. Paikallinen työ ei edellytä kirjautumista.
 
 ## Valmistele ja tarkista tunnit
 
 1. Avaa **Tuntikirjaukset** ja valitse työpäivä. **Uusi tuntiluonnos** käyttää valittua päivää. Jos teit luonnoksen tapaamisesta, avaa jo syntynyt rivi.
 2. Valitse **Täsmäytä paikallisesti** ja tarkista kuukauden projektit. Tehtävän voi jättää tyhjäksi, kun työ kohdistuu suoraan projektille. Tarkista työn tarkoitus ja laskutettavuus erikseen.
-3. Valitse **Avaa tuntirivi työnäkymässä**. Täydennä kuvaus ja toteutuneet minuutit työn jälkeen. **Tallenna työtilaan** säilyttää muutokset tällä laitteella.
+3. Valitse **Avaa tuntirivi Kirjauksissa**. Täydennä kuvaus ja toteutuneet minuutit työn jälkeen. **Tallenna työtilaan** säilyttää muutokset tällä laitteella.
 4. Jos työ jakautuu usealle projektille, valitse **Tee uusi tuntiluonnos tästä** kullekin osuudelle. Jo ensimmäinen tallennettu osuus siirtää alkuperäisen pois summasta. Tarkista siksi osien yhteismäärä.
 5. Palaa yhteenvetoon. Alkuperäinen päiväkirjaus löytyy avattavista lisätiedoista. Voit jättää tunnit luonnoksiksi. Lähetys Odoohon on erillinen toiminto.
 
@@ -14,7 +16,7 @@
 
 1. Avaa **Päivitä projektit ja tehtävät** omalla työtilillä. Tarkista työntekijä ja yritys. Jos tili vaihtui, palaa alkuperäiseen tiliin tai käytä toista työtilaa ja Chrome-profiilia.
 2. Valitse **Täsmäytä paikallisesti**. Tarkista myös sisäinen työ. Merkitse laskutettavuus erikseen. Tehtävän voi jättää tyhjäksi, jos projekti sallii sen. Rajaa oma valinta yhteen kertaan, sarjaan tai samankaltaisiin töihin.
-3. Valitse **Avaa tuntirivi työnäkymässä**. Tallenna toteutuneet minuutit ja kuvaus työn valmistuttua. Tarkista päivä ja kohde. Tallennus jättää rivin luonnokseksi.
+3. Valitse **Avaa tuntirivi Kirjauksissa**. Tallenna toteutuneet minuutit ja kuvaus työn valmistuttua. Tarkista päivä ja kohde. Tallennus jättää rivin luonnokseksi.
 4. **Esikatsele** tarkistaa yhden rivin Odoon testissä. Tarkista työntekijä ja projekti. Vain **Kirjaa Odoohon** lähettää rivin. Näet kuitin, kun sama kirjaus löytyy päivän omista riveistä.
 5. Jos yhteys katkesi, avaa rivi ja valitse **Tarkista epäselvä kirjaus**. Tarkistus ei lähetä riviä uudelleen. Jos vanha kuitti koskee aiempaa versiota, tarkista muutokset suoraan Odoosta.
 
@@ -45,7 +47,7 @@ Avaa päivä uudelleen verkkoyhteys katkaistuna. Varmista, että viimeksi kuitat
 
 Tämä polku täydentää aiempaa paikallista valmistelua ja erillisen MCP-asiakkaan käyttöä.
 
-1. Kun työ on tehty, avaa **Tuntikirjaukset → Uusi tuntiluonnos**. Voit myös avata lähteen Työnäkymässä ja valita **+ Tunnit**. Pelkkä päivän tekstimuistio ei ole lähetettävä rivi.
+1. Kun työ on tehty, avaa **Tuntikirjaukset → Uusi tuntiluonnos**. Voit myös avata lähteen Kirjauksissa ja valita **+ Tunnit**. Pelkkä päivän tekstimuistio ei ole lähetettävä rivi.
 2. Anna työpäivä, aihe, Odoohon tarkoitettu työkuvaus ja toteutuneet minuutit. Täytä lisätietoihin Odoon testiprojektin numerotunniste ja mahdollinen tehtävätunniste. Valitse **Tallenna työtilaan**. Voit jatkaa ilman verkkoa.
 3. Tarkista tarvittaessa aiemmat rivit valitsemalla työpäivä ja **Näytä Odoon testiin kirjatut tunnit**. Tämä vain lukee päivän omat rivit.
 4. Avaa tallennettu tuntiluonnos ja valitse **Esikatsele**. Tarkista työntekijä, projekti, mahdollinen tehtävä, päivä, kuvaus ja aika. Olemassa oleva sama rivi estää uuden kirjauksen. Voit jättää työn tähän.
@@ -58,7 +60,7 @@ Odoo-kuitti osoittaa tuntirivin olemassaolon. Asiakaslaskun käsittely tapahtuu 
 1. Avaa **Tuntikirjaukset** ja valitse työpäivä halutulta kuukaudelta.
 2. **Täsmäytä Odoon testitietoihin** päivittää kuukauden projektit ja avoimet tehtävät paikalliseen tietokantaan. Hakuvihjeinä toimivat luonnosten nimetyt asiakkaat ja aiempien kohdistusehdotusten tilausnumerot.
 3. **Täsmäytä paikallisesti** toistaa vertailun tallennetuilla tiedoilla ilman verkkohakua. Jos kuukauden aineisto puuttuu tai hakuun on tullut uusi asiakas tai tilaus, päivitä testitiedot.
-4. Avaa päivän luonnos. Ehdotuksessa näkyvät työn aihe, projekti ja tehtävä. **Avaa työnäkymässä** näyttää myös kohdistuksen perusteen. Ehdotuksen lähde on Odoon testiympäristö. Avoin rivi voi olla myös sisäistä työtä ilman asiakastoimeksiantoa.
+4. Avaa päivän luonnos. Ehdotuksessa näkyvät työn aihe, projekti ja tehtävä. **Avaa Kirjauksissa** näyttää myös kohdistuksen perusteen. Ehdotuksen lähde on Odoon testiympäristö. Avoin rivi voi olla myös sisäistä työtä ilman asiakastoimeksiantoa.
 
 Kumpikaan täsmäytys ei kirjaa tunteja Odoohon. Kalenterivarauksesta ei päätellä toteutuneita minuutteja. Ehdollinen viite tai useampi mahdollinen projekti jää tarkistettavaksi.
 

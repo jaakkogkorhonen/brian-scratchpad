@@ -263,17 +263,32 @@ Selain lukee paikallisen kalenteripäivän tiedot pyynnöllä `GET /api/daily?da
 
 ## Paikallinen selainversio
 
-### Työnäkymä
+### Kirjaukset
 
-Työnäkymä käyttää selainpaketissa paikallista työskentelysäiettä ja natiivipaketissa paikallista palvelua. Se suodattaa tallennettuja työtilakirjauksia ja lähteitä päivän, asiakkaan, henkilön ja projektin mukaan. Tallennetut tietueet ovat omia versioituja SQLite-rivejä. Vanhojen kirjausten, paikallisen kalenterikopion ja tuntirunkojen näyttäminen on selaimessa muodostettu lukumalli. Lähteen avaaminen ei muuta lähderiviä.
+**Toteutettu ensimmäinen erä.** Sivupalkissa on yksi **Kirjaukset**-kohde Työnäkymän ja Omat kirjaukset -kohteen sijaan. Näkymä kokoaa omat aiemmat kirjaukset, versionoidut työtilakirjaukset, paikalliset tuntirunkojen luonnokset ja jo haetun kalenterikopion samaan hakutulosten listaan. Haku kattaa otsikon, tuloksen, jaettavan tekstin, lähdeotsikon, perusteen, päivämäärän, osallistujat, seuraavan teon, valmistumisehdon ja asiakas-, henkilö-, projekti-, tehtävä- sekä kohderekisterin tekstiarvot. Suodattimet kattavat tyypin, tilan, asiakkaan, henkilön, projektin ja päivän. Henkilösuodatin huomioi kalenteritapahtuman kaikki osallistujat. Kalenteritapahtuma merkitään tuloksessa **Kalenterivaraus**-tunnisteella. Samannimisiä tuloksia ei yhdistetä.
 
-`GET /api/workspace` palauttaa JSON-taulukon; `POST /api/workspace` luo tai päivittää yhden tietueen. Molemmat vaativat `X-Scratchpad`-istuntotunnisteen. Uuden tietueen versio alkaa arvosta 1. Päivitys käyttää luettua versiota ja ristiriita palauttaa `409`. Lähteen `sourceId`, `sourceTitle` ja `sourceVersion` lukitaan päivityksessä. Täysi kenttäluettelo, 11 kirjaustyyppiä, viisi täsmäytystilaa ja validoinnit ovat [Työnäkymän sopimuksessa](tyonakyma.md).
+Tuloksen otsikko on avattava. Vanha oma kirjaus avautuu omassa alkuperäisessä editorissaan. Työtilatietue, kalenteritapahtuma ja tuntiluonnos avautuvat Kirjausten omassa tietonäkymässä, josta voi jatkaa tai tehdä uuden paikallisen kirjauksen. Takaisin kirjauksiin palauttaa haun ja rajaukset sekä kohdistaa aiemmin valitun tuloksen uudelleen. Suodattimet voi tyhjentää yhdellä toiminnolla. Tyhjä lista kertoo, ettei osumia löytynyt, ja tyhjä työtila neuvoo tallentamaan ensimmäisen havainnon, tehtävän tai lupauksen.
 
-`GET /api/workspace/calendar` lukee vain kalenterin SQLite-kopiota eikä käynnistä Google-pyyntöä. Selain yhdistää sen tuloksen `GET /api/state`-vastauksen vanhoihin kirjauksiin ja paikallisiin tuntirunkoihin. HubSpot-, Drive- tai Gitea-lähdehakua ei tehdä Työnäkymän latauksessa.
+Aiempi yleinen sivupalkin lukumerkki poistettiin, koska sen laskenta ei kuvannut listassa näkyvien tulosten määrää. Tulosten määrä esitetään nyt suodatuksen yhteydessä. Näkymä käyttää paikallisia tietoja ja jo haettua kalenterikopiota. Kirjausten avaaminen ei käynnistä Google-, HubSpot-, Drive- tai Gitea-hakua eikä kirjoita lähteeseen.
 
-Tapaamisenäkymän **Jatka työnäkymässä** tallentaa tapaamiskirjauksen ensin nykyisellä paikallisella `/api/save`-reitillä ja avaa sen Työnäkymässä. **+ Tehtävä** tekee erillisen versionoidun työtilatietueen. Tämä on paikallinen pivot; se ei julkaise tapaamista tai muuta HubSpotia.
+`GET /api/workspace` palauttaa JSON-taulukon; `POST /api/workspace` luo tai päivittää yhden tietueen. Molemmat vaativat `X-Scratchpad`-istuntotunnisteen. Uuden tietueen versio alkaa arvosta 1. Päivitys käyttää luettua versiota ja ristiriita palauttaa `409`. Lähteen `sourceId`, `sourceTitle` ja `sourceVersion` lukitaan päivityksessä. Täysi kenttäluettelo, 11 kirjaustyyppiä, viisi täsmäytystilaa ja validoinnit ovat [workspace-tietueen sopimuksessa](tyonakyma.md).
 
-Nykyinen koodi sisältää Työnäkymän käyttöliittymä- ja reittitestit, mutta latenssin, kadenssin ja pivotoinnin vertailumittauksia ei ole dokumentoitu tuloksina. Ehdotetut 100 ms näkyvälle muutokselle, 200 ms paikalliselle tallennuskuittaukselle, viidelle kierrokselle kymmenessä sekunnissa ja alle sekunnin pivotille ovat hyväksymistavoitteita. Ne eivät ole mitattuja suoritusarvoja. Drive-julkaisun v3 7,87 s ja v2:n palautumisen sisältävä 117,65 s ovat eri tapahtumien havaintoja, eivät vertailupari.
+`GET /api/workspace/calendar` lukee vain kalenterin SQLite-kopiota eikä käynnistä Google-pyyntöä. Selain yhdistää sen tuloksen `GET /api/state`-vastauksen vanhoihin kirjauksiin ja paikallisiin tuntirunkoihin. HubSpot-, Drive- tai Gitea-lähdehakua ei tehdä Kirjausten latauksessa.
+
+Tapaamisen **Jatka kirjauksissa** tallentaa tapaamiskirjauksen ensin paikallisella `/api/save`-reitillä ja avaa sen Kirjauksissa. **+ Tehtävä** luo erillisen versionoidun työtilatietueen. Tämä on paikallinen pivot; se ei julkaise tapaamista tai muuta HubSpotia.
+
+Kirjausten haku- ja suodatuslogiikkaa kattavat lähdekoodin käyttöliittymätestit. Latenssin, kadenssin ja pivotoinnin vertailumittauksia ei ole dokumentoitu tuloksina. Ehdotetut 100 ms näkyvälle muutokselle, 200 ms paikalliselle tallennuskuittaukselle, viidelle kierrokselle kymmenessä sekunnissa ja alle sekunnin pivotille ovat hyväksymistavoitteita. Ne eivät ole mitattuja suoritusarvoja. Drive-julkaisun v3 7,87 s ja v2:n palautumisen sisältävä 117,65 s ovat eri tapahtumien havaintoja, eivät vertailupari.
+
+Selain muodostaa listan muistissa SQLite-tietojen pohjalta. Saman tietueen samaan versioon perustuva luonnos näytetään tallennetun rivin paikalla. Uusi työtilaluonnos saa hakuun oman luonnosavaimensa. Alkuperäisen tuntirungon ja siitä tehdyn erillisen kirjauksen välille jää lähdeviite. Tuloksia ei yhdistetä otsikon perusteella. Haku ja valinta säilyvät näkymää vaihdettaessa saman istunnon aikana. Hakusanaa ei lisätä osoitteeseen.
+
+### Käytettävyyskatselmuksen jatkoehdotukset
+
+Seuraavat muutokset ovat ehdotuksia. Niiden toteutus ei sisälly yhteiseen hakuun.
+
+- Ryhmittele navigaatio käyttäjän tavoitteiden mukaan. Siirrä ylläpitotoimet työtilavalikkoon ja jätä ajankohtaiset häiriöt näkyviin. Sovita päivämääräpainikkeet 320 CSS-pikselin leveyteen.
+- Kokoa valitun tekstin jatkotoimet samaan editoriin. Erota uuden kirjauksen luominen liittyvien asioiden suodattamisesta. Säilytä lähdetieto ja yksityisten huomioiden rajaus.
+- Näytä paikallinen tallennus, arkistoversio ja vastaanottavan järjestelmän kuittaus erillään. Kerro häiriössä vaikutus, viimeinen onnistunut haku ja seuraava teko.
+- Vertaa nykyistä ja uudistettua polkua samalla aineistolla. Mittaa näkyvän palautteen, SQLite-tallennuksen ja etäkuittauksen viiveet erikseen. Laske onnistuneet kirjaa–muuta–löydä-kierrokset viidessä minuutissa sekä jatkotoimeen käytetty aika ja toimintojen määrä. Kysy käyttäjältä, mistä tieto löytyy ja kuka sen näkee.
 
 [Asennus ja käyttäjän ohje](../README.md) kuvaa ajettavan version. Seuraava vertailu erottaa paikallisen toteutuksen tavoitetilasta. Go-palvelu tarjoaa HTML:n samasta osoitteesta kuin paikalliset toiminnot. Selain lukee työtilan käynnistyksessä. Haku ja luonnoksen muokkaus tapahtuvat selaimessa. SQLite tallentaa kirjauksen ja sen version samassa tapahtumassa. Virhe vanhalla versiolla jättää tietokannan ennalleen.
 
@@ -426,7 +441,7 @@ Kaatumiskoe kattaa keskeytetyn tapahtuman ja saman version rinnakkaisen tallennu
 
 [Toteutus ja koetulokset](chromeos.md#asenna-ja-jatka-työtä-selaimessa). Selain näyttää asennuspainikkeen saatuaan Chromen asennustapahtuman. Käyttäjä käynnistää asennuksen. Ohjelmaversion päivitys odottaa vanhan työtilan sulkemista.
 
-Tapaaminen ja asiakastiedon tarkistus käyttävät samoja lomakkeita Macissa ja PWA:ssa. SQLite tallentaa erilliset luonnokset avaimilla `meeting` ja `correction`. Työnäkymä yhdistää omat kirjaukset ja selaimeen jo haetut kalenteritapahtumat paikallisiin työtilariveihin. Lähde avataan lukutilassa. Johdannainen viittaa siihen tunnisteella ja versiolla. Tapaamisesta johdettavan tuntirivin työkuvaus saa vain jaettavan tekstin. Ilman jaettavaa tekstiä kuvaus jää tyhjäksi. Sama rajaus koskee HubSpot-, asiakirja- ja Gitea-luonnoksia.
+Tapaaminen ja asiakastiedon tarkistus käyttävät samoja lomakkeita Macissa ja PWA:ssa. SQLite tallentaa erilliset luonnokset avaimilla `meeting` ja `correction`. Kirjaukset yhdistää vanhat omat kirjaukset, selaimeen jo haetut kalenteritapahtumat, tuntirunkojen luonnokset ja paikalliset työtilarivit yhteen hakuun. Vanhan kirjauksen otsikosta avataan sen alkuperäinen editori; paluu palauttaa Kirjausten hakutilan. Lähde avataan lukutilassa. Johdannainen viittaa siihen tunnisteella ja versiolla. Tapaamisesta johdettavan tuntirivin työkuvaus saa vain jaettavan tekstin. Ilman jaettavaa tekstiä kuvaus jää tyhjäksi. Sama rajaus koskee HubSpot-, asiakirja- ja Gitea-luonnoksia.
 
 Web Lockin haltija käsittelee myös toisen välilehden Drive-linkit BroadcastChannelin kautta. Se odottaa luonnosjonon valmistumista ja jättää siirtymisen tekemättä, jos Drive-editorissa on tallentamattomia muutoksia. Ohjauksen kuittaus ei vahvista tiedoston hakua.
 

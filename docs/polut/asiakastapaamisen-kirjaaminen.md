@@ -1,5 +1,7 @@
 # Asiakastapaamisen kirjaaminen
 
+Tapaamisen **Jatka kirjauksissa** avaa paikallisesti tallennetun kirjauksen Kirjauksissa. Tapaamisen lähdetietuetta ei muuteta.
+
 Tila. Ehdotus. Pääpolku.
 
 ## Käyttö ilman Briania
@@ -20,7 +22,7 @@ Kun asiakkaan kanssa sovitaan jatkosta, haluan kirjata sovitun oikealle tapaamis
 
 ## Vaiheet
 
-Tapaamisen kirjauksen konkreettinen pivot on **Jatka työnäkymässä**. Se tallentaa tapaamiskirjauksen ensin paikallisella `POST /api/save` -reitillä ja avaa sen sitten Työnäkymässä lähteeksi. Valitse siellä **Jatka tästä** -kohdasta **+ Tehtävä** tai **+ Lupaus**, jolloin uusi kirjaus säilyttää lähdeviitteen. Lähderivi näkyy vain luettavana. Tapaamiskirjaus tai uusi Työnäkymän kirjaus ei päivitä HubSpotia.
+Tapaamisen kirjauksen konkreettinen pivot on **Jatka Kirjauksissa**. Se tallentaa tapaamiskirjauksen ensin paikallisella `POST /api/save` -reitillä ja avaa sen sitten Kirjauksissa lähteeksi. Valitse siellä **Jatka tästä** -kohdasta **+ Tehtävä** tai **+ Lupaus**, jolloin uusi kirjaus säilyttää lähdeviitteen. Lähderivi näkyy vain luettavana. Tapaamiskirjaus tai uusi Kirjausten kirjaus ei päivitä HubSpotia.
 
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
@@ -75,4 +77,4 @@ Käyttäjän HubSpot-liitäntä osaa lukea yritysliitoksen ja päivittää sisä
 
 ## Tee tapaamisesta tuntiluonnos myös offline-tilassa
 
-Kirjoita **Tapaamisen kirjaus** -näkymässä omat muistiinpanot ja sovitut asiat erikseen. Valitse **Tee tuntiluonnos**. Lähde tallentuu ja uusi lomake avautuu. Tarkista työkuvaus, johon kopioituu vain tiimille tarkoitettu teksti. Minuutit jäävät tyhjiksi. Valitse **Tallenna työtilaan**. Voit avata lähteen ja luonnoksen myöhemmin Työnäkymässä. Tallennus ei lähetä tunteja Odoohon.
+Kirjoita **Tapaamisen kirjaus** -näkymässä omat muistiinpanot ja sovitut asiat erikseen. Valitse **Tee tuntiluonnos**. Lähde tallentuu ja uusi lomake avautuu. Tarkista työkuvaus, johon kopioituu vain tiimille tarkoitettu teksti. Minuutit jäävät tyhjiksi. Valitse **Tallenna työtilaan**. Voit avata lähteen ja luonnoksen myöhemmin Kirjauksissa. Tallennus ei lähetä tunteja Odoohon.

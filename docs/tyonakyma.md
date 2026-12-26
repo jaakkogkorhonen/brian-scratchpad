@@ -1,12 +1,12 @@
-# Työnäkymä
+# Kirjaukset
 
-**Tila: toteutettu paikallinen ominaisuus.** Työnäkymä on selaimen paikallinen näkymä omien rakenteisten kirjausten ja niihin liittyvien vanhojen lähteiden selaamiseen. Se ei ole lähdejärjestelmien kirjoituskanava eikä taustalla synkronoiva työtila.
+**Tila: toteutettu paikallinen ominaisuus.** Sivupalkin Kirjaukset-näkymä korvaa Työnäkymä- ja Omat kirjaukset -kohteet. Se kokoaa omat rakenteiset kirjaukset ja vanhat paikalliset lähteet yhteen hakuun. Se ei ole lähdejärjestelmien kirjoituskanava eikä taustalla synkronoiva työtila.
 
 ## Käyttöliittymä ja kontekstit
 
-Työnäkymässä voi hakea tekstiä sekä suodattaa kirjauksia päivän, asiakkaan, henkilön ja projektin mukaan. Yksittäisen kirjauksen lisätiedoissa ovat myös yhteyshenkilö, tehtävä, minuutit, täsmäytystila, peruste, kohde ja lähdeviitteet. Suodattimien tekstivertailu normalisoi Unicode-muodon, välilyönnit ja kirjainkoon. Näkymä näyttää viimeisimmät omat kirjaukset sekä vanhoja paikallisia muistiinpanoja, kalenteritapahtumia ja tuntirivejä lähteinä.
+Kirjauksissa voi hakea tekstiä sekä suodattaa tyypin, tilan, päivän, asiakkaan, henkilön ja projektin mukaan. Tyypin vaihtoehtoihin kuuluvat Kaikki tyypit, Omat muistiinpanot, Tapaamiset, Tehtävät ja Lupaukset sekä muut tuetut kirjaustyypit. Tilan vaihtoehdot ovat kaikki, Kesken ja Valmiit. Tulosten lukumäärä päivittyy suodatuksen yhteydessä. Yksittäisen kirjauksen lisätiedoissa ovat myös yhteyshenkilö, tehtävä, minuutit, täsmäytystila, peruste, kohde ja lähdeviitteet. Suodattimien tekstivertailu normalisoi Unicode-muodon, välilyönnit ja kirjainkoon. Näkymä näyttää viimeisimmät omat kirjaukset sekä vanhoja paikallisia muistiinpanoja, kalenteritapahtumia ja tuntirivejä lähteinä. Kalenteritapahtumat merkitään Kalenterivaraus-tunnisteella. Haku kattaa myös osallistujat, ja henkilösuodatin huomioi kaikki osallistujat. Samannimiset lähteet pysyvät erillisinä tuloksina.
 
-Kirjauksia voi linkittää toisiinsa paikallisilla `refs`-viitteillä ja lähteen tunnisteella. Ulkoisesta tai vanhasta lähteestä avattu rivi on vain luettava. **+ Tehtävä** luo erillisen paikallisen rivin ja säilyttää lähteen tunnisteen, otsikon, version, URL:n ja viitteet. Alkuperäistä riviä ei muuteta.
+Kirjauksia voi linkittää toisiinsa paikallisilla `refs`-viitteillä ja lähteen tunnisteella. Vanhan oman kirjauksen valinta avaa sen alkuperäisessä editorissa; muut lähteet avautuvat Kirjausten tietonäkymässä. Paluussa hakurajaukset ja aiempi valinta palautuvat. Ulkoisesta tai vanhasta lähteestä avattu rivi on vain luettava. **+ Tehtävä** luo erillisen paikallisen rivin ja säilyttää lähteen tunnisteen, otsikon, version, URL:n ja viitteet. Alkuperäistä riviä ei muuteta.
 
 ## Kirjaustyypit
 
@@ -109,11 +109,11 @@ Päivityksessä `sourceId`, `sourceTitle` ja `sourceVersion` ovat muuttumattomia
 
 Selain yhdistää tallennetut workspace-rivit ja lähteet yhteen listaan. `item:`-tunnisteella näytetään vanhoja omia kirjauksia `/api/state`-vastauksesta, `calendar:`-tunnisteella kalenteritapahtumia `/api/workspace/calendar`-vastauksesta ja `hours:`-tunnisteella paikallisia tuntirunkoja. Lähteiden muunnos tapahtuu selaimessa; se ei kirjoita lähdettä uudelleen. Vain yhden osallistujan kalenteritapahtumasta johdetaan henkilöarvo, eikä osallistujaa päätellä usean osallistujan tapauksessa.
 
-Kirjaustyypit `hubspot`, `document` ja `gitea` ovat paikallisia omia kirjauksia/tyyppejä; Työnäkymä ei tällä hetkellä hae niiden järjestelmien sisältöjä. Lähdelinkki voi olla käyttäjän antama tai olemassa olevasta lähdeobjektista periytyvä.
+Kirjaustyypit `hubspot`, `document` ja `gitea` ovat paikallisia omia kirjauksia/tyyppejä; Kirjaukset ei hae näiden järjestelmien sisältöjä. Lähdelinkki voi olla käyttäjän antama tai olemassa olevasta lähdeobjektista periytyvä.
 
 ## Käyttäjäpolku ja pivotointi
 
-Konkreettinen tapaamispivot alkaa **Asiakastapaamisen kirjaaminen** -näkymästä. Käyttäjä kirjoittaa omat havainnot ja jaettavan tekstin erilleen, valitsee **Jatka työnäkymässä**, jolloin tapaamiskirjaus tallentuu paikallisella `/api/save`-reitillä ja avautuu lähteenä Työnäkymään. Käyttäjä valitsee **Jatka tästä** -kohdasta **+ Tehtävä** tai **+ Lupaus**, tarkistaa kontekstin ja tallentaa. Tällöin syntyy uusi `POST /api/workspace`-tietue, jolla on lähdeviite. Tapaamista tai HubSpotia ei päivitetä.
+Konkreettinen tapaamispivot alkaa **Asiakastapaamisen kirjaaminen** -näkymästä. Käyttäjä kirjoittaa omat havainnot ja jaettavan tekstin erilleen, valitsee **Jatka kirjauksissa**, jolloin tapaamiskirjaus tallentuu paikallisella `/api/save`-reitillä ja avautuu lähteenä Kirjauksiin. Käyttäjä valitsee **Jatka tästä** -kohdasta **+ Tehtävä** tai **+ Lupaus**, tarkistaa kontekstin ja tallentaa. Tällöin syntyy uusi `POST /api/workspace`-tietue, jolla on lähdeviite. Tapaamista tai HubSpotia ei päivitetä.
 
 Samoin vanhasta kalenteri-, tunti- tai omasta kirjauksesta voi avata lähteen ja luoda siitä oman paikallisen kirjauksen. Keskeneräiset lomakkeet tallentuvat erikseen SQLiteen avaimilla `workspace:form:<id>`. Uusi lomake saa oman UUID:n, joten samasta lähteestä voi jatkaa useaa luonnosta. Palvelinversion ristiriita estää vanhan kirjauksen päälle tallentamisen.
 
@@ -132,6 +132,6 @@ Vertailu mittaa paikallisen tallennuksen erillään lähteen avaamisesta. Tavoit
 
 ## Toteuman rajat ja jatkot
 
-Työnäkymä ja paikalliset workspace-reitit ovat toteutettuja. Käyttöliittymän ja Go-reitin testit ovat repossa (`tests/workspace.test.js`, `tests/sources.test.js`, `workspace_test.go`, `workspace_calendar_test.go`), mutta nämä dokumentointimuutokset eivät itsessään ole testituloksia.
+Kirjaukset ja paikalliset workspace-reitit ovat toteutettuja. Käyttöliittymän ja Go-reitin testit ovat repossa (`tests/workspace.test.js`, `tests/sources.test.js`, `workspace_test.go`, `workspace_calendar_test.go`), mutta nämä dokumentointimuutokset eivät itsessään ole testituloksia.
 
 Google Drive -dokumenttien rajattu välimuisti, FTS5-pohjainen haku, synkronointikuitit ja paketoitu jakelu ovat erillisiä tulevia kokonaisuuksia. Ne eivät ole nykyisen Työnäkymän ominaisuuksia.

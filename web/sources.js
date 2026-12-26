@@ -7,6 +7,7 @@ const workspaceSource = (() => {
     return {
       id: 'item:' + i.id,
       kind,
+      status: i.status,
       title: i.title,
       body: i.body,
       next: i.next,
@@ -36,6 +37,7 @@ const workspaceSource = (() => {
       updated: e.verifiedAt,
       version: Math.floor(Date.parse(e.verifiedAt) / 1000) || 0,
       body: [time, people.join(', ')].filter(Boolean).join(' · '),
+      participants: people,
       person: people.length === 1 ? people[0] : '',
       refs: [{ system: 'Google Calendar', kind: 'event', id: e.id }],
     };

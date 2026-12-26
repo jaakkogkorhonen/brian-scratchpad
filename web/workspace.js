@@ -25,6 +25,7 @@
     gitea: 'Gitea',
     hours: 'Tunnit',
     change: 'Muutos',
+    waiting: 'Odotan vastausta',
   };
   const matchLabels = {
     confirmed: 'Vahvistettu',
@@ -60,6 +61,11 @@
           [
             row.title,
             row.body,
+            row.shared,
+            row.sourceTitle,
+            row.reason,
+            row.date,
+            ...(row.participants || []),
             row.next,
             row.doneWhen,
             row.customer,
@@ -69,8 +75,10 @@
             row.task,
             row.target,
           ].some((v) => key(v).includes(q))) &&
+        (!filters.kind || row.kind === filters.kind) &&
+        (!filters.status || (row.status === 'done' ? 'done' : 'open') === filters.status) &&
         (!filters.customer || key(row.customer) === key(filters.customer)) &&
-        (!filters.person || key(row.person) === key(filters.person)) &&
+        (!filters.person || [row.person, ...(row.participants || [])].some(v => key(v) === key(filters.person))) &&
         (!filters.project || key(row.project) === key(filters.project)) &&
         (!filters.day || text(row.date) === text(filters.day)),
     );
@@ -129,8 +137,9 @@
       if (text(id).trim()) result.push({ system: 'odoo_test', kind, id: text(id).trim() });
     return result;
   }
-  function createWorkspace({ root, api, notice = () => {}, localOnly = false }) {
+  function createWorkspace({ root, api, openOriginal, notice = () => {}, localOnly = false }) {
     const drafts = global.workspaceDrafts;
+    let selection = null;
     let formKey = '',
       filters = {};
     const newKey = () => 'workspace:form:' + crypto.randomUUID();
@@ -160,7 +169,9 @@
       }
     }
     function allRows() {
-      return [...rows, ...external.filter((x) => !rows.some((r) => r.id === x.id))];
+      const byId = new Map();
+      for (const row of [...rows, ...external]) if (!byId.has(row.id)) byId.set(row.id, row);
+      return [...byId.values()];
     }
     function setRecord(row, ro = false, origin = null, resumeKey = '') {
       formKey = resumeKey || (row.id ? 'workspace:form:' + row.id : newKey());
@@ -208,42 +219,41 @@
       const left = el('div');
       left.append(
         el('p', 'eyebrow', 'OMA TYÖTILA'),
-        el('h1', '', 'Työnäkymä'),
+        el('h1', '', 'Kirjaukset'),
         el(
           'p',
           'lede',
-          'Yhdistä muistiinpanot, tehtävät ja lähteet asiakkaaseen, henkilöön, projektiin ja päivään.',
+          'Hae omia kirjauksia ja kalenterivarauksia tältä laitteelta.',
         ),
       );
       head.append(left);
-      if (mode === 'list') {
-        const actions = el('div', 'workspace-head-actions');
-        actions.append(button('+ Uusi kirjaus', 'button primary', () => open(null, 'note')));
-        head.append(actions);
-      }
+      if (mode === 'list') head.append(button('＋ Uusi tehtävä', 'button secondary', () => open(null, 'task')));
       root.append(head);
       if (mode === 'list') renderList();
       else if (mode === 'detail') renderDetail();
       else renderForm();
     }
-    function values(field) {
+    function values(field, records) {
       return [
         ...new Set(
-          allRows()
-            .map((r) => text(r[field]).trim())
+          records
+            .flatMap(r => field === 'person' ? [r.person, ...(r.participants || [])] : [r[field]])
+            .map(v => text(v).trim())
             .filter(Boolean),
         ),
       ].sort((a, b) => a.localeCompare(b, 'fi'));
     }
     function renderList() {
+      const indexed = new Map(allRows().map(row => [row.id, row]));
+      const resumes = new Map();
       for (const [draftKey, draft] of drafts?.forms?.() || []) {
-        const resume = button(
-          'Jatka luonnosta · ' + (draft.record.title || labels[draft.record.kind]),
-          'button secondary workspace-resume',
-          () => setRecord(draft.record, false, null, draftKey),
-        );
-        root.append(resume);
+        const row = draft.record;
+        if (!row) continue;
+        const id = row.id && indexed.get(row.id)?.version === row.version ? row.id : draftKey;
+        indexed.set(id, {...row, id});
+        resumes.set(id, () => setRecord(row, false, null, draftKey));
       }
+      const records = [...indexed.values()];
       const bar = el('div', 'workspace-filters');
       const search = el('input', 'line-input');
       search.type = 'search';
@@ -251,6 +261,18 @@
       search.setAttribute('aria-label', 'Hae kirjauksista');
       bar.append(search);
       const controls = {};
+      const kind = el('select');
+      kind.setAttribute('aria-label', 'Kirjauksen tyyppi');
+      kind.append(new Option('Kaikki tyypit', ''));
+      for (const [value,label] of Object.entries(labels)) {
+        kind.append(new Option(({note:'Omat muistiinpanot',meeting:'Tapaamiset',task:'Tehtävät',promise:'Lupaukset'})[value] || label, value));
+      }
+      const status = el('select');
+      status.setAttribute('aria-label', 'Kirjauksen tila');
+      status.append(new Option('Kaikki tilat',''), new Option('Kesken','open'), new Option('Valmiit','done'));
+      controls.kind = kind;
+      controls.status = status;
+      bar.append(kind, status);
       for (const [field, label] of [
         ['customer', 'Asiakas'],
         ['person', 'Henkilö'],
@@ -259,7 +281,7 @@
         const select = el('select', '');
         select.setAttribute('aria-label', label);
         select.append(new Option(label + ' · kaikki', ''));
-        values(field).forEach((v) => select.append(new Option(v, v)));
+        values(field, records).forEach((v) => select.append(new Option(v, v)));
         controls[field] = select;
         bar.append(select);
       }
@@ -270,69 +292,76 @@
       bar.append(day);
       root.append(bar);
       const list = el('div', 'workspace-list');
-      root.append(list);
       search.value = filters.q || '';
       for (const [field, input] of Object.entries(controls)) input.value = filters[field] || '';
       const count = el('div', 'workspace-count');
+      const summary = el('span');
+      summary.setAttribute('role', 'status');
       root.append(count, list);
       const draw = () => {
-        filters = {
-          q: search.value,
-          customer: controls.customer.value,
-          person: controls.person.value,
-          project: controls.project.value,
-          day: day.value,
-        };
-        const found = filterRecords(allRows(), {
-          q: search.value,
-          customer: controls.customer.value,
-          person: controls.person.value,
-          project: controls.project.value,
-          day: day.value,
-        }).sort((a, b) => text(b.updated || b.date).localeCompare(text(a.updated || a.date), 'fi'));
+        filters = {q:search.value, ...Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value]))};
+        const found = filterRecords(records, filters).sort((a, b) => text(b.updated || b.date).localeCompare(text(a.updated || a.date), 'fi'));
         list.replaceChildren();
-        count.replaceChildren(el('span', '', found.length + ' / ' + allRows().length + ' kirjausta'));
+        summary.textContent = found.length + ' / ' + records.length + ' kirjausta';
+        count.replaceChildren(summary);
         if (Object.values(filters).some(Boolean))
           count.append(
             button('Tyhjennä suodattimet', 'text-button', () => {
               filters = {};
               render();
+              root.querySelector('input[type=search]').focus();
             }),
           );
         if (!found.length) {
           const empty = el('section', 'panel workspace-empty');
           empty.append(
-            el('h2', '', allRows().length ? 'Ei osumia' : 'Aloita työtilasta'),
+            el('h2', '', records.length ? 'Ei osumia' : 'Luo ensimmäinen kirjaus'),
             el(
               'p',
               '',
-              allRows().length
+              records.length
                 ? 'Kokeile toista hakua tai suodatinta.'
                 : 'Tallenna ensimmäinen havainto, tehtävä tai lupaus.',
             ),
           );
-          if (!allRows().length) {
-            empty.append(button('Uusi kirjaus', 'button secondary', () => open(null, 'note')));
-          }
           list.append(empty);
           return;
         }
         found.forEach((row) => {
           const card = el('article', 'workspace-row panel');
           const copy = el('div', 'workspace-row-copy');
-          copy.append(pill(labels[row.kind] || row.kind));
-          copy.append(el('h2', '', row.title || 'Nimetön kirjaus'));
+          const calendar = row.id.startsWith('calendar:');
+          copy.append(pill(calendar ? 'Kalenterivaraus' : labels[row.kind] || 'Kirjaus'));
+          if (resumes.has(row.id) || row.isDraft) copy.append(pill('Luonnos'));
+          if (row.id.startsWith('hours:')) copy.append(pill('Alkuperäinen päiväkirjaus'));
+          if (row.status === 'done') copy.append(pill('Valmis'));
+          const heading = el('h2');
+          const show = button(row.title || row.body?.slice(0,80) || 'Nimetön kirjaus', 'workspace-title', () => {
+            selection = {id:row.id, top:window.scrollY};
+            if (resumes.has(row.id)) resumes.get(row.id)();
+            else if (row.id.startsWith('item:') && openOriginal) openOriginal(row.id);
+            else open(row);
+          });
+          heading.append(show);
+          copy.append(heading);
           if (row.body) copy.append(el('p', 'workspace-body', row.body));
           if (row.next) {
             copy.append(el('p', 'work-next', 'Seuraavaksi: ' + row.next));
           }
           const meta = [row.customer, row.person, row.project, row.date].filter(Boolean).join(' · ');
           if (meta) copy.append(el('p', 'workspace-meta', meta));
-          const actions = el('div', 'workspace-actions');
-          const show = button('Avaa', 'button secondary small', () => open(row));
-          show.setAttribute('aria-label', 'Avaa ' + row.title);
-          actions.append(show);
-          card.append(copy, actions);
+          card.append(copy);
+          if (selection?.id === row.id) {
+            const {top} = selection;
+            selection = null;
+            requestAnimationFrame(() => {
+              if (!show.isConnected || root.hidden) return;
+              show.focus({preventScroll:true});
+              window.scrollTo(0, top);
+              if (show.getBoundingClientRect().bottom < 0 || show.getBoundingClientRect().top > innerHeight)
+                show.scrollIntoView({block:'center'});
+            });
+          }
           list.append(card);
         });
       };
@@ -340,7 +369,7 @@
       draw();
     }
     function renderDetail() {
-      const back = button('← Kaikki kirjaukset', 'back-link', () => {
+      const back = button('← Takaisin kirjauksiin', 'back-link', () => {
         mode = 'list';
         render();
       });
@@ -581,7 +610,7 @@
     }
     function renderForm() {
       root.append(
-        button('← Kaikki kirjaukset', 'back-link', () => {
+        button('← Takaisin kirjauksiin', 'back-link', () => {
           stash();
           mode = 'list';
           render();
@@ -742,6 +771,7 @@
           });
           const saved = result;
           const i = rows.findIndex((r) => r.id === saved.id);
+          if (selection?.id === key) selection.id = saved.id;
           if (i < 0) rows.unshift(saved);
           else rows[i] = saved;
           drafts?.put(key, null);

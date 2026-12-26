@@ -17,18 +17,22 @@ Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen jo
 | Jakaa asiakkaan kanssa sovitut asiat tiimille ja pitää omat luonnokset erillään. | [Asiakastapaamisen kirjaaminen](asiakastapaamisen-kirjaaminen.md) |
 | Korjata työn aikana löytämäsi virheen yhtiön tiedoissa. | [Asiakastiedon korjaaminen](asiakastiedon-korjaaminen.md) |
 | Kirjata päivän työtunnit luonnoksena. | [Tuntikirjaukset](tuntikirjaukset.md) |
-| Jatkaa kirjauksesta linkitettyyn tehtävään, lupaukseen, aiheeseen tai lähteeseen päivä-, henkilö-, asiakas- tai projektikontekstissa. | [Työnäkymä](../tyonakyma.md) |
+| Etsiä ja avata kirjauksia, suodattaa niitä sekä jatkaa tehtävään, lupaukseen tai lähteeseen. | [Kirjaukset ja workspace-tietueen sopimus](../tyonakyma.md) |
 
 Voit muuttaa luonnosta ja vaihtaa suuntaa paikallisesti myös lähdehaun aikana. [Työskentelynopeuden vertailu](../tekninen-design.md#työskentelynopeuden-vertailu) kertoo, miten hyöty mitataan.
 
-## Työnäkymässä jatkaminen
+## Kirjauksissa etsiminen ja jatkaminen
 
-1. Avaa **Työnäkymä** sivupalkista tai valitse tapaamisen, kirjauksen tai tuntirivin **Jatka työnäkymässä** -toiminto.
-2. Tarkastele alkuperäistä lähdettä vain luku -tilassa. Käytä haun sekä päivän, asiakkaan, henkilön ja projektin suodattimia löytääksesi rinnakkaiset kirjaukset.
-3. Valitse **Jatka tästä** -kohdasta **+ Tehtävä** tai tee pivot nykyisestä kirjauksesta. Valitse yksi 11 tyypistä: muistiinpano, tapaaminen, tehtävä, lupaus, puheeksi otettava aihe, korjaus, HubSpot, asiakirja, Gitea, tunnit tai muutos.
+Seuraava käyttöohje kuvaa toteutettua Kirjaukset-näkymää.
+
+**Toteutettu ensimmäinen erä:** sivupalkin **Kirjaukset** kokoaa vanhat omat kirjaukset, työtilakirjaukset, paikalliset tuntirungot ja haetut kalenteritapahtumat yhteen hakuun. Suodattimet rajaavat tyypin, tilan, asiakkaan, henkilön, projektin ja päivän mukaan. Kalenteritapahtuma näkyy Kalenterivaraus-tunnisteella. Vanha kirjaus avautuu alkuperäisessä editorissaan; paluu palauttaa hakutilan ja kohdistaa aiemman tuloksen. Toteutus on kuvattu [teknisessä suunnitelmassa](../tekninen-design.md#kirjaukset).
+
+1. Avaa **Kirjaukset** sivupalkista tai siirry sinne tapaamisen, kirjauksen tai tuntirivin jatkotoiminnosta.
+2. Hae tekstillä ja rajaa tyypin, tilan, päivän, asiakkaan, henkilön tai projektin mukaan. Tuloksen otsikko avaa tietueen. Vanha oma kirjaus aukeaa alkuperäisessä editorissaan; palaa Kirjauksiin aiemmilla rajauksilla ja valitun tuloksen kohdalle.
+3. Valitse tietonäkymän **Jatka tästä** -kohdasta **+ Tehtävä** tai tee pivot nykyisestä kirjauksesta. Valitse yksi 11 tyypistä: muistiinpano, tapaaminen, tehtävä, lupaus, puheeksi otettava aihe, korjaus, HubSpot, asiakirja, Gitea, tunnit tai muutos.
 4. Lisää työn oma teksti ja halutut viitteet. Tallenna. Uusi rivi saa version 1; päivitys kasvattaa versiota. Vanhentunut versio palautuu ristiriitana. Lähteen tunniste, otsikko ja versio säilyvät päivityksessä.
 
-Työnäkymä tallentaa vain paikalliseen SQLite-kantaan. Ulkoisen lähteen avaaminen ei julkaise muokkausta eikä muuta alkuperäistä riviä. Kalenterilähteet luetaan paikallisesta kalenterikopiosta, vanhat kirjaukset paikallisesta tilasta ja tunnit paikallisista tuntirunkoista.
+Workspace-kirjaukset tallentuvat paikalliseen SQLite-kantaan. Ulkoisen tai vanhan lähteen avaaminen ei julkaise muokkausta eikä muuta alkuperäistä riviä. Kirjaukset-näkymässä vanha muistiinpano avataan alkuperäisessä editorissaan ja paluu palauttaa haun, suodattimet, valinnan ja vierityskohdan. Kalenterilähteet luetaan paikallisesta kalenterikopiosta, vanhat kirjaukset paikallisesta tilasta ja tunnit paikallisista tuntirunkoista.
 
 Työpäivän aloitus ja päätös ovat omat polkunsa. Aamudaily näyttää pääkalenterin tapahtumat valitun työpäivän mukaan SQLite-välimuistista. Päivän päättämisessä kalenteri ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan edelleen käsin. Kalenteritapahtumaa ei yhdistetä automaattisesti projektiin tai myyntitapaamiseen. Kesken jääneen työn jatkaminen kattaa keskeytyksen, verkkokatkon ja työvälineen vaihdon. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
 
@@ -46,7 +50,7 @@ Scratchpadin polun nimi on tiedoston nimi ilman päätettä. Brianille lähtevä
 
 ## Tapaamisesta tuntien tarkistukseen
 
-Kun teet tapaamisesta tuntiluonnoksen, jatka [Tuntikirjauksissa](tuntikirjaukset.md) samalta riviltä. Valitse työpäivä ja avaa rivi työnäkymässä. Jos työllä ei ole tapaamista, aloita valitulle päivälle **Uusi tuntiluonnos**. Voit jättää toteuman avoimeksi. Päivän päättäminen ei lähetä tunteja Odoohon.
+Kun teet tapaamisesta tuntiluonnoksen, jatka [Tuntikirjauksissa](tuntikirjaukset.md) samalta riviltä. Valitse työpäivä ja avaa rivi Kirjauksissa. Jos työllä ei ole tapaamista, aloita valitulle päivälle **Uusi tuntiluonnos**. Voit jättää toteuman avoimeksi. Päivän päättäminen ei lähetä tunteja Odoohon.
 
 Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit kuuluvat tuntiyhteenvetoon. Jos jaat yhden työn osiin, täytä kaikkien osuuksien minuutit erikseen.
 
@@ -55,3 +59,14 @@ Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit ku
 [Selainversion käyttöönotto ja offline-kokeen tulokset](../chromeos.md#asenna-ja-jatka-työtä-selaimessa) kattavat tapaamisen, tuntiluonnoksen, asiakastarkistuksen ja päivityksen.
 
 [Asenna, päivitä, palaa tai poista selainversio](julkaisu.md)
+
+## Kokeile kirjausten löytymistä
+
+Kirjoita havainto ja odota paikallista tallennuskuittausta. Hae siitä muistamallasi lauseella. Avaa tulos otsikosta ja palaa **Takaisin kirjauksiin**. Haku, rajaukset ja valittu rivi säilyvät saman istunnon aikana. Jos näet **Ei osumia**, valitse **Tyhjennä suodattimet**. Kalenterivaraus ja siitä tehty oma muistiinpano voivat molemmat näkyä tuloksissa. Varaus on merkitty erikseen.
+
+## Katselmuksen jatkoehdotukset
+
+- Päivän alussa käyttäjä näkisi ensin seuraavan työpäivän, sen tapaamiset, henkilöiden avoimet puheenaiheet ja vapaan ajan. Päivän lopussa etusijalla olisivat aikakriittiset velvoitteet ja tarkistuksen kattavuus.
+- Muistiinpanosta voisi valita lauseen ja tehdä siitä tehtävän, puheenaiheen tai tuntiluonnoksen samassa näkymässä. Paluu veisi valittuun lauseeseen.
+- Tuntien tarkistus alkaisi keskeneräisistä kohdistuksista. Työn tarkoitus ja laskutettavuus säilyisivät erillisinä. Drive-muutoksen sovittamisessa käyttäjä näkisi pohjan, oman muutoksen ja uuden lähteen rinnakkain.
+- Yhteydet, varmistus ja päivitykset löytyisivät työtilavalikosta. Kirjauksen vieressä näkyisi, onko se tallessa laitteella, arkistossa tai vastaanottavassa palvelussa.

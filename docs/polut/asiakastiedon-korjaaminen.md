@@ -1,5 +1,7 @@
 # Asiakastiedon korjaaminen
 
+Tarkistuksen tallennettu vertailu näkyy Kirjauksissa ja avautuu omassa editorissaan.
+
 Tila. Ehdotus. Pääpolku.
 
 ## Käyttö ilman Briania
@@ -67,4 +69,4 @@ Kohdejärjestelmä sallii valitun kentän päivityksen käyttäjän oikeuksilla.
 
 ## Jatka keskeneräistä vertailua selainversiossa
 
-Kirjoita yritys ja lähdeviite. Odota paikallista kuittausta. Voit palata **Asiakastiedon tarkistus** -näkymään samassa Chrome-profiilissa ilman yhteyttä. Täydennä nykyinen ja ehdotettu arvo vasta, kun olet tarkistanut ne. Valitse **Näytä vertailu** ja tallenna vertailu paikallisesti. Tarkista muutos Työnäkymästä ennen lähdejärjestelmän avaamista.
+Kirjoita yritys ja lähdeviite. Odota paikallista kuittausta. Voit palata **Asiakastiedon tarkistus** -näkymään samassa Chrome-profiilissa ilman yhteyttä. Täydennä nykyinen ja ehdotettu arvo vasta, kun olet tarkistanut ne. Valitse **Näytä vertailu** ja tallenna vertailu paikallisesti. Tarkista muutos Kirjauksista ennen lähdejärjestelmän avaamista.
