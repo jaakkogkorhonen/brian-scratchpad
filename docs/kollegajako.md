@@ -55,3 +55,9 @@ Kokeessa käytettiin yhtä macOS-käyttäjää ja suoraan käynnistettyä palvel
 Porttiristiriita korjattiin rekisteröimällä testiyhdyskäytävään asiakas `scratchpad` ja paluuosoite `http://127.0.0.1:18766/callback`. Macin paikallisesta 0.1.2-paketista purettu palvelu ja sen mukana toimitetut apurit käynnistettiin erillisessä kotihakemistossa tyhjällä Scratchpad-profiililla. Chrome vahvisti kirjautumisen ja luettelopäivityksen. Paikallisessa SQLite-kannassa oli 58 projektia ja 80 tehtävää. Aiempi palvelu jatkoi portissa 8765. Tunteja ei kirjattu.
 
 Tämä koe todentaa uuden asiakkaan kirjautumisen ja Odoo-testin lukuyhteyden. Käytössä oli nykyinen macOS-istunto. Toisen macOS-käyttäjän Finder-asennus ja Google Kalenterin sekä Driven omat valtuutukset jäävät erikseen kokeiltaviksi.
+
+## Työn säilyminen ja palautus Chromessa
+
+Macin Chrome-kokeessa lähteenä oli aiemman Odoo-kokeen paikallinen tietokanta. Varmistus luotiin työtilan ollessa auki ja palautettiin samasta välilehdestä eri profiiliin. Toistettu palautus samaan nimeen estyi. Kaikkien 39 taulun rivit täsmäsivät, mukaan lukien 58 projektia, 80 tehtävää ja uusi luonnos. SQLite integrity_check palautti ok. Palautetun profiilin käynnistyttyä Chrome näytti luonnoksen otsikon ja seuraavan teon.
+
+Tässä kokeessa sovellus käynnistettiin uudelleen samalla Macilla. Ladatun tiedoston siirto toiselle fyysiselle laitteelle, levyn todellinen täyttyminen ja virran katkaisu ovat vielä todentamatta.

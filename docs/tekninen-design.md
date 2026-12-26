@@ -390,3 +390,13 @@ Käynnistimen tiedostovalinta välittää Google-työpöytäasiakkaan asetukset 
 [Yhteydet](polut/yhteydet.md) lukee istunnon ja X-Scratchpad-otsakkeen suojaamasta GET /api/connections -reitistä kunkin apurin saatavuuden, asetuksen ja paikallisen valtuutustiedoston olemassaolon. Tarkistus ei lue salaisuuksia selaimeen eikä testaa verkkopalvelua. Näkymä päivittyy avattaessa, selaimeen palattaessa ja käyttäjän pyynnöstä. POST /api/connections/{provider}/disconnect hyväksyy vain tunnetun palvelun, käyttää samaa lukkoa kuin kirjautuminen ja poistaa vain kyseisen profiilin kyseisen palvelun paikallisen valtuutustiedoston. Se ei peru etävaltuutusta eikä tyhjennä SQLitea.
 
 Odoo-apuri erottaa paluuportin varausvirheen yhteysvirheestä. Yhdyskäytävän nykyinen asiakasrekisteröinti edellyttää porttia 18766. Kirjautumista ei ohjata toisen sovelluksen paluuosoitteeseen.
+
+## Työn säilyminen ja palautus Macilla
+
+[Palautuspolku](polut/tyotilan-palautus.md) käyttää paikallista istuntoa ja X-Scratchpad-otsaketta. Käyttäjä käynnistää molemmat toiminnot. Varmistus ei käynnistä lähteiden päivitystä, tuntien kirjausta eikä julkaisua.
+
+- POST /api/recovery/export odottaa käyttöliittymässä tämän välilehden luonnosjonon valmistumista. Tallennusvirhe tai keskeneräinen Drive-muutos estää onnistumiskuittauksen. SQLite Backup API lukee vahvistetun kannan tapahtumalokeineen. Palvelu tarkistaa ydintaulut, vaaditut sarakkeet ja SQLite quick_check -tuloksen yksityisestä väliaikaisesta kopiosta. Selain tarkistaa siirron pituuden. Tarkistus ja käyttäjän lataus ovat eri vaiheita.
+- POST /api/recovery/restore vastaanottaa käyttäjän oman Mac-varmistuksen tavujonona. Palautus tarkistaa lähteen ja kohteen. Se siirtää yksittäisen profiilin Gitea-osoitteen uuden profiilin nimelle vain kohdekannassa. Ristiriitaiset profiiliasetukset hylätään. Valmis datahakemisto siirtyy samalla levyllä uuteen nimettyyn profiiliin. Nykyinen työtila ja sen istunto pysyvät käytössä uudelleenkäynnistykseen asti.
+- Varmistus sisältää SQLiteen tallennetut lähdekopiot, versiot, luonnokset ja kuitit. Valtuutustiedostot ja Git-objektit eivät sisälly siihen. Tarkistus ei todenna tiedoston alkuperää. Palauta vain oma varmistus.
+
+Kaatumiskoe kattaa keskeytetyn tapahtuman ja saman version rinnakkaisen tallennuksen. Sivumäärärajan avulla toistettu SQLite-täyttymiskoe varmistaa, että epäonnistunut kirjoitus säilyttää viimeisen kuitatun luonnoksen. Palautustestit kattavat katkenneen tiedoston, nimiristiriidan, istuntotunnisteen, profiilin asetukset ja avoimen kannan varmistuksen.

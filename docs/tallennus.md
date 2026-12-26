@@ -54,3 +54,7 @@ Luo varmistus sovelluksen ollessa pysäytettynä komennolla `SCRATCHPAD_PROFILE=
 `odoo_test_project_snapshot` ja `odoo_test_task_snapshot` sisältävät viimeksi ladatun projekti- ja tehtäväluettelon. `local_calendar_context` sisältää kalenteriviitteiden paikallisen asiayhteyden. Kalenteripäivän poistaminen poistaa myös kyseisen päivän asiayhteyden. `local_match_rows` sisältää korvattavat tulokset luonnosavaimen ja rivin järjestysnumeron mukaan. `local_decisions` säilyttää käyttäjän valitsemat poikkeukset ja niiden soveltamisalan. Laskenta käyttää yhtä transaktiota. Se ei muuta lähdeluonnoksia eikä luo lähetyskuitteja.
 
 Uusi Scratchpad-asiakas jättää aiemman asiakkaan odoo-oauth.json-tiedoston koskematta. Uudelleenkirjautuminen tallentaa erillisen valtuutuksen. Valtuutuksen poisto koskee uutta tiedostoa.
+
+## Mac-varmistus Chromessa
+
+[Avaa käyttäjän polku](polut/tyotilan-palautus.md). Varmistus käyttää samaa SQLite Backup APIa kuin komentorivi. Sen voi luoda avoimesta työtilasta. Käyttöliittymä tarkistaa tiedoston ennen latauslinkin tarjoamista. Chromen latauspaikka ja tiedoston käyttöoikeudet ovat käyttäjän hallinnassa. Palautuksessa palvelu käsittelee ladatun tiedoston omassa yksityisessä väliaikaishakemistossa. Selain ei voi määrätä palvelimella avattavaa tiedostopolkua.

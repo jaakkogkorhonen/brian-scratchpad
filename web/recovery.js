@@ -19,6 +19,8 @@ window.setupRecovery = (drafts, token) => {
     result.textContent=body?'Tarkistetaan ja palautetaan…':'Varmistetaan…';
     try{
       await drafts.flushAll();
+      if(window.driveChangesPending(get('view-drive')))
+        throw new Error('Tarkista Oma Drive -luonnoksen tallennus ennen varmistusta.');
       const response=await fetch('/api/recovery/'+path,{method:'POST',headers:{'X-Scratchpad':token()},body});
       if(!response.ok)throw new Error((await response.json()).error||'Tarkista työtilan istunto.');
       await done(response);

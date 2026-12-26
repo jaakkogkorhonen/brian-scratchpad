@@ -49,3 +49,5 @@ Scratchpadin polun nimi on tiedoston nimi ilman päätettä. Brianille lähtevä
 Kun teet tapaamisesta tuntiluonnoksen, jatka [Tuntikirjauksissa](tuntikirjaukset.md) samalta riviltä. Valitse työpäivä ja avaa rivi työnäkymässä. Jos työllä ei ole tapaamista, aloita valitulle päivälle **Uusi tuntiluonnos**. Voit jättää toteuman avoimeksi. Päivän päättäminen ei lähetä tunteja Odoohon.
 
 Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit kuuluvat tuntiyhteenvetoon. Jos jaat yhden työn osiin, täytä kaikkien osuuksien minuutit erikseen.
+
+[Säilytä työ ja jatka uudella Macilla](tyotilan-palautus.md) kuvaa varmistuksen, palautuksen ja työn tarkistamisen.

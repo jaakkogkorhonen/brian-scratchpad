@@ -224,6 +224,19 @@ func verifyDatabase(ctx context.Context, path string) error {
 	if tables != 3 {
 		return errors.New("not a Scratchpad backup")
 	}
+	for _, query := range []string{
+		"SELECT id,version,title,body FROM items LIMIT 0",
+		"SELECT id,version,payload FROM item_history LIMIT 0",
+		"SELECT key,version,data FROM drafts LIMIT 0",
+	} {
+		fields, err := db.QueryContext(ctx, query)
+		if err != nil {
+			return err
+		}
+		if err = fields.Close(); err != nil {
+			return err
+		}
+	}
 	rows, err := db.QueryContext(ctx, "PRAGMA quick_check")
 	if err != nil {
 		return err

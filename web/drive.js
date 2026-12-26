@@ -582,12 +582,14 @@
     return {
       list,
       open,
+      get hasUnsavedChanges() { return unsaved.size > 0; },
       get files() {
         return files.slice();
       },
     };
   }
   const instances = new WeakMap();
+  global.driveChangesPending = root => !!instances.get(root)?.hasUnsavedChanges;
   global.renderDrive = (root, api, initialID) => {
     if (!instances.has(root))
       instances.set(root, createDrive(root, api, initialID));
