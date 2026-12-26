@@ -1,6 +1,6 @@
 # Scratchpad eli Muistilehtiö
 
-[ChromeOS-toteutussuunnitelma](docs/chromeos.md) kuvaa Chromebookin paikallisen työtilan, offline-käytön ja palautuskokeet. Toteutusta ei ole vielä testattu ChromeOS-laitteella.
+[ChromeOS-version paikallinen työtila](docs/chromeos.md) tallentaa muistiinpanot, tehtävät ja tuntiluonnokset selaimen SQLite-kantaan. Offline-käyttö testattiin Macin Chromessa. Chromebookin laitekoe on vielä tekemättä.
 
 ## Mac-asennus
 

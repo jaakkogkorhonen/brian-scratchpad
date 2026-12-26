@@ -1,7 +1,39 @@
-#local-health{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0;color:#23614e;font-size:13px}
-#local-health small{color:#665736;font-size:12px}
-#local-health button,#local-block button{border:1px solid #bbcfc5;border-radius:8px;color:#17543f;background:white;padding:6px 12px;cursor:pointer}
-#local-block{max-width:520px;margin:12vh auto;padding:32px;border:1px solid #dae4dc;background:white;border-radius:18px}
-#local-block h1{font-size:23px}
-#local-block p{margin:12px 0 18px}
-[hidden]{display:none!important}
+#local-health {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  color: #23614e;
+  font-size: 13px;
+}
+#local-health small {
+  color: #665736;
+  font-size: 12px;
+}
+#local-health button,
+#local-block button {
+  border: 1px solid #bbcfc5;
+  border-radius: 8px;
+  color: #17543f;
+  background: white;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+#local-block {
+  max-width: 520px;
+  margin: 12vh auto;
+  padding: 32px;
+  border: 1px solid #dae4dc;
+  background: white;
+  border-radius: 18px;
+}
+#local-block h1 {
+  font-size: 23px;
+}
+#local-block p {
+  margin: 12px 0 18px;
+}
+[hidden] {
+  display: none !important;
+}

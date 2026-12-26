@@ -1,6 +1,36 @@
 # Scratchpad Chromebookilla
 
-**Tila – toteutusehdotus.** Tavoite on asentaa Scratchpad hallitulle Chromebookille ilman Linux-ympäristöä, kehittäjätyökaluja, Codexia tai Briania. Käyttäjä voi ensimmäisen verkkokäynnistyksen jälkeen avata työnsä, muokata sitä ja jatkaa siitä toiseen tehtävään ilman verkkoa. Tämän suunnitelman toimivuutta ei ole vielä testattu ChromeOS-laitteella.
+**Tila – paikallinen PWA-kuori ja ensimmäinen työtilakoe on toteutettu.** Staattisen sovelluspaketin voi rakentaa ja avata selaimessa localhost-osoitteesta tai julkaista HTTPS-alkuperään. Kuori sisältää manifestin, kuvakkeet, version mukaan nimetyn service worker -välimuistin ja SQLite Wasm -työskentelysäikeen. Toteutusta ei ole vielä kokeiltu ChromeOS-laitteella, eikä offline-käyttöä, asennusta, päivitystä tai tietojen palautusta ole todennettu sillä.
+
+## Toistettu koe Macin Chromessa
+
+1. Avaa tyhjä työtila. Odota **Valmis offline-käyttöön**. Kirjoita muistiinpano ja seuraava teko. Odota **Luonnos tallessa tällä laitteella**.
+2. Pysäytä staattinen palvelin ja varmista, ettei se vastaa. Lataa sivu uudelleen. Aiemman julkaisukokeen version 3 otsikko, teksti ja seuraava teko palautuivat automaattisesti.
+3. Valitse **Jatka tehtävänä** ja **Tallenna työtilaan**. Valitse **Omat kirjaukset**, avaa alkuperäinen kirjaus ja valitse **Tee tuntiluonnos** ja **Tallenna työtilaan**. Molemmissa näkyi lähde. Minuutit jäivät tyhjiksi eikä mitään lähetetty Odoohon.
+4. Lataa sivu uudelleen ja avaa sama osoite toiseen välilehteen. Ensimmäinen näytti molemmat jatkokirjaukset. Toinen odotti ensimmäisen sulkemista ja näytti sitten molemmat valinnalla **Yritä uudelleen**.
+
+Kokeessa löytyi virhe tehtäväluonnoksen tunnisteen tarkistuksessa. Korjaus on katettu regressiotestillä. Palvelin pysyi suljettuna vaiheissa 2–4. Koe ei kata laitteen pakkosammutusta, lepoa tai täyttä levyä.
+
+## Rakentaminen ja käynnistys repon juuresta
+
+Tarvitset Node.js:n ja Python 3:n. Build-skripti kokoaa `web/`- ja `chromeos/`-tiedostot yhteen staattiseen hakemistoon, lisää manifesti- ja CSS-viittaukset sekä sijoittaa `client.js`-skriptin ennen `app.js`:ää. Se luo PNG-kuvakkeet ja generoi `sw.js`-tiedostoon lajitellun precache-listan ja sisällöstä johdetun version. Kohdehakemiston pitää olla tyhjä.
+
+```sh
+node scripts/build-chromeos.mjs /tmp/scratchpad-chromeos
+python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/scratchpad-chromeos
+```
+
+Avaa `http://127.0.0.1:8000/`. Selain käsittelee localhostin suojattuna kontekstina, jota OPFS, Web Locks ja service worker edellyttävät. Julkaisussa käytä pysyvää HTTPS-alkuperää. Staattisen palvelimen pitää palvella Wasm-tiedosto `application/wasm`-tyypillä. Ensimmäinen käynti tarvitsee verkkoyhteyden shell-tiedostojen lataamiseen; myöhempi offline-käynnistys edellyttää, että service workerin asennus ja precache ovat valmistuneet.
+
+SQLite Wasm -tiedostot on paketoitu polusta `@sqlite.org/sqlite-wasm` versiosta `3.55.0-build1`. Julkaisupaketin ilmoitettu SHA-512-tiiviste on `2ajHNbyUy2uYQRSRJzHOV/AofeV2Cf0EuXg/3oCvlvJa7QXurx2BEn5YiDsCpnUcilXbtc178Tf5um1ZpYZ5BA==`. Lisenssi ja kolmannen osapuolen ilmoitukset ovat `chromeos/vendor/LICENSE.md`-tiedostossa. Build ei asenna npm-paketteja verkosta.
+
+## Toteutettu paikallinen laajuus
+
+`chromeos/client.js` siirtää tunnetut paikalliset pyynnöt `db-worker.js`-säikeeseen. Säie ottaa Web Lockin ennen SQLite-kannan avaamista OPFS:stä, käyttää DELETE-lokia ja FULL-synkronointia sekä tarkistaa kannan ja luku-kirjoituskuittauksen käynnistyksessä. Toinen välilehti ei avaa rinnakkaista kantaa. Tallennustilapyyntö tehdään ensimmäisen paikallisen tallennustoimen yhteydessä. Varsinaisen paikallisen palvelun reitit ja SQLite-taulut ovat `chromeos/store.js`-tiedostossa. Toteutus kattaa paikalliset luonnokset, kirjaukset, työnäkymän tietueet ja historian, päivätilan, työpäivähaun sekä rajatun asetusten luvun. Muualla näkyvät palvelutoiminnot eivät muutu toteutetuiksi sillä, että kuori toimii.
+
+`sw.js` precachettää vain buildin staattiset ohjelmatiedostot, Wasm-sisällön, manifestin ja kuvakkeet. Se ei tallenna API-vastauksia tai käyttäjän työaineistoa Cache APIin. Uusi service worker jää odottamaan nykyisten välilehtien sulkeutumista; se ei pakota päivitystä aktiiviseen työtilaan. SQLite-kanta on erillisessä OPFS-tallennuksessa, ei service workerin välimuistissa.
+
+Tämä toteutus ei vielä sisällä varmistuksen vientiä tai palautusta eikä tee käyttäjätilien eristystä OPFS-kannassa. `settings`-profiili on tässä ensimmäisessä paikallisessa toteutuksessa `default`. ChromeOS-profiilin elinkaari ja sivustotietojen säilytys on varmistettava erikseen. Ulkoiset kalenteri-, Drive-, Docs-, Odoo- ja Gitea-yhteydet eivät kuulu paikallisen shellin valmiuskuittaukseen.
 
 ## Käyttäjän päivä
 
@@ -12,25 +42,25 @@
 
 ## Alustavalinta
 
-Suositus on asennettava PWA yhdestä pysyvästä HTTPS-osoitteesta. Sama HTML, CSS, suomenkieliset näkymät ja työskentelypolut palvelevat Macia ja Chromebookia. [Google Admin](https://support.google.com/chrome/a/answer/9367354?hl=en) voi asentaa ja kiinnittää verkkosovelluksen pilottiryhmälle. Vakaa osoite on osa tiedon säilymistä, sillä sovelluksen yksityinen levytila kuuluu kyseiselle verkkosivustolle ja selainprofiilille.
+Tavoitteena on asennettava PWA yhdestä pysyvästä HTTPS-osoitteesta. Sama HTML, CSS, suomenkieliset näkymät ja työskentelypolut palvelevat Macia ja Chromebookia. [Google Admin](https://support.google.com/chrome/a/answer/9367354?hl=en) voi asentaa ja kiinnittää verkkosovelluksen pilottiryhmälle. Vakaa osoite on osa tiedon säilymistä, sillä sovelluksen yksityinen levytila kuuluu kyseiselle verkkosivustolle ja selainprofiilille.
 
-[Linux-ympäristö](https://support.google.com/chromebook/answer/9145439?hl=en) mahdollistaisi nykyisen Go-palvelun, Gitin ja Python-apureiden käytön kehittäjän vertailukokeessa. Henkilöstöjakelussa se toisi erillisen asennus- ja ylläpitopolun. PWA:n suurin toteutustyö on paikallisten palvelutoimintojen siirto selaimeen.
+[Linux-ympäristö](https://support.google.com/chromebook/answer/9145439?hl=en) mahdollistaisi nykyisen Go-palvelun, Gitin ja Python-apureiden käytön kehittäjän vertailukokeessa. Henkilöstöjakelussa se toisi erillisen asennus- ja ylläpitopolun. PWA:ssa paikallisten ydintoimintojen ensimmäinen siirto selaimeen on toteutettu, mutta näkymien palvelusopimusten laajempi kattavuus ja palautuspolut puuttuvat.
 
 ## Jaettava koodi ja uudet osat
 
 | Nykyinen toteutus | ChromeOS-ratkaisu |
 |---|---|
-| `web/app.js` ja näkymien yhteinen `api(path, options)` | Erota kuljetustapa. Mac käyttää nykyistä HTTP-sovitinta. PWA välittää tunnetut paikalliset komennot työskentelysäikeelle. Tuntematon pyyntö palauttaa selkeän virheen eikä siirry automaattisesti verkkoon. |
+| `web/app.js` ja näkymien yhteinen `api(path, options)` | PWA:n paikallinen sovitin on toteutettu tunnistetuille paikallisille toiminnoille. Mac käyttää nykyistä HTTP-sovitinta. Tuntematon paikallinen pyyntö palauttaa virheen eikä siirry automaattisesti verkkoon. |
 | `main.go`, `drafts.go`, `workspace.go` | Erota SQL-skeema ja numeroidut migraatiot yhteisiksi resursseiksi. Toteuta selaimeen vastaavat luku-, tallennus-, historiatieto- ja versioristiriitatoiminnot. Varmista sama tulos sopimustesteillä. |
 | `local_match.go`, `internal_rules.go`, työpäivä- ja täsmäytyssäännöt | Irrota puhdas sääntölogiikka tietokanta- ja käyttöjärjestelmäkutsuista. Kokeile koostamista erilliseksi Go/Wasm-moduuliksi. Mittaa lataus ja ensimmäinen laskenta ennen valintaa. Käytä samoja vertailutapauksia molemmilla alustoilla. |
 | Macin käynnistin ja kertakoodi | ChromeOS-käyttäjä ja erillinen hallittu selainprofiili rajaavat paikallisen työtilan. Paikallista HTTP-palvelua tai käynnistyskoodia ei tarvita. Työtilin vaihto ei saa avata edellisen tilin kantaa. |
 | `scripts/`, Git ja OAuth-apurit | Korvaa käyttöjärjestelmän komennot palvelukohtaisilla verkkosovittimilla. Puuttuva sovitin estää vain kyseisen ulkoisen toiminnon. |
 
-Ensimmäinen tekninen koe kattaa käynnistyksen tarvitsemat kutsut, kuten `/api/state`, `/api/drafts`, `/api/daily`, `/api/workspace` ja `/api/settings`. Kerää muiden näkymien käyttämät kutsut sopimustesteihin. Älä palauta tekaistua onnistumista toteuttamattomalle toiminnolle.
+Paikallisen sovittimen käynnistyskutsut ovat `/api/state`, `/api/drafts`, `/api/daily`, `/api/workspace` ja `/api/settings`; tuetut paikalliset toiminnot on lueteltu yllä. Kerää muiden näkymien käyttämät kutsut sopimuskattavuuteen. Älä palauta tekaistua onnistumista toteuttamattomalle toiminnolle.
 
 ## SQLite, keskeytykset ja palautus
 
-- Käytä [SQLite Wasmia ja OPFS-tallennusta](https://sqlite.org/wasm/doc/trunk/persistence.md) erillisessä Web Workerissa. Aloita `opfs-sahpool`-toteutuksella, yhdellä kirjoittajalla, palautuslokilla (`journal_mode=DELETE`) ja asetuksella `synchronous=FULL`. Mittaa todellinen kestävyys. Macin WAL- ja fullfsync-asetuksia ei voi siirtää suoraan selaimeen.
+- Ensimmäinen SQLite Wasm - ja OPFS-toteutus toimii erillisessä Web Workerissa `opfs-sahpool`-VFS:llä, yhdellä kirjoittajalla, palautuslokilla (`journal_mode=DELETE`) ja asetuksella `synchronous=FULL`. Mittaa kestävyys ChromeOS:ssä. Macin WAL- ja fullfsync-asetuksia ei voi siirtää suoraan selaimeen.
 - Ota profiilikohtainen Web Lock ennen tietokannan avaamista. Toiseen välilehteen avattu suoralinkki ohjataan aktiiviseen ikkunaan BroadcastChannelin kautta. Näytä kuittauksen puuttuessa mahdollisuus yrittää uudelleen. Älä avaa kilpailevaa kantaa. Versioehto tarkistetaan silti jokaisella tallennuksella.
 - Pidä pysyvä työtila, luonnokset, viitteet, kuitit ja valitun aineiston hakuteksti SQLitessä. Tarkista FTS5 ennen Drive-haun avaamista. [Service worker](https://web.dev/learn/pwa/service-workers) säilyttää versioidut käyttöliittymä- ja Wasm-tiedostot. Rajaa työaineisto, tunnisteet ja verkkopalveluiden vastaukset pois ohjelmavälimuistista.
 - Pyydä [pysyvää tallennustilaa](https://web.dev/articles/persistent-storage) ensimmäisen tallennuksen yhteydessä. Tarkista myönnetty tila ja vapaa kapasiteetti. Jos levy täyttyy, säilytä teksti editorissa, näytä tallentumaton tila ja tarjoa vientiä. Älä vaihda hiljaisesti muistikantaan.
@@ -47,7 +77,7 @@ Ensimmäinen tekninen koe kattaa käynnistyksen tarvitsemat kutsut, kuten `/api/
 
 ## Jakelu ja päivitys
 
-Julkaise staattiset tiedostot, manifesti ja kuvakkeet samasta osoitteesta. Valmistele uusi versio omaan välimuistiin, odota paikallisten kirjoitusten päättymistä ja varmista kanta ennen migraatiota. Tee skeemamuutos transaktiossa. Pidä edellinen käyttöliittymä saatavilla, kunnes uusi versio on avannut kannan onnistuneesti. Jos paluu vaatii vanhan skeeman, palauta yhteensopiva varmistus erilliseen työtilaan. Tarkista pilottiryhmän ChromeOS-käytännöistä, säilyvätkö sivustotiedot uloskirjautumisessa.
+Julkaise staattiset tiedostot, manifesti ja kuvakkeet samasta osoitteesta. Nykyinen service worker käyttää sisällöstä johdettua välimuistiversiota, precachettaa uuden shellin ja jättää uuden työntekijän odottamaan vanhojen välilehtien sulkeutumista. Migraatioiden, kannan avaamisen jälkeen tehtävän päivityskuittauksen ja vanhaan skeemaan palaamisen menettelyä ei ole vielä toteutettu. Suunnittele ne ennen työtilan skeemaa muuttavaa julkaisua. Tarkista pilottiryhmän ChromeOS-käytännöistä, säilyvätkö sivustotiedot uloskirjautumisessa.
 
 ## Toteutusjärjestys ja kokeet
 

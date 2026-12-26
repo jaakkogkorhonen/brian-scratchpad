@@ -33,7 +33,7 @@ window.localDrafts = function(api, signal) {
     hasContentExcept(exceptKey) { return [...values].some(([key,value]) => key !== exceptKey && value && (typeof value !== 'object' || Object.values(value).some(v => String(v || '').trim()))); },
     async settle(keys) {
       while(keys.some(key=>writing.has(key))) await new Promise(resolve=>setTimeout(resolve,10));
-      if(keys.some(key=>failed.has(key)))throw new Error('Tuntiluonnoksen tallennus epäonnistui. Yritä uudelleen ennen täsmäytystä.');
+      if(keys.some(key=>failed.has(key)))throw new Error('Luonnoksen tallennus epäonnistui. Kopioi muutokset talteen ja yritä uudelleen.');
     },
     versionSnapshot(keys) {return Object.fromEntries(keys.map(key=>[key,versions.get(key)||0]));},
     pause(keys) {keys.forEach(key=>paused.add(key));return ()=>{keys.forEach(key=>paused.delete(key));const changed=[...deferred].filter(key=>keys.includes(key));changed.forEach(key=>deferred.delete(key));changed.forEach(key=>void send(key));status();};},

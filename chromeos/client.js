@@ -1,76 +1,97 @@
 (() => {
-  'use strict';
-  const shell = document.querySelector('.app-shell');
-  const health = document.createElement('div');
-  health.id = 'local-health';
-  health.setAttribute('role','status');
-  const state = document.createElement('span');
-  state.textContent = 'Avataan paikallista työtilaa…';
-  const storage = document.createElement('small');
-  health.append(state,storage);
-  document.querySelector('.topbar').after(health);
-  const channel = new BroadcastChannel('scratchpad-navigation-v1');
+  "use strict";
+  const shell = document.querySelector(".app-shell");
+  const health = document.createElement("div");
+  health.id = "local-health";
+  health.setAttribute("role", "status");
+  const state = document.createElement("span");
+  state.textContent = "Avataan paikallista työtilaa…";
+  const storage = document.createElement("small");
+  health.append(state, storage);
+  document.querySelector(".topbar").after(health);
+  const channel = new BroadcastChannel("scratchpad-navigation-v1");
   const pending = new Map();
-  let worker, ready, blocked, next = 0, started = false, owner = false;
+  let worker,
+    ready,
+    blocked,
+    next = 0,
+    started = false,
+    owner = false;
   function showBlock(message) {
     shell.hidden = true;
     if (!blocked) {
-      blocked = document.createElement('main');
-      blocked.id = 'local-block';
-      const title = document.createElement('h1');
-      title.textContent = 'Muistilehtiö';
-      const retry = document.createElement('button');
-      retry.textContent = 'Yritä uudelleen';
+      blocked = document.createElement("main");
+      blocked.id = "local-block";
+      const title = document.createElement("h1");
+      title.textContent = "Muistilehtiö";
+      const retry = document.createElement("button");
+      retry.textContent = "Yritä uudelleen";
       retry.onclick = () => location.reload();
-      blocked.append(title,document.createElement('p'),retry);
+      blocked.append(title, document.createElement("p"), retry);
       document.body.append(blocked);
     }
-    blocked.querySelector('p').textContent = message;
+    blocked.querySelector("p").textContent = message;
   }
-  const noteID = () => /^#note\/([a-zA-Z0-9_-]{1,128})$/.exec(location.hash)?.[1];
+  const noteID = () =>
+    /^#note\/([a-zA-Z0-9_-]{1,128})$/.exec(location.hash)?.[1];
   function openNote(id) {
-    if (started && owner && id && typeof window.openLocalNote === 'function')
+    if (started && owner && id && typeof window.openLocalNote === "function")
       return window.openLocalNote(id);
   }
-  channel.onmessage = async ({data}) => {
-    if (data?.type === 'open' && owner && started) {
+  channel.onmessage = async ({ data }) => {
+    if (data?.type === "open" && owner && started) {
       if (data.id && !(await openNote(data.id))) return;
-      channel.postMessage({type:'opened',nonce:data.nonce});
-    } else if (data?.type === 'opened' && blocked && data.nonce === requestID) {
+      channel.postMessage({ type: "opened", nonce: data.nonce });
+    } else if (data?.type === "opened" && blocked && data.nonce === requestID) {
       showBlock(dataMessage());
     }
   };
   const requestID = crypto.randomUUID();
-  const dataMessage = () => noteID() ? 'Muistiinpano avattiin aiemmassa ikkunassa.' :
-    'Työtila on jo auki. Jatka aiemmassa ikkunassa tai sulje se ja yritä uudelleen.';
+  const dataMessage = () =>
+    noteID()
+      ? "Muistiinpano avattiin aiemmassa ikkunassa."
+      : "Työtila on jo auki. Jatka aiemmassa ikkunassa tai sulje se ja yritä uudelleen.";
   function startDB() {
-    return new Promise((resolve,reject) => {
+    return new Promise((resolve, reject) => {
       const fail = () => {
         owner = false;
-        const message = 'Paikallista kantaa ei voitu avata. Tarkista selaimen tallennustila ja käyttöoikeudet. Älä poista sivustotietoja.';
+        const message =
+          "Paikallista kantaa ei voitu avata. Tarkista selaimen tallennustila ja käyttöoikeudet. Älä poista sivustotietoja.";
         if (!started) showBlock(message);
-        else state.textContent = 'Yhteys paikalliseen kantaan katkesi. Kopioi tallentamaton teksti talteen ennen uudelleenavausta.';
+        else
+          state.textContent =
+            "Yhteys paikalliseen kantaan katkesi. Kopioi tallentamaton teksti talteen ennen uudelleenavausta.";
         worker?.terminate();
         reject(Error(message));
         for (const p of pending.values()) p.reject(Error(message));
         pending.clear();
       };
-      if (!isSecureContext || !navigator.locks || !navigator.storage?.getDirectory) return fail();
-      try { worker = new Worker('./db-worker.js',{type:'module'}); }
-      catch { return fail(); }
+      if (
+        !isSecureContext ||
+        !navigator.locks ||
+        !navigator.storage?.getDirectory
+      )
+        return fail();
+      try {
+        worker = new Worker("./db-worker.js", { type: "module" });
+      } catch {
+        return fail();
+      }
       worker.onerror = fail;
-      worker.onmessage = ({data}) => {
-        if (data.type === 'failed') return fail();
-        if (data.type === 'locked') {
-          showBlock('Työtila on jo auki toisessa ikkunassa. Sulje se ennen uudelleenyritystä.');
-          channel.postMessage({type:'open',id:noteID(),nonce:requestID});
+      worker.onmessage = ({ data }) => {
+        if (data.type === "failed") return fail();
+        if (data.type === "locked") {
+          showBlock(
+            "Työtila on jo auki toisessa ikkunassa. Sulje se ennen uudelleenyritystä.",
+          );
+          channel.postMessage({ type: "open", id: noteID(), nonce: requestID });
           worker.terminate();
-          reject(Error('Työtila käytössä'));
+          reject(Error("Työtila käytössä"));
           return;
         }
-        if (data.type === 'ready') {
+        if (data.type === "ready") {
           owner = true;
-          state.textContent = 'Paikallinen työtila käytössä';
+          state.textContent = "Paikallinen työtila käytössä";
           resolve();
           return;
         }
@@ -78,47 +99,86 @@
         if (!task) return;
         pending.delete(data.id);
         if (data.status >= 200 && data.status < 300) task.resolve(data.body);
-        else task.reject(Object.assign(Error(data.body?.message || data.body?.error ||
-          'Paikallinen toiminto epäonnistui.'),{status:data.status,data:data.body}));
+        else
+          task.reject(
+            Object.assign(
+              Error(
+                data.body?.message ||
+                  data.body?.error ||
+                  "Paikallinen toiminto epäonnistui.",
+              ),
+              { status: data.status, data: data.body },
+            ),
+          );
       };
     });
   }
   async function checkStorage(ask) {
     try {
-      const persistent = await navigator.storage.persisted() || (ask && await navigator.storage.persist());
-      const {usage,quota} = await navigator.storage.estimate();
-      storage.textContent = quota - usage < 10485760 ? 'Levytila vähissä. Säilytä tallentamaton työ.' :
-        persistent ? '' : 'Selain voi vapauttaa tilaa. Säilytä tärkeästä työstä erillinen kopio.';
-    } catch { storage.textContent = 'Tallennustilan pysyvyyttä ei voitu varmistaa.'; }
+      const persistent =
+        (await navigator.storage.persisted()) ||
+        (ask && (await navigator.storage.persist()));
+      const { usage, quota } = await navigator.storage.estimate();
+      storage.textContent =
+        quota - usage < 10485760
+          ? "Levytila vähissä. Säilytä tallentamaton työ."
+          : persistent
+            ? ""
+            : "Selain voi vapauttaa tilaa. Säilytä tärkeästä työstä erillinen kopio.";
+    } catch {
+      storage.textContent = "Tallennustilan pysyvyyttä ei voitu varmistaa.";
+    }
   }
   let asked = false;
   ready = startDB();
   window.scratchpadLocal = {
-    async api(path,options={}) {
+    async api(path, options = {}) {
       await ready;
-      if (!owner) throw Error('Avaa paikallinen työtila uudelleen.');
-      if (!asked && options.method === 'POST' && ['/api/drafts','/api/workspace','/api/save'].includes(path)) {
+      if (!owner) throw Error("Avaa paikallinen työtila uudelleen.");
+      if (
+        !asked &&
+        options.method === "POST" &&
+        ["/api/drafts", "/api/workspace", "/api/save"].includes(path)
+      ) {
         asked = true;
         void checkStorage(true);
       }
-      return new Promise((resolve,reject) => {
+      return new Promise((resolve, reject) => {
         const id = ++next;
-        pending.set(id,{resolve,reject});
-        worker.postMessage({id,path,options:{method:options.method,body:options.body}});
+        pending.set(id, { resolve, reject });
+        worker.postMessage({
+          id,
+          path,
+          options: { method: options.method, body: options.body },
+        });
       });
     },
     started() {
       started = true;
-    }
+    },
   };
-  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-  window.addEventListener('pagehide', () => { channel.close(); worker?.terminate(); });
-  ready.then(async () => {
-    void checkStorage(false);
-    try {
-      await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-      await navigator.serviceWorker.ready;
-      if (owner) state.textContent = 'Valmis offline-käyttöön';
-    } catch { state.textContent = 'Paikallinen työtila käytössä. Offline-käynnistys ei ole vielä valmis.'; }
-  },()=>{});
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) location.reload();
+  });
+  window.addEventListener("pagehide", () => {
+    channel.close();
+    worker?.terminate();
+  });
+  ready.then(
+    async () => {
+      void checkStorage(false);
+      try {
+        await navigator.serviceWorker.register("./sw.js", {
+          scope: "./",
+          updateViaCache: "none",
+        });
+        await navigator.serviceWorker.ready;
+        if (owner) state.textContent = "Valmis offline-käyttöön";
+      } catch {
+        state.textContent =
+          "Paikallinen työtila käytössä. Offline-käynnistys ei ole vielä valmis.";
+      }
+    },
+    () => {},
+  );
 })();
