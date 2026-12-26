@@ -1,6 +1,26 @@
 # Scratchpad Chromebookilla
 
-**Tila – paikallinen PWA-kuori ja ensimmäinen työtilakoe on toteutettu.** Staattisen sovelluspaketin voi rakentaa ja avata selaimessa localhost-osoitteesta tai julkaista HTTPS-alkuperään. Kuori sisältää manifestin, kuvakkeet, version mukaan nimetyn service worker -välimuistin ja SQLite Wasm -työskentelysäikeen. Toteutusta ei ole vielä kokeiltu ChromeOS-laitteella, eikä offline-käyttöä, asennusta, päivitystä tai tietojen palautusta ole todennettu sillä.
+**Tila – paikallinen työtila, päivitys ja siirto toiseen Chrome-profiiliin on toteutettu.** Staattisen sovelluspaketin voi rakentaa ja avata selaimessa localhost-osoitteesta tai julkaista HTTPS-alkuperään. Kuori sisältää manifestin, kuvakkeet, version mukaan nimetyn service worker -välimuistin ja SQLite Wasm -työskentelysäikeen. Toteutusta ei ole vielä kokeiltu ChromeOS-laitteella, eikä offline-käyttöä, asennusta, päivitystä tai tietojen palautusta ole todennettu sillä.
+
+## Päivitä ja siirrä työtila
+
+1. Valitse **Tarkista päivitykset**. Jos päivitys odottaa, odota luonnoksen tallennuskuittausta. Sulje kaikki saman profiilin Scratchpad-ikkunat ja avaa sovellus samasta osoitteesta. Tarkista **Sovellusversio vahvistettu**. Ensimmäinen versio päivittyy avattaessa ilman erillistä painiketta.
+2. Valitse **Varmistus ja palautus**. Valitse **Luo varmistustiedosto** ja sitten **Lataa varmistustiedosto** tai käytä **Tallenna nimellä ja tarkista tiedosto**. Jälkimmäinen lukee tiedoston myös levyltä ja vertaa tavuja. Säilytä salaamaton tiedosto suojatussa paikassa selainprofiilin ulkopuolella.
+3. Avaa Scratchpad tyhjässä Chrome-profiilissa. Valitse **Varmistus ja palautus**, valitse tiedosto ja paina **Palauta valittu tiedosto**. Sovellus avaa palautetun kannan uudelleen. Tarkista tehtävät ja tunnit päivän näkymästä. **Uusi kirjaus** avaa myös aiemmin kesken jääneen uuden muistiinpanon.
+4. Jos kohteessa on jo tietoja, palautus keskeytyy. Käytä tyhjää profiilia. Säilytä alkuperäinen tiedosto ja työtila, kunnes olet tarkistanut palautuksen.
+
+### Todennettu Macin Chromessa
+
+Edellisen julkaisun työtila avattiin saman paikallisen osoitteen kautta. Ennen päivitystä jätettiin yksi uusi teksti automaattitallennetuksi. Päivityksen jälkeen sen otsikko, havainto ja seuraava teko säilyivät. Uusi erillinen Chrome-profiili näytti samassa osoitteessa nolla kirjausta ennen palautusta. Palautuksen jälkeen tehtävä ja tuntiluonnos viittasivat alkuperäisen muistiinpanon ensimmäiseen versioon. Myös keskeneräisen tekstin kaikki kolme kenttää palautuivat.
+
+Molemmat viennit läpäisivät SQLite-eheystarkistuksen. Kaikkien 11 taulun rivit ja koko tiedoston tavut täsmäsivät. Mukana oli yksi muistiinpano, kaksi jatkokirjausta, yhteensä kolme historiaversiota ja kolme luonnosriviä, joista yksi oli avoin. Kokeessa käytettiin latauslinkkiä. Ulkoisia julkaisukuitteja ei ollut. Nykyinen selainversio ei toteuta ulkoisten kuittien siirtoa. Gitean tiedostot ja palveluiden valtuutukset eivät sisälly varmistukseen.
+
+### Tekninen toteutus ja rajat
+
+- Aktivoinnissa säilytetään aiempien versioiden välimuistit, kunnes työtila aukeaa ja sivun versio vastaa aktiivista service workeria. Myöhemmin asennettavaa versiota ei poisteta. Käyttöliittymä ei vaihdu kesken työn.
+- SQLite hyväksyy alkuperäisen numeroimattoman rakenteen ja version 1. Uudempaa rakennetta ei avata kirjoitettavaksi. Epäonnistunut migraatio perutaan. Vanhan sovelluspaketin säilytys ei vielä toteuta automaattista version palautusta.
+- Vienti odottaa luonnoskirjoitukset, rakentaa sallitut taulut erilliseen SQLite-kantaan ja lukee tavut takaisin. Palautus tarkistaa rakenteen, version ja eheyden sekä kopioi rivit parametrisoiduilla lisäyksillä yhteen transaktioon. Rivisisältö ja määrät vertaillaan ennen vahvistusta. Käynnistyksen tarkistusrivi jää paikalliseksi.
+- Siirto käsittelee koko varmistuksen muistissa. Suurten aineistojen muistirajaa, Chromebookin hallintakäytäntöjä ja siirtoa natiivin Mac-sovelluksen tietokannasta ei ole todennettu.
 
 ## Toistettu koe Macin Chromessa
 
@@ -30,7 +50,7 @@ SQLite Wasm -tiedostot on paketoitu polusta `@sqlite.org/sqlite-wasm` versiosta 
 
 `sw.js` precachettää vain buildin staattiset ohjelmatiedostot, Wasm-sisällön, manifestin ja kuvakkeet. Se ei tallenna API-vastauksia tai käyttäjän työaineistoa Cache APIin. Uusi service worker jää odottamaan nykyisten välilehtien sulkeutumista; se ei pakota päivitystä aktiiviseen työtilaan. SQLite-kanta on erillisessä OPFS-tallennuksessa, ei service workerin välimuistissa.
 
-Tämä toteutus ei vielä sisällä varmistuksen vientiä tai palautusta eikä tee käyttäjätilien eristystä OPFS-kannassa. `settings`-profiili on tässä ensimmäisessä paikallisessa toteutuksessa `default`. ChromeOS-profiilin elinkaari ja sivustotietojen säilytys on varmistettava erikseen. Ulkoiset kalenteri-, Drive-, Docs-, Odoo- ja Gitea-yhteydet eivät kuulu paikallisen shellin valmiuskuittaukseen.
+Chrome-profiili ja sivuston alkuperä eristävät OPFS-kannan. Pelkkä Google-tilin vaihto saman profiilin sisällä ei vaihda kantaa. `settings`-profiili on tässä ensimmäisessä paikallisessa toteutuksessa `default`. ChromeOS-profiilin elinkaari ja sivustotietojen säilytys on varmistettava erikseen. Ulkoiset kalenteri-, Drive-, Docs-, Odoo- ja Gitea-yhteydet eivät kuulu paikallisen shellin valmiuskuittaukseen.
 
 ## Käyttäjän päivä
 
@@ -77,7 +97,7 @@ Paikallisen sovittimen käynnistyskutsut ovat `/api/state`, `/api/drafts`, `/api
 
 ## Jakelu ja päivitys
 
-Julkaise staattiset tiedostot, manifesti ja kuvakkeet samasta osoitteesta. Nykyinen service worker käyttää sisällöstä johdettua välimuistiversiota, precachettaa uuden shellin ja jättää uuden työntekijän odottamaan vanhojen välilehtien sulkeutumista. Migraatioiden, kannan avaamisen jälkeen tehtävän päivityskuittauksen ja vanhaan skeemaan palaamisen menettelyä ei ole vielä toteutettu. Suunnittele ne ennen työtilan skeemaa muuttavaa julkaisua. Tarkista pilottiryhmän ChromeOS-käytännöistä, säilyvätkö sivustotiedot uloskirjautumisessa.
+Julkaise staattiset tiedostot, manifesti ja kuvakkeet samasta osoitteesta. Nykyinen service worker käyttää sisällöstä johdettua välimuistiversiota, precachettaa uuden shellin ja jättää uuden työntekijän odottamaan vanhojen välilehtien sulkeutumista. Ensimmäinen migraatio lisää olemassa olevaan rakenteeseen versionumeron transaktiossa. Rakenteen muuttava päivitys ja automaattinen paluu aiempaan versioon ovat vielä testaamatta. Tarkista pilottiryhmän ChromeOS-käytännöistä, säilyvätkö sivustotiedot uloskirjautumisessa.
 
 ## Toteutusjärjestys ja kokeet
 

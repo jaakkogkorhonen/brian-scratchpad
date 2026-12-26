@@ -31,6 +31,12 @@ window.localDrafts = function(api, signal) {
   });
   return { get,
     hasContentExcept(exceptKey) { return [...values].some(([key,value]) => key !== exceptKey && value && (typeof value !== 'object' || Object.values(value).some(v => String(v || '').trim()))); },
+    async flushAll() {
+      if (!ready || paused.size || deferred.size)
+        throw new Error('Odota, että työtila on valmis.');
+      while (writing.size) await new Promise(resolve => setTimeout(resolve, 10));
+      if (failed.size) throw new Error('Tallenna keskeneräiset muutokset ennen siirtoa.');
+    },
     async settle(keys) {
       while(keys.some(key=>writing.has(key))) await new Promise(resolve=>setTimeout(resolve,10));
       if(keys.some(key=>failed.has(key)))throw new Error('Luonnoksen tallennus epäonnistui. Kopioi muutokset talteen ja yritä uudelleen.');

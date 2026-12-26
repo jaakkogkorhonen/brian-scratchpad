@@ -90,7 +90,14 @@ if (!html.includes('href="local.css"')) {
 if (!html.includes('src="client.js"')) {
   const appScript = /(<script\s+src="app\.js"\s+defer><\/script>)/;
   if (!appScript.test(html)) throw new Error('Could not find app.js script tag in web/index.html');
-  html = html.replace(appScript, '<script src="client.js" defer></script>\n  $1');
+  html = html.replace(appScript, '<script src="transfer.js" defer></script>\n  <script src="update.js" defer></script>\n  <script src="client.js" defer></script>\n  $1');
+} else {
+  const clientScript = /(<script\s+src="client\.js"\s+defer><\/script>)/;
+  if (!html.includes('src="transfer.js"')) html = html.replace(clientScript, '<script src="transfer.js" defer></script>\n  $1');
+  if (!html.includes('src="update.js"')) html = html.replace(clientScript, '<script src="update.js" defer></script>\n  $1');
+}
+if (!html.includes('name="scratchpad-version"')) {
+  html = html.replace('<meta name="viewport"', '<meta name="scratchpad-version" content="__BUILD_VERSION__">\n  <meta name="viewport"');
 }
 await writeFile(htmlPath, html);
 
@@ -117,5 +124,7 @@ const version = hash.digest('hex').slice(0, 20);
 const urls = assets.map(asset => asset.url);
 const sw = template.replace('__CACHE_VERSION__', version).replace('__PRECACHE_URLS__', JSON.stringify(urls));
 await writeFile(swTemplatePath, sw);
+const builtHTML = (await readFile(htmlPath, 'utf8')).replace('__BUILD_VERSION__', version);
+await writeFile(htmlPath, builtHTML);
 
 console.log(`Built offline shell (${version}) to ${output}`);

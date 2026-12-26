@@ -1,6 +1,6 @@
 # Scratchpadin tekninen suunnitelma
 
-[ChromeOS-version paikallinen työtila](chromeos.md) tallentaa muistiinpanot, tehtävät ja tuntiluonnokset selaimen SQLite-kantaan. Offline-käyttö testattiin Macin Chromessa. Chromebookin laitekoe on vielä tekemättä.
+[ChromeOS-version paikallinen työtila](chromeos.md) tallentaa muistiinpanot, tehtävät ja tuntiluonnokset selaimen SQLite-kantaan. Macin Chromessa testattiin offline-käyttö, päivitys keskeneräisen työn aikana sekä varmistus ja palautus erilliseen Chrome-profiiliin. Chromebookin laitekoe on vielä tekemättä.
 
 ## Mac-sovellus
 

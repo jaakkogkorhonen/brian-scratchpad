@@ -39,7 +39,7 @@
       return window.openLocalNote(id);
   }
   channel.onmessage = async ({ data }) => {
-    if (data?.type === "open" && owner && started) {
+    if (data?.type === "open" && owner && started && !document.querySelector(".local-backup[open]")) {
       if (data.id && !(await openNote(data.id))) return;
       channel.postMessage({ type: "opened", nonce: data.nonce });
     } else if (data?.type === "opened" && blocked && data.nonce === requestID) {
@@ -155,6 +155,27 @@
     },
     started() {
       started = true;
+      if (!owner) return;
+      const panel = document.createElement("dialog");
+      panel.className = "local-backup";
+      panel.setAttribute("aria-label", "Varmistus ja palautus");
+      const content = document.createElement("div");
+      const open = document.createElement("button");
+      open.textContent = "Varmistus ja palautus";
+      open.onclick = () => panel.showModal();
+      const close = document.createElement("button");
+      close.textContent = "Sulje";
+      close.onclick = () => panel.close();
+      panel.append(close, content);
+      document.body.append(panel);
+      health.append(open);
+      panel.oncancel = (e) => { if (close.disabled) e.preventDefault(); };
+      document.addEventListener("scratchpad-transfer-state", (e) => {
+        close.disabled = e.detail.busy;
+      });
+      window.setupTransfer(content, (action, bytes) =>
+        window.scratchpadLocal.api(action, { body: bytes }));
+
     },
   };
   window.addEventListener("pageshow", (event) => {
@@ -172,7 +193,10 @@
           scope: "./",
           updateViaCache: "none",
         });
-        await navigator.serviceWorker.ready;
+        const registration = await navigator.serviceWorker.ready;
+        const updates = document.createElement("div");
+        health.append(updates);
+        void window.setupScratchpadUpdate(registration, updates);
         if (owner) state.textContent = "Valmis offline-käyttöön";
       } catch {
         state.textContent =

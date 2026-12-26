@@ -1,5 +1,7 @@
 # Tallennus ja palautus
 
+[ChromeOS-version varmistus ja palautus](chromeos.md#päivitä-ja-siirrä-työtila) tehdään selaimen omasta työtilasta tyhjään Chrome-profiiliin. Selainversion tiedostomuoto on erillinen Mac-palvelun tietokannasta.
+
 ## Drive-tiedostot
 
 [Drive-tallennus](drive.md) käyttää tauluja `drive_state`, `drive_files`, `drive_search`, `drive_versions` ja `drive_publications`. SQLitessä on myös haettavaksi tuotu selväkielinen teksti. Varmista erikseen SQLite sekä yksityinen Gitea ja sen LFS-objektit. Valtuutus tallentuu Google-profiiliin tiedostona `drive-user.json` oikeuksin 0600. Pidä jokaisella käyttäjällä erillinen Google-profiili, SQLite-kanta ja Gitea-repo.

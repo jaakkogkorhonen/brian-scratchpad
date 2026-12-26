@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const source=fs.readFileSync('web/drafts.js','utf8');
 function client(api){
  const window={addEventListener(){}};
- vm.runInNewContext(source,{window,structuredClone});
+ vm.runInNewContext(source,{window,structuredClone,setTimeout});
  const statuses=[];
  return [window.localDrafts(api,s=>statuses.push(s)),statuses];
 }
@@ -41,4 +41,27 @@ test('a cleared draft does not hide first use, but an unfinished task does',asyn
  const [next]=client(async()=>rows);
  await next.load();
  assert.equal(next.hasContentExcept('editor:scratchpad'),true);
+});
+
+test('backup waits for the latest draft and refuses failed writes', async()=>{
+ let release;
+ const first=new Promise(resolve=>{release=resolve});
+ let saved;
+ const [drafts]=client(async(_,options)=>{
+   if(!options)return [];
+   await first;
+   const d=JSON.parse(options.body);
+   if(d.data.fail)throw Error('offline storage unavailable');
+   saved=d.data;
+   return {version:d.version+1};
+ });
+ await drafts.load();
+ drafts.put('editor:scratchpad',{title:'one'});
+ drafts.put('editor:scratchpad',{title:'two'});
+ const flushing=drafts.flushAll();
+ release();
+ await flushing;
+ assert.equal(saved.title,'two');
+ drafts.put('editor:scratchpad',{fail:true});
+ await assert.rejects(drafts.flushAll(),/Tallenna/);
 });

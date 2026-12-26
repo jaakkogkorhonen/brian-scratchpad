@@ -156,3 +156,32 @@ test("pivot form UUID survives autosave and clearing, control characters fail", 
     close();
   }
 });
+
+import { openStore } from "../chromeos/schema.js";
+
+test("upgrade preserves a draft, rolls back failures and refuses future schemas", () => {
+  const native = new DatabaseSync(":memory:");
+  const db = {
+    exec(arg) {
+      if (typeof arg === "string") return native.exec(arg);
+      return native.prepare(arg.sql).run(...(arg.bind || []));
+    },
+    selectObjects(sql, bind = []) { return native.prepare(sql).all(...bind); },
+    selectValue(sql) { return Object.values(native.prepare(sql).get())[0]; },
+  };
+  try {
+    const api = createStore(db);
+    const draft = { key: "editor:scratchpad", version: 0, data: { title: "Kesken" } };
+    api("/api/drafts", { method:"POST", body:JSON.stringify(draft) });
+    assert.equal(db.selectValue("PRAGMA user_version"), 0);
+    assert.throws(() => openStore({ ...db, selectValue: sql =>
+      sql.includes("quick_check") ? "error" : db.selectValue(sql) }));
+    assert.equal(db.selectValue("PRAGMA user_version"), 0);
+    const updated = openStore(db);
+    assert.equal(db.selectValue("PRAGMA user_version"), 1);
+    assert.deepEqual(updated("/api/drafts").body, [{ ...draft, version: 1 }]);
+    db.exec("PRAGMA user_version=2");
+    assert.throws(() => openStore(db), /uudemman/);
+    assert.equal(db.selectValue("PRAGMA user_version"), 2);
+  } finally { native.close(); }
+});

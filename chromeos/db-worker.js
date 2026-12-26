@@ -1,5 +1,6 @@
 import initSQLite from "./vendor/index.mjs";
-import { createStore } from "./store.js";
+import { checkVersion, openStore } from "./schema.js";
+import { exportSnapshot, restoreSnapshot } from "./snapshot.js";
 
 async function openWorkspace(lock) {
   if (!lock) {
@@ -13,6 +14,7 @@ async function openWorkspace(lock) {
     preserveOnInitFailure: true,
   });
   const db = new pool.OpfsSAHPoolDb("/scratchpad.db", "c");
+  checkVersion(db);
   db.exec(
     "PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;",
   );
@@ -41,9 +43,16 @@ async function openWorkspace(lock) {
     marker
   )
     throw Error("SQLite readback");
-  const dispatch = createStore(reopened);
+  const dispatch = openStore(reopened);
   self.onmessage = ({ data: { id, path, options } }) => {
     try {
+      if (path === "export" || path === "restore") {
+        const body = path === "export"
+          ? exportSnapshot(sqlite, reopened)
+          : restoreSnapshot(sqlite, reopened, options.body);
+        postMessage({ id, status: 200, body });
+        return;
+      }
       const result = dispatch(path, options);
       postMessage({ id, ...result });
     } catch (error) {
@@ -51,9 +60,12 @@ async function openWorkspace(lock) {
         id,
         status: error.status || 500,
         body: {
-          message: error.status
-            ? error.message
-            : "Paikallinen käsittely epäonnistui. Säilytä teksti ja tarkista vapaa levytila.",
+          message: path === "restore"
+            ? error.status === 409
+              ? "Työtila sisältää jo tietoja. Avaa varmistus tyhjässä Chrome-profiilissa."
+              : "Palautus epäonnistui. Tarkista tiedosto, sovellusversio ja vapaa levytila."
+            : error.status ? error.message
+              : "Paikallinen käsittely epäonnistui. Säilytä teksti ja tarkista vapaa levytila.",
         },
       });
     }

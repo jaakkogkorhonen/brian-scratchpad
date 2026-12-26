@@ -1,3 +1,14 @@
+export const workspaceSchema = `CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
+CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS item_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
+CREATE TABLE IF NOT EXISTS workspace_records(id TEXT PRIMARY KEY,version INTEGER NOT NULL,kind TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,date TEXT NOT NULL,customer TEXT NOT NULL,person TEXT NOT NULL,contact TEXT NOT NULL,project TEXT NOT NULL,task TEXT NOT NULL,minutes INTEGER NOT NULL,match TEXT NOT NULL,reason TEXT NOT NULL,target TEXT NOT NULL,source_id TEXT NOT NULL,source_title TEXT NOT NULL,source_version INTEGER NOT NULL,source_url TEXT NOT NULL,updated TEXT NOT NULL,refs TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS workspace_progress(record_id TEXT PRIMARY KEY,status TEXT NOT NULL,due TEXT NOT NULL,question TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS workspace_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
+CREATE TABLE IF NOT EXISTS workspace_entities(kind TEXT NOT NULL,name TEXT NOT NULL,normalized TEXT NOT NULL,PRIMARY KEY(kind,normalized));
+CREATE TABLE IF NOT EXISTS workspace_links(record_id TEXT NOT NULL,field TEXT NOT NULL,entity_kind TEXT NOT NULL,entity_name TEXT NOT NULL,PRIMARY KEY(record_id,field));
+CREATE TABLE IF NOT EXISTS daily_state(date TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS user_settings(profile TEXT PRIMARY KEY,gitea_repo TEXT NOT NULL DEFAULT '');`;
 const json = (value) => JSON.stringify(value);
 const fail = (status, message, data = undefined) => ({
   status,
@@ -15,17 +26,7 @@ export function createStore(db) {
     typeof db.selectObjects !== "function"
   )
     throw new TypeError("SQLite WASM oo1 database required");
-  db.exec(`CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
-CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS item_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
-CREATE TABLE IF NOT EXISTS workspace_records(id TEXT PRIMARY KEY,version INTEGER NOT NULL,kind TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,date TEXT NOT NULL,customer TEXT NOT NULL,person TEXT NOT NULL,contact TEXT NOT NULL,project TEXT NOT NULL,task TEXT NOT NULL,minutes INTEGER NOT NULL,match TEXT NOT NULL,reason TEXT NOT NULL,target TEXT NOT NULL,source_id TEXT NOT NULL,source_title TEXT NOT NULL,source_version INTEGER NOT NULL,source_url TEXT NOT NULL,updated TEXT NOT NULL,refs TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS workspace_progress(record_id TEXT PRIMARY KEY,status TEXT NOT NULL,due TEXT NOT NULL,question TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS workspace_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
-CREATE TABLE IF NOT EXISTS workspace_entities(kind TEXT NOT NULL,name TEXT NOT NULL,normalized TEXT NOT NULL,PRIMARY KEY(kind,normalized));
-CREATE TABLE IF NOT EXISTS workspace_links(record_id TEXT NOT NULL,field TEXT NOT NULL,entity_kind TEXT NOT NULL,entity_name TEXT NOT NULL,PRIMARY KEY(record_id,field));
-CREATE TABLE IF NOT EXISTS daily_state(date TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
-CREATE TABLE IF NOT EXISTS user_settings(profile TEXT PRIMARY KEY,gitea_repo TEXT NOT NULL DEFAULT '');`);
+  db.exec(workspaceSchema);
   const rows = (sql, bind = []) => db.selectObjects(sql, bind);
   const run = (sql, bind = []) => db.exec({ sql, bind });
   const transaction = (fn) => {
