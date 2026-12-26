@@ -42,3 +42,7 @@ spctl --assess --type install --verbose=2 Scratchpad-0.1.1.pkg
 ```
 
 Koonti allekirjoittaa sisäiset ohjelmat ja sovelluksen, allekirjoittaa asennuspaketin ja lähettää sen Applelle. Julkaise paketti ja tarkistussumma vasta onnistuneen notarisaation, lipukkeen liittämisen ja jakelutarkistusten jälkeen.
+
+## Suomen pyhäpäivät
+
+Kun Google Kalenteri on yhdistetty, valitse aamudailyssa **Päivitä kalenteri**. Tarkista **Pyhäpäivät**-kohdasta päivät ja haun aika. Scratchpad tallentaa valitun vuoden ja molempien viereisten vuosien pyhäpäivät SQLiteen. Työpäivien selaus toimii sen jälkeen myös ilman verkkoyhteyttä.

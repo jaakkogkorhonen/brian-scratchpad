@@ -72,6 +72,22 @@ func (r rawEvent) event() (GoogleEvent, bool) {
 	}
 	return e, e.Start != "" && e.End != ""
 }
+func calendarAccessToken(ctx context.Context) (string, error) {
+	token := googleAccess(ctx)
+	if token == "" {
+		helper := os.Getenv("SCRATCHPAD_CALENDAR_TOKEN_HELPER")
+		if !filepath.IsAbs(helper) {
+			return "", errCalendarSource
+		}
+		out, err := exec.CommandContext(ctx, helper).Output()
+		token = strings.TrimSpace(string(out))
+		if err != nil || token == "" || strings.ContainsAny(token, " \r\n\t") {
+			return "", errCalendarSource
+		}
+	}
+	return token, nil
+}
+
 func fetchGoogle(parent context.Context, date string) ([]GoogleEvent, error) {
 	ctx, cancel := context.WithTimeout(parent, 25*time.Second)
 	defer cancel()
@@ -79,17 +95,9 @@ func fetchGoogle(parent context.Context, date string) ([]GoogleEvent, error) {
 	if err != nil {
 		return nil, errCalendarRead
 	}
-	token := googleAccess(ctx)
-	if token == "" {
-		helper := os.Getenv("SCRATCHPAD_CALENDAR_TOKEN_HELPER")
-		if !filepath.IsAbs(helper) {
-			return nil, errCalendarSource
-		}
-		out, err := exec.CommandContext(ctx, helper).Output()
-		token = strings.TrimSpace(string(out))
-		if err != nil || token == "" || strings.ContainsAny(token, " \r\n\t") {
-			return nil, errCalendarSource
-		}
+	token, err := calendarAccessToken(ctx)
+	if err != nil {
+		return nil, err
 	}
 	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	query := url.Values{"timeMin": {start.Format(time.RFC3339)}, "timeMax": {start.AddDate(0, 0, 1).Format(time.RFC3339)}, "singleEvents": {"true"}, "orderBy": {"startTime"}, "maxResults": {"250"}, "fields": {"nextPageToken,items(id,summary,description,status,eventType,start,end,organizer(email),attendees(email,displayName,self,resource,responseStatus))"}}

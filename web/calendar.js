@@ -78,7 +78,7 @@
       if (data && (Array.isArray(data.events) || data.verifiedAt)) latestData = data;
       const shown = latestData || data || {};
       holidayInfo.replaceChildren();
-      if (window.scratchpadWebConfig?.bridge === false) {
+      if (!window.scratchpadLocal || window.scratchpadWebConfig?.bridge === false) {
         if (shown.holidayWarning) holidayInfo.append(node('p','calendar-error',shown.holidayWarning));
         const source = shown.holidays;
         if (source) {
@@ -190,12 +190,15 @@
         const result = await ctx.api(urlForDate('POST'), { method: 'POST', body: '{}' });
         if(current===generation) {
           renderData(result || {}, 'refresh');
-          if (window.scratchpadLocal && !ctx.manualDate && ctx.canSwitch?.()) {
+          if (ctx.canSwitch?.()) {
             const today = new Intl.DateTimeFormat('sv-SE').format(new Date());
-            const next = await ctx.api('/api/workday?date='+today);
+            const next = await ctx.api('/api/workday?date='+(ctx.manualDate ? selectedDate+'&exact=1' : today));
             if (next.date!==selectedDate && ctx.canSwitch() && current===generation) {
-              await ctx.api('/api/calendar/refresh?date='+next.date, {method:'POST',body:'{}',followUp:true});
+              await ctx.api('/api/calendar/refresh?date='+next.date+'&followUp=1', {method:'POST',body:'{}',followUp:true});
               if (ctx.canSwitch() && current===generation) ctx.changeDate('');
+            } else if (ctx.canSwitch() && current===generation && !result.holidayWarning &&
+                       (next.previous!==ctx.plan.previous || next.next!==ctx.plan.next)) {
+              ctx.changeDate(ctx.manualDate ? selectedDate : '');
             }
           }
         }

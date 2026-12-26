@@ -74,6 +74,11 @@ func TestCalendarCacheAndExactOpenTopicMatch(t *testing.T) {
 func TestCalendarRefreshSuccessStaleErrorAndDeniedPurge(t *testing.T) {
 	s, h := calendarTestServer(t)
 	const date = "2026-12-25"
+	previousHolidays := calendarFetchHolidays
+	t.Cleanup(func() { calendarFetchHolidays = previousHolidays })
+	calendarFetchHolidays = func(context.Context, string) (GoogleHolidayResult, error) {
+		return GoogleHolidayResult{}, errors.New("holiday calendar unavailable")
+	}
 	original := calendarFetchGoogle
 	t.Cleanup(func() { calendarFetchGoogle = original })
 	calendarFetchGoogle = func(_ context.Context, got string) ([]GoogleEvent, error) {

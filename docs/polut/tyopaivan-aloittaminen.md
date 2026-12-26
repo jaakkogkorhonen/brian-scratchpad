@@ -94,6 +94,6 @@ Valitse tehtävät ja omat lupaukset. Katso **Ajan käyttö** -kohdasta **Valitt
 Kun jokaisella työtyypillä on vähintään kolme havaintoa, näet tyypillisen ja varovaisen yhteiskeston. Ne vastaavat simuloitujen kestojen 50. ja 85. prosenttipistettä. Jos varovainen arvio ylittää käytettävissä olevan ajan, kokeile poistaa valinta vähemmän kiireelliseltä työltä. Vertaa muuttunutta ennustetta omiin varauksiisi ja tarkista vapaat välit erikseen. Vastausta odottavat työt jäävät ennusteen ulkopuolelle.
 
 
-### Tarkista pyhäpäivät selainversiossa
+### Tarkista pyhäpäivät Macissa, Linuxissa ja ChromeOS:ssa
 
 Valitse aamudailyssa **Päivitä kalenteri**. Avaa **Pyhäpäivät** tarkistaaksesi, mitkä päivät Google on merkinnyt virallisiksi pyhäpäiviksi. Tavallinen merkkipäivä ei siirrä suunnittelupäivää. Tiedot säilyvät paikallisesti ja niitä käytetään myös ilman yhteyttä. Jos päivitys epäonnistuu, tarkista edellisen haun aika.

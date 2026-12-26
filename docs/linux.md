@@ -50,3 +50,7 @@ Aja lähdekoodin juuressa Go-moduulin määrittämällä Go-versiolla `scripts/p
 Debian 13 ARM64 -virtuaalikoneessa testattiin käynnistys, istunnon suojaus, kertakoodin kertakäyttöisyys, paikallinen tehtävän tallennus, pakkopysäytyksen jälkeinen uudelleenavaus sekä varmistus ja palautus erilliseen profiiliin. AMD64-versiosta tarkistettiin käännös. Graafisen Linux-työpöydän selainavaus ja palveluyhteydet jäivät laitekokeeseen.
 
 Debianissa läpäistiin lisäksi yhdeksän Go-testiä, jotka kattoivat ensikäytön, istuntoeristyksen, SQLite-version tarkistuksen, palautuksen ja työpäivävalinnan. Kehityskoneella läpäistiin Go-testit, go vet, 98 JavaScript-testiä ja 12 Python-testiä.
+
+## Suomen pyhäpäivät
+
+Kun Google Kalenteri on yhdistetty, valitse aamudailyssa **Päivitä kalenteri**. Tarkista **Pyhäpäivät**-kohdasta päivät ja haun aika. Scratchpad tallentaa valitun vuoden ja molempien viereisten vuosien pyhäpäivät SQLiteen. Työpäivien selaus toimii sen jälkeen myös ilman verkkoyhteyttä.

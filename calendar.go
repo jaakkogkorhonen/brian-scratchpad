@@ -36,11 +36,13 @@ type calendarEvent struct {
 	Attendees []calendarPerson `json:"attendees"`
 }
 type calendarResponse struct {
-	Live       bool            `json:"live"`
-	Date       string          `json:"date"`
-	VerifiedAt string          `json:"verifiedAt"`
-	Events     []calendarEvent `json:"events"`
-	Error      string          `json:"error,omitempty"`
+	Holidays       *holidayView    `json:"holidays,omitempty"`
+	HolidayWarning string          `json:"holidayWarning,omitempty"`
+	Live           bool            `json:"live"`
+	Date           string          `json:"date"`
+	VerifiedAt     string          `json:"verifiedAt"`
+	Events         []calendarEvent `json:"events"`
+	Error          string          `json:"error,omitempty"`
 }
 
 func installCalendar(mux *http.ServeMux, db *sql.DB, token string) {
@@ -99,10 +101,21 @@ func installCalendar(mux *http.ServeMux, db *sql.DB, token string) {
 			calendarWriteError(w, http.StatusInternalServerError, "calendar cache unavailable")
 			return
 		}
+		var holidayErr error
+		if r.URL.Query().Get("followUp") != "1" {
+			var holidays GoogleHolidayResult
+			holidays, holidayErr = calendarFetchHolidays(r.Context(), date)
+			if holidayErr == nil {
+				holidayErr = replaceHolidays(r.Context(), db, holidays)
+			}
+		}
 		result, err := calendarState(r.Context(), db, date)
 		if err != nil {
 			calendarWriteError(w, http.StatusInternalServerError, "calendar cache unavailable")
 			return
+		}
+		if holidayErr != nil {
+			result.HolidayWarning = "Pyhäpäivien päivitys ei onnistunut. Aiemmat tiedot säilyvät."
 		}
 		writeJSON(w, http.StatusOK, result)
 	})
@@ -179,6 +192,7 @@ func ensureCalendarSchema(db *sql.DB) error {
 CREATE TABLE IF NOT EXISTS local_calendar_context(event_id text primary key,day text,title text,domains text,sales_track integer);
 CREATE TABLE IF NOT EXISTS calendar_events(date TEXT NOT NULL,id TEXT NOT NULL,title TEXT NOT NULL,start_time TEXT NOT NULL,end_time TEXT NOT NULL,organizer TEXT NOT NULL,all_day INTEGER NOT NULL,attendees TEXT NOT NULL,PRIMARY KEY(date,id));
 CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS holiday_sources(start_day TEXT PRIMARY KEY,end_day TEXT NOT NULL,calendar_id TEXT NOT NULL,verified_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS calendar_absences(date TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(date,id),FOREIGN KEY(date,id) REFERENCES calendar_events(date,id) ON DELETE CASCADE);
 CREATE VIEW IF NOT EXISTS calendar_attendees AS
  SELECT e.date,e.id AS event_id,lower(trim(json_extract(a.value,'$.email'))) AS email,
@@ -199,7 +213,12 @@ func calendarState(ctx context.Context, db *sql.DB, date string) (calendarRespon
 		return calendarResponse{}, err
 	}
 	result := calendarResponse{Live: filepath.IsAbs(os.Getenv("SCRATCHPAD_CALENDAR_TOKEN_HELPER")), Date: date, Events: []calendarEvent{}}
-	err := db.QueryRowContext(ctx, "SELECT verified_at FROM calendar_days WHERE date=?", date).Scan(&result.VerifiedAt)
+	var err error
+	result.Holidays, err = holidayState(ctx, db, date)
+	if err != nil {
+		return calendarResponse{}, err
+	}
+	err = db.QueryRowContext(ctx, "SELECT verified_at FROM calendar_days WHERE date=?", date).Scan(&result.VerifiedAt)
 	if err != nil && err != sql.ErrNoRows {
 		return calendarResponse{}, err
 	}
