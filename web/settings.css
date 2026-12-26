@@ -1,0 +1,7 @@
+#view-connections .settings-profile { background: #f7faf6; }
+#view-connections .settings-current-profile { margin: 0; color: #64736a; font-size: 12px; }
+#view-connections .settings-current-profile strong { color: #314c3b; overflow-wrap: anywhere; }
+#view-connections .settings-repo-input { max-width: 720px; margin: 0 0 12px; }
+#view-connections .settings-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+#view-connections #settings-status { color: #64736a; font-size: 11px; }
+#view-connections .settings-guidance { margin: 12px 0 0; color: #7d7560; }

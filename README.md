@@ -12,7 +12,7 @@ Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatu
 
 ### Ensimmäinen muistiinpano
 
-Tyhjässä kannassa Scratchpad avaa suoraan uuden muistiinpanon ja näyttää ohjeen **Kirjaa ensimmäinen muistiinpano**. Luonnos tallentuu automaattisesti paikalliseen SQLite-kantaan. Kun palaat sovellukseen, voit jatkaa tallennettua muistiinpanoa myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos** suoraan muistiinpanosta. Alkuperäinen muistiinpano säilyy, ja valittu jatkorivi tallentuu erikseen.
+Tyhjässä kannassa Scratchpad avaa suoraan uuden muistiinpanon ja näyttää ohjeen **Kirjaa ensimmäinen muistiinpano**. Luonnos tallentuu automaattisesti paikalliseen SQLite-kantaan. Kun palaat sovellukseen, voit jatkaa tallennettua muistiinpanoa myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos**, tarkista lomake ja valitse **Tallenna työtilaan**. Alkuperäinen muistiinpano säilyy, ja valittu jatkorivi tallentuu erikseen.
 
 [Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
@@ -37,7 +37,13 @@ go build -o scratchpad .
 ./"Käynnistä Muistilehtiö.command"
 ```
 
-Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Jätä ohjelma käyntiin. Lopeta se päätteessä painamalla Ctrl+C. Seuraavalla kerralla käynnistä sama ohjelma. Tiedot säilyvät käyttäjän omassa hakemistossa. Selain ei tarvitse laajennusta.
+Avaa Chromessa [Muistilehtiö](http://127.0.0.1:18765). Syötä käynnistimen näyttämä kertakoodi. Jätä ohjelma käyntiin. Lopeta se päätteessä painamalla Ctrl+C. Seuraavalla kerralla käynnistä sama ohjelma. Tiedot säilyvät käyttäjän omassa hakemistossa. Selain ei tarvitse laajennusta.
+
+### Omat yhteydet ja palautus
+
+Ilman profiilivalintaa vanha työtila säilyy käytössä. Käynnistä erillinen työtila komennolla `SCRATCHPAD_PROFILE=oma ./"Käynnistä Muistilehtiö.command"`. Valitse **Yhteydet** ja tarkista profiili ennen kirjautumista. Käytä eri henkilöille erillisiä Mac-käyttäjätilejä. [Yhteysohje](docs/polut/yhteydet.md) kertoo, miten Google, Odoo ja yksityinen Gitea otetaan käyttöön.
+
+[Varmista ja palauta työtila](docs/tallennus.md#varmistus-ennen-päivitystä) SQLite-kopiosta. Varmistus sisältää paikallisen työaineiston. Säilytä se yksityisesti. Ulkoiset valtuutukset ja Gitean tiedostohistoria säilytetään erikseen.
 
 ## Kokeile omaa työpäivää
 

@@ -45,7 +45,13 @@ func driveRemote() (string, error) {
 		u.Path = "/" + owner + "/scratchpad-drive.git"
 		return normalizeDriveRemote(u.String())
 	}
-	p := filepath.Join(os.Getenv("HOME"), ".config", "employee-scratchpad-brain", "config.json")
+	p := strings.TrimSpace(os.Getenv("SCRATCHPAD_GITEA_CONFIG"))
+	if p == "" {
+		if strings.TrimSpace(os.Getenv("SCRATCHPAD_PROFILE")) != "" {
+			return "", errors.New("configure a private Gitea repository in Scratchpad settings")
+		}
+		p = filepath.Join(os.Getenv("HOME"), ".config", "employee-scratchpad-brain", "config.json")
+	}
 	b, err := os.ReadFile(p)
 	if err != nil {
 		return "", fmt.Errorf("configure %s or provide the Brain Gitea config: %w", driveRemoteEnv, err)
@@ -85,13 +91,18 @@ func normalizeDriveRemote(remote string) (string, error) {
 // saveDriveVersion publishes one document as one commit. Files are relative to
 // the document folder; only temporary Git metadata is created locally.
 func saveDriveVersion(ctx context.Context, id string, files map[string][]byte) (string, error) {
-	if !driveComponent.MatchString(id) || len(files) == 0 {
-		return "", errors.New("invalid document ID or empty document")
-	}
 	remote, err := driveRemote()
 	if err != nil {
 		return "", err
 	}
+	return saveDriveVersionRemote(ctx, remote, id, files)
+}
+
+func saveDriveVersionRemote(ctx context.Context, remote, id string, files map[string][]byte) (string, error) {
+	if !driveComponent.MatchString(id) || len(files) == 0 {
+		return "", errors.New("invalid document ID or empty document")
+	}
+	var err error
 	if err := ensureDriveRepo(ctx, remote, true); err != nil {
 		return "", err
 	}
@@ -178,13 +189,18 @@ func saveDriveVersion(ctx context.Context, id string, files map[string][]byte) (
 }
 
 func readDriveVersion(ctx context.Context, id, sha, name string) ([]byte, error) {
-	if !driveComponent.MatchString(id) || !driveCommitID.MatchString(sha) || !validDriveRelativePath(name) {
-		return nil, errors.New("invalid document ID, version, or path")
-	}
 	remote, err := driveRemote()
 	if err != nil {
 		return nil, err
 	}
+	return readDriveVersionRemote(ctx, remote, id, sha, name)
+}
+
+func readDriveVersionRemote(ctx context.Context, remote, id, sha, name string) ([]byte, error) {
+	if !driveComponent.MatchString(id) || !driveCommitID.MatchString(sha) || !validDriveRelativePath(name) {
+		return nil, errors.New("invalid document ID, version, or path")
+	}
+	var err error
 	if err := ensureDriveRepo(ctx, remote, false); err != nil {
 		return nil, err
 	}

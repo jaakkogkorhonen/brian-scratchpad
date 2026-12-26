@@ -115,7 +115,19 @@ func installDrive(mux *http.ServeMux, db *sql.DB, token string) error {
 	if _, err := db.Exec(driveSchema); err != nil {
 		return err
 	}
-	d := &driveStore{db: db, google: driveGoogle, save: saveDriveVersion, read: readDriveVersion}
+	d := &driveStore{db: db, google: driveGoogle, save: func(ctx context.Context, id string, files map[string][]byte) (string, error) {
+		remote, err := driveRemoteForDB(db)
+		if err != nil {
+			return "", err
+		}
+		return saveDriveVersionRemote(ctx, remote, id, files)
+	}, read: func(ctx context.Context, id, sha, name string) ([]byte, error) {
+		remote, err := driveRemoteForDB(db)
+		if err != nil {
+			return nil, err
+		}
+		return readDriveVersionRemote(ctx, remote, id, sha, name)
+	}}
 	mux.HandleFunc("POST /api/drive", func(w http.ResponseWriter, r *http.Request) {
 		if token == "" || r.Header.Get("X-Scratchpad") != token {
 			http.Error(w, "unauthorized", 403)

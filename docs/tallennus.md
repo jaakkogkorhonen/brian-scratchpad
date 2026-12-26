@@ -6,7 +6,9 @@
 
 ## Yhteyksien valtuutukset
 
-Työtila ja lähdetietojen paikalliset kopiot säilyvät SQLitessä. Google- ja Odoo-valtuutukset ovat erillisiä käyttäjäkohtaisia tiedostoja, joiden oikeudet ovat `0600`. Google käyttää oletuksena hakemistoa `~/.config/brian-scratchpad/google` ja Odoo tiedostoa `~/.local/state/brian-scratchpad/odoo-oauth.json`. Älä jaa näitä tiedostoja asennuspaketissa. Toiselle profiilille käytä erillisiä `SCRATCHPAD_DATA_DIR`-, `SCRATCHPAD_GOOGLE_CONFIG`- ja `XDG_STATE_HOME`-hakemistoja. Pelkkä Chrome-profiilin vaihto ei vaihda SQLite-kantaa tai tallennettuja valtuutuksia.
+Työtila ja lähdetietojen paikalliset kopiot säilyvät SQLitessä. Google- ja Odoo-valtuutukset ovat erillisiä käyttäjäkohtaisia tiedostoja, joiden oikeudet ovat `0600`. Google käyttää oletuksena hakemistoa `~/.config/brian-scratchpad/google` ja Odoo tiedostoa `~/.local/state/brian-scratchpad/odoo-oauth.json`. Älä jaa näitä tiedostoja asennuspaketissa.
+
+Asetuksella `SCRATCHPAD_PROFILE=oma` sovellus eristää profiilin käyttäjän asetushakemistoon: `brian-scratchpad/profiles/oma/data`, `google`, `state` ja `gitea/config.json`. Macilla asetushakemisto on tavallisesti `~/Library/Application Support`. Aseta sama profiili palvelun käynnistykseen sekä `backup`- ja `restore`-komentoihin. Pelkkä Chrome-profiilin vaihto ei vaihda paikallista kantaa tai valtuutuksia.
 
 ## Tuntirivin tallennus
 
@@ -33,7 +35,7 @@ Luonnos, Giteaan arkistoitu versio ja Google Docsiin julkaistu versio ovat eri a
 1. Käynnistä Scratchpad samalla käyttäjällä ja tietohakemistolla. Anna SQLiten avata kanta ja käsitellä tapahtumaloki. Säilytä myös tietokannan vieressä olevat `-wal` ja `-shm` tiedostot.
 2. Avaa sama päivä tai kirjaus. Tarkista viimeinen kuitattu muutos. Tarkista ulkoisen kirjauksen tila kohteesta ennen mahdollista uusintaa.
 3. Jos tietokanta ei avaudu, pysäytä sovellus ja säilytä koko hakemistosta erillinen yksityinen kopio. Tarkista kopio komennolla `sqlite3 scratchpad.db 'PRAGMA quick_check;'`. Odotettu tulos on `ok`. Älä alusta viallista kantaa vanhan päälle.
-4. Palauta varmennettu kopio erilliseen hakemistoon. Käynnistä sovellus sen kanssa käyttämällä asetusta `SCRATCHPAD_DATA_DIR`. Tarkista viimeisin kirjaus, päivän luonnos, historia ja tuntirivit ennen käyttöön vaihtamista.
+4. Palauta varmennettu kopio uuteen profiiliin, esimerkiksi `SCRATCHPAD_PROFILE=palautus ./scratchpad restore /polku/yksityinen-varmistus.db`. Profiilin `data`-hakemiston on oltava tyhjä. Käynnistä sen jälkeen sovellus samalla profiililla ja tarkista viimeisin kirjaus, päivän luonnos, historia ja tuntirivit ennen käyttöä.
 
 ## Miksi viimeinen kuitattu muutos säilyy
 
@@ -43,7 +45,7 @@ Kirjaus ja historia päivitetään samassa tapahtumassa. Luonnoksen versio ja si
 
 ## Varmistus ennen päivitystä
 
-Käytä [SQLite Backup APIa](https://sqlite.org/backup.html) tai SQLite-komentorivin `.backup`-toimintoa uuteen yksityiseen kohteeseen. Pelkkä avoimen päätiedoston kopio voi jättää vahvistettuja muutoksia pois. Tarkista kopion eheys ja kokeile palautusta toisessa hakemistossa. Automatisoitu varmistus, palautus toiselle koneelle ja sähkökatkokoe ovat avoimia. WAL ei korvaa varmuuskopiota.
+Luo varmistus sovelluksen ollessa pysäytettynä komennolla `SCRATCHPAD_PROFILE=oma ./scratchpad backup /polku/yksityinen-hakemisto/oma.db`. Kohdetiedostoa ei saa olla ennestään; hakemiston pitää olla yksityinen (`0700`). Komento käyttää SQLite Backup APIa ja tarkistaa kopion `quick_check`-eheystarkistuksella. Palautuskomento hyväksyy vain eheän kopion ja tyhjän profiilin `data`-hakemiston. WAL ei korvaa varmuuskopiota. Automatisoitu varmistus, palautus toiselle koneelle ja sähkökatkokoe ovat avoimia.
 
 ## Paikallinen tuntikohdistus
 

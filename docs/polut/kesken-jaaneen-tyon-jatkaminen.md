@@ -4,7 +4,7 @@ Tila. Ehdotus. Pääpolku.
 
 ## Käyttö ilman Briania
 
-Tyhjässä kannassa Scratchpad avaa suoraan ensimmäisen muistiinpanon. Kirjoita siihen ja odota paikallisen tallennuksen kuittausta. Keskeneräinen ensimmäinen luonnos avautuu seuraavalla käynnistyskerralla jatkettavaksi myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos** ja sitten **Tallenna työtilaan**. Tila säilyy oman laitteen SQLitessä. Gitean paikallinen tehtäväkopio on valinnainen. Työ ei edellytä Briania.
+Tyhjässä kannassa Scratchpad avaa suoraan ensimmäisen muistiinpanon. Kirjoita siihen ja odota paikallisen tallennuksen kuittausta. Keskeneräinen ensimmäinen luonnos avautuu seuraavalla käynnistyskerralla jatkettavaksi myös ilman verkkoyhteyttä. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos**, tarkista tiedot ja valitse **Tallenna työtilaan**. Tila säilyy oman laitteen SQLitessä. Gitean paikallinen tehtäväkopio on valinnainen. Työ ei edellytä Briania.
 
 ## Toimija
 

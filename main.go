@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"database/sql"
 	"embed"
@@ -49,6 +50,10 @@ type Server struct {
 }
 
 func main() {
+	profile, err := applyUserProfile()
+	if err != nil {
+		log.Fatal(err)
+	}
 	if len(os.Args) == 2 && os.Args[1] == "import-holidays" {
 		if err := importHolidays(); err != nil {
 			log.Fatal(err)
@@ -69,6 +74,24 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if len(os.Args) > 1 {
+		if len(os.Args) != 3 {
+			log.Fatal("scratchpad backup FILE | restore FILE")
+		}
+		switch os.Args[1] {
+		case "backup":
+			err = BackupDatabase(context.Background(), filepath.Join(dataDir, "scratchpad.db"), os.Args[2])
+		case "restore":
+			err = RestoreDatabase(context.Background(), os.Args[2], dataDir)
+		default:
+			log.Fatal("scratchpad backup FILE | restore FILE")
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf("Scratchpad · %s · %s OK\n", profile.Name, os.Args[1])
+		return
+	}
 	db, err := openDB(filepath.Join(dataDir, "scratchpad.db"))
 	if err != nil {
 		log.Fatal(err)
@@ -85,6 +108,9 @@ func main() {
 	mux.HandleFunc("POST /api/brian/cache", srv.cacheGold)
 	odooHelper := os.Getenv("SCRATCHPAD_ODOO_TEST_HELPER")
 	// Legacy day text is a read-only source after migration.
+	if err := installSettings(mux, db, token); err != nil {
+		log.Fatal(err)
+	}
 	if err := installDrive(mux, db, token); err != nil {
 		log.Fatal(err)
 	}
@@ -109,8 +135,16 @@ func main() {
 		log.Fatal(err)
 	}
 	mux.Handle("/", http.FileServer(http.FS(static)))
-	log.Printf("scratchpad listening on http://%s", addr)
-	log.Fatal(http.ListenAndServe(addr, srv.guard(mux)))
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	session, err := newBrowserSession()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Scratchpad · %s · http://%s/\nKertakoodi: %s\n", profile.Name, addr, session.code)
+	log.Fatal(http.Serve(listener, srv.guard(session.protect(mux))))
 }
 
 func (s *Server) guard(next http.Handler) http.Handler {
@@ -125,6 +159,10 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		}
 		if origin := r.Header.Get("Origin"); origin != "" && !s.allowedOrigin(origin, r.Host) {
 			http.Error(w, "invalid origin", http.StatusForbidden)
+			return
+		}
+		if token := r.Header.Get("X-Scratchpad"); token != "" && token != s.token {
+			http.Error(w, "Istunto on vaihtunut. Avaa työtila uudelleen.", http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)

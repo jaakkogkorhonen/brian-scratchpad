@@ -327,6 +327,7 @@
   async function start(){
     $('.app-shell').inert=true;
     await loadState();
+    if (state.token) void window.setupSettings(api);
     try {
       await drafts.load();
       // An empty SQLite workspace opens directly into its first note. The same

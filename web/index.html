@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f4f3ef">
   <title>Muistilehtiö — työtila</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="settings.css">
   <link rel="stylesheet" href="morning.css">
   <link rel="stylesheet" href="evening.css">
   <link rel="stylesheet" href="calendar.css">
@@ -22,6 +23,7 @@
   <script src="workspace.js" defer></script>
   <link rel="stylesheet" href="drive.css">
   <script src="drive.js" defer></script>
+  <script src="settings.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -73,6 +75,19 @@
           <h2>Oma Drive</h2>
           <p>Yhdistä työtilisi tiedostoluettelon ja sisällön lukemista sekä erikseen valitsemiesi Google Docs -muutosten julkaisua varten. Tallenna tiedostoversiot yksityiseen Giteaan Oma Drive -näkymässä.</p>
           <button class="button secondary" data-connect="drive">Yhdistä Google Drive</button>
+        </section>
+        <section class="panel settings-profile">
+          <h2>Tämä käyttäjäprofiili</h2>
+          <p>Scratchpadin asetukset tallentuvat tähän paikalliseen profiiliin.</p>
+          <p class="settings-current-profile">Profiili: <strong id="settings-profile">Ladataan…</strong></p>
+        </section>
+        <section class="panel">
+          <h2>Yksityinen Gitea-repositorio</h2>
+          <p>Anna yksityisen scratchpad-drive-repon HTTPS-osoite. Paikallinen Gitea voi käyttää HTTP:tä. Käytä osoitetta ilman käyttäjätunnusta tai salasanaa. Git käyttää omia paikallisia tunnistetietojasi.</p>
+          <label class="field-label" for="settings-gitea-repo">Repositorion osoite</label>
+          <input class="line-input settings-repo-input" id="settings-gitea-repo" type="url" inputmode="url" autocomplete="url" placeholder="https://gitea.example/omistaja/scratchpad-drive.git">
+          <div class="settings-actions"><button class="button primary" id="settings-save">Tallenna Gitea-asetus</button><span id="settings-status" role="status" aria-live="polite"></span></div>
+          <p class="settings-guidance" id="settings-guidance">Voit työskennellä paikallisesti ilman Giteaa. Tyhjennä kenttä ja tallenna, jos haluat poistaa yhteyden käytöstä.</p>
         </section>
         <p role="status" id="login-result"></p>
       </section>

@@ -16,6 +16,10 @@ Ensimmäinen tyhjän kannan polku on toteutettu kehitysversioon. Ensikäynnistyk
 
 Tavoite on ensimmäinen itsenäisesti asennettava Mac-versio Chrome-käyttöön ilman Briania. Tämä on jakelusuunnitelma. Lähdekoodista rakennettava kehitysversio on käytettävissä.
 
+## Profiilien ja palautuksen koe
+
+Yhdellä Mac-käyttäjällä kokeiltiin kahta nimettyä Scratchpad-profiilia. Chrome näytti SQLite-varmistuksesta palautetun muistiinpanon, tehtävän ja tuntiluonnoksen. Toisen profiilin käynnistäminen samassa osoitteessa vaati uuden kertakoodin. Kirjaukset ja tallennettu Gitea-osoite eivät näkyneet toisessa profiilissa. Eri Mac-käyttäjät, erilliset Google- ja Odoo-kirjautumiset sekä toisen työntekijän täsmäytys ovat vielä kokeilematta.
+
 ## Ennen jakelua
 
 | Työ | Mistä onnistuminen tunnistetaan |
@@ -23,7 +27,7 @@ Tavoite on ensimmäinen itsenäisesti asennettava Mac-versio Chrome-käyttöön 
 | Säilytä työ paikallisesti | Kirjoita aamun tavoite, avaa kollega, palaa takaisin ja käynnistä sovellus uudelleen. Viimeksi kuitattu teksti säilyy. Tarkista [palautus](tallennus.md) ja ristiriita toisessa välilehdessä. |
 | Erota käyttäjät | Kokeile kahta käyttäjätiliä ja kalenteritilin vaihtoa. Kummankaan tiedot tai valtuudet eivät näy toiselle. Sido paikallinen istunto käyttäjään ennen monen käyttäjän jakelua. |
 | Tee asennuksesta itsenäinen | Paketoi Go-palvelu, käyttöliittymä ja valinnainen kalenteriapu riippuvuuksineen. Allekirjoita ja notarisoi Mac-paketti. Testaa puhtaalla Macilla ilman kehittäjän työkaluja tai avustajaa. |
-| Tarkista ensikäyttö | Aloita tyhjästä, varmista että muistiinpanon ohje näkyy, kirjoita ja odota automaattisen paikallistallennuksen kuittausta. Tee siitä tehtävä tai tuntikirjausluonnos, käynnistä uudelleen offline-tilassa ja jatka työtä. Kytke halutessasi oma kalenteri, hae päivä ja varmista kopion aika. Kokeile viikonloppua, pyhää ja aiemmin hakematonta poissaoloa. |
+| Tarkista ensikäyttö | Aloita tyhjästä, varmista että muistiinpanon ohje näkyy, kirjoita ja odota automaattisen paikallistallennuksen kuittausta. Valitse **Jatka tehtävänä** tai **Tee tuntiluonnos**, tarkista tiedot ja valitse **Tallenna työtilaan**. Käynnistä uudelleen offline-tilassa ja jatka työtä. Kytke halutessasi oma kalenteri, hae päivä ja varmista kopion aika. Kokeile viikonloppua, pyhää ja aiemmin hakematonta poissaoloa. |
 | Julkaise toistettavasti | Aja testit, kokoa versioitu paketti puhtaasta lähdekoodista ja julkaise GitHub Releasesissa asennusohjeen, tarkistussumman, muutosluettelon sekä palautusohjeen kanssa. Testaa päivitys, paluu edelliseen versioon ja poisto säilyttäen tiedot käyttäjän valinnan mukaan. |
 
 ## Ensimmäinen kokeilu

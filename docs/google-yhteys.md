@@ -14,7 +14,15 @@ export SCRATCHPAD_CALENDAR_PYTHON="$HOME/.config/brian-scratchpad/calendar-runti
 
 Jos `uv` ei ole asennettu, voit luoda vastaavan venvin järjestelmän Pythonilla ja asentaa siihen saman paketin `python -m pip` -komennolla.
 
-## Yhdistä oma kalenteri
+## Nimetyn työtilan ensiyhteys Macilla
+
+Jos käynnistät Scratchpadin asetuksella `SCRATCHPAD_PROFILE=oma`, käytä ensimmäisessä apurin suorassa kutsussa alla olevaa polkua. Vaihda `oma` valitsemaasi pienellä kirjoitettuun nimeen. Käynnistin asettaa vastaavan hakemiston automaattisesti seuraavilla kerroilla.
+
+```sh
+SCRATCHPAD_GOOGLE_CONFIG="$HOME/Library/Application Support/brian-scratchpad/profiles/oma/google" scripts/connect-calendar /absolute/path/to/desktop-client.json
+```
+
+## Yhdistä oma kalenteri oletusprofiilissa
 
 Aseta profiilin Google-asetushakemisto ennen apurin tai Scratchpadin käynnistystä. Käytä eri Google-tileille eri polkua. Jos `SCRATCHPAD_GOOGLE_CONFIG` ei ole asetettu, käytetään `~/.config/brian-scratchpad/google`.
 

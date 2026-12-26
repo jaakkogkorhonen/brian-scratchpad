@@ -1,8 +1,12 @@
 # Yhdistä oma työtili
 
+Käynnistä Muistilehtiö valitulla profiililla, esimerkiksi `SCRATCHPAD_PROFILE=oma ./"Käynnistä Muistilehtiö.command"`. Macilla profiilin paikalliset tiedot ovat käyttäjän asetushakemiston alla `brian-scratchpad/profiles/oma/`: kanta `data`-hakemistossa, Google-asetukset `google`-hakemistossa, Odoo-tila `state`-hakemistossa ja Gitea-osoite SQLite-kannassa. Valitse kullekin työtilille oma profiili ennen kirjautumista. Käytä varmistuksessa lähdeprofiilia ja palautuksessa tyhjää kohdeprofiilia. Käynnistyksen yhteydessä terminaalissa näkyy paikallinen osoite ja kertakoodi; avaa osoite selaimessa ja syötä kertakoodi.
+
 ## Google Drive
 
 Valitse **Yhdistä Google Drive** ja jatka kirjautumista työtilillä. [Oma Drive](oma-drive.md) käyttää kalenterista erillistä valtuutusta. [Asennus ja Gitea-asetukset](../drive.md).
+
+Drive-julkaisua varten tallenna Yhteydet-asetuksissa yksityisen `scratchpad-drive`-repositorion osoite. HTTPS käy etäpalvelulle; paikallinen Gitea voi käyttää HTTP:tä vain loopback-osoitteessa (`localhost`, `127.0.0.1` tai `::1`). Osoitteeseen ei tallenneta tunnuksia. Gitea-kirjautumisen pitää toimia paikallisen Gitin tunnistetietojen kautta.
 
 Voit käyttää Muistilehtiötä ilman verkkoyhteyksiä. Kun tarvitset kalenterin tai Odoon tietoja, avaa Muistilehtiö työtilisi Chrome-profiilissa. Yhteydet ovat erillisiä.
 

@@ -1,5 +1,13 @@
 # Scratchpadin tekninen suunnitelma
 
+## Käyttäjäkohtainen työtila ja istunto
+
+Paikallinen prosessi valitsee yhden profiilin ennen kannan avaamista. Nimetty profiili eristää SQLite-kannan, Google-valtuutusten polun ja Odoon tilahakemiston. Gitean osoite tallennetaan profiilin kantaan. Nimetty profiili ei peri oletusprofiilin Gitea-osoitetta tai Brain-apuria. Git käyttää Mac-käyttäjän omaa tunnistetietojen hallintaa. Käyttöjärjestelmän käyttäjätili on paikallisten tiedostojen suojausraja.
+
+Palvelu kuuntelee vain paikallisessa osoitteessa. Käynnistimen kertakoodi vaihdetaan kerran istuntoevästeeseen saman alkuperän POST-pyynnöllä. Eväste on HttpOnly ja SameSite=Strict. Myös lukupyynnöt edellyttävät istuntoa. Prosessin vaihto mitätöi vanhan istunnon. Älä käytä samaa selainprofiilia eri henkilöille. Sulje vanhat välilehdet käyttäjää vaihtaessasi.
+
+[Palautus](tallennus.md) tarkistaa SQLite-kopion ja vaatii tyhjän kohteen. Kun kopio palautetaan eri nimiseen profiiliin, määritä yhteydet uudelleen. Tarkista lähdetili ennen ensimmäistä päivitystä. Kalenterin tilinvaihtoa saman profiilin sisällä ei tunnisteta automaattisesti.
+
 ## Ensikäyttö ilman yhteyksiä
 
 Kun paikallisessa työtilassa ei ole kirjauksia, työnäkymän rivejä tai muuta keskeneräistä työtä, selain avaa muistiinpanon. Suora dokumenttilinkki avaa edelleen valitun dokumentin. Ensimmäisen muistiinpanon luonnos käyttää SQLiten avainta `editor:scratchpad`. Selain näyttää tallennuskuittauksen vasta paikallisen vastauksen jälkeen. Käynnistyksessä sama avain palauttaa keskeneräisen tekstin.
