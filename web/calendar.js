@@ -95,6 +95,12 @@
         const content = node('div', 'calendar-event-content');
         content.append(node('h3', '', event.title || 'Nimetön tapaaminen'));
         const attendees = Array.isArray(event.attendees) ? event.attendees : [];
+        if(window.openWorkspace && event.id) {
+          const pivot=node('button','text-button','Kirjaa tapaamisen muistiinpanot →');
+          pivot.type='button';
+          pivot.onclick=()=>window.openWorkspace(workspaceSource.calendar({...event,date:selectedDate,verifiedAt:shown.verifiedAt}),'meeting');
+          content.append(pivot);
+        }
         if (!attendees.length) content.append(node('p', 'calendar-no-attendees', 'Tapaamiselle ei ole ilmoitettu osallistujia.'));
         attendees.forEach((attendee) => {
           const person = node('section', 'calendar-person');

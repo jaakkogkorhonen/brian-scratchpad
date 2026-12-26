@@ -21,6 +21,59 @@
     return data;
   };
   const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
+  window.workspaceDrafts = drafts;
+  window.workspaceSources = async () => {
+    const [events, current] = await Promise.all([api('/api/workspace/calendar'),api('/api/state')]);
+    const days=drafts.hours();
+    await drafts.settle(days.map(([key])=>key));
+    const versions=drafts.versionSnapshot(days.map(([key])=>key));
+    return [
+      ...(current.items || []).map(workspaceSource.item),
+      ...events.map(workspaceSource.calendar),
+      ...drafts.hours().flatMap(([key,data])=>workspaceSource.hours(key,data,versions[key]||0))
+    ];
+  };
+  const workspace = window.createWorkspace({root:$('#view-workspace'),api,notice});
+  let opening=0;
+  window.openWorkspace = async (record,kind) => {
+    const request=++opening;
+    showView('workspace');
+    await workspace.refresh();
+    if(request===opening && state.view==='workspace') workspace.open(record,kind);
+  };
+  async function recentWork(host,kind) {
+    try {
+      const records=(await api('/api/workspace')).filter(r=>!kind||r.kind===kind);
+      host.replaceChildren();
+      host.hidden=!records.length;
+      if(!records.length)return;
+      const title=document.createElement('h2');
+      title.textContent=kind?'Rakenteiset tuntiluonnokset':'Viimeksi työnäkymässä';
+      host.append(title);
+      for(const row of records.slice(0,kind?records.length:4)){
+        const button=document.createElement('button');
+        button.type='button';button.className='remote-task';
+        button.textContent=[row.date&&new Date(row.date+'T12:00:00').toLocaleDateString('fi-FI'),window.workspaceLabel(row.kind),row.title,
+          kind&&row.minutes?row.minutes+' min':row.next].filter(Boolean).join(' · ');
+        button.onclick=()=>window.openWorkspace(row);
+        host.append(button);
+      }
+    } catch {host.hidden=true;notice('Työnäkymän kirjauksia ei saatu ladattua.',true);}
+  }
+  window.workspaceHours = host=>recentWork(host,'hours');
+  async function saveAndContinue(item,button,meeting=false,kind) {
+    if(!item.title && !item.body && !item.next && !item.shared){notice('Kirjoita ensin aihe tai havainto.',true);return;}
+    button.disabled=true;
+    try {
+      const saved=await saveItem(item,{keepEditor:true});
+      if(!saved)return;
+      drafts.put(meeting?'meeting':editorKey(item),null);
+      if(meeting){restoreMeetingDraft();$('#meeting-preview-card').hidden=true;}
+      await window.openWorkspace(workspaceSource.item(saved),kind);
+    } finally { button.disabled=false; }
+  }
+  $('#editor-workspace').onclick=e=>saveAndContinue(readForm(),e.currentTarget);
+  $('#meeting-workspace').onclick=e=>saveAndContinue(meetingItem(),e.currentTarget,true);
   const editorKey=i=>'editor:'+(i.id||i.source||'new');
   const corrFields=$$('#view-correction input, #view-correction select, #view-correction textarea');
   const asDate = (item) => item.updated ? new Date(item.updated) : new Date(0);
@@ -32,7 +85,8 @@
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
     if(name==='catchup')catchup.render();
     if(name==='hours')window.renderHours($('#view-hours'),drafts,api);
-    const labels = { hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Kaikki kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
+    if(name==='home')void recentWork($('#workspace-recent'));
+    const labels = {workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -122,7 +176,9 @@
   function restoreMeetingDraft() { try { const d = drafts.get('meeting') || {}; $('#meeting-title').value = d.title || ''; $('#meeting-date').value = d.date || dateISO; $('#meeting-target').value = d.target || ''; $('#meeting-private').value = d.private || ''; $('#meeting-shared').value = d.shared || ''; $('#meeting-next').value = d.next || ''; } catch (_) { /* ignore malformed local draft */ } }
   function meetingItem() { return baseItem({ title: $('#meeting-title').value.trim() || 'Tapaamisen jatkotoimi', body: $('#meeting-private').value, next: $('#meeting-next').value.trim(), shared: $('#meeting-shared').value, target: $('#meeting-target').value.trim(), kind: 'meeting', source: 'meeting-draft', due: $('#meeting-date').value, status: 'open' }); }
   function previewMeeting() { persistMeetingDraft(); if (!$('#meeting-shared').value.trim()) { notice('Kirjoita ensin tiimille tarkoitettu sovittu asia.', true); return; } $('#preview-meeting-title').textContent = $('#meeting-title').value.trim() || 'Tapaamisen yhteenveto'; $('#preview-meeting-target').textContent = [$('#meeting-target').value.trim() || 'Tapaamista ei ole valittu', $('#meeting-date').value].filter(Boolean).join(' · '); $('#preview-meeting-body').textContent = $('#meeting-shared').value.trim(); $('#meeting-preview-card').hidden = false; $('#meeting-preview-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-  function meetingPivot() { persistMeetingDraft(); const item = meetingItem(); item.kind = 'task'; item.title = item.next || item.title; item.body = [item.body, item.shared ? `Tiimille sovittu: ${item.shared}` : ''].filter(Boolean).join('\n\n'); item.shared = ''; item.target = ''; if(drafts.get(editorKey(item))){notice('Tallenna ensin aiempi keskeneräinen jatkotehtävä.',true);setEditor(item);return;} drafts.put(editorKey(item),item);setEditor(item); notice('Luonnos säilyi. Muokkaa sitä nyt omaksi jatkotehtäväksi.'); }
+  function meetingPivot() {
+    return saveAndContinue(meetingItem(),$('#meeting-pivot'),true,'task');
+  }
   async function saveMeetingDraft() { persistMeetingDraft(); const item = meetingItem(); item.title = item.title || 'Tapaamisen muistiinpanot'; const saved = await saveItem(item); if (saved) { drafts.put('meeting',null); restoreMeetingDraft(); $('#meeting-preview-card').hidden = true; showView('notes'); } }
   function previewCorrection() {
     const company = $('#corr-company').value.trim(), country = $('#corr-country').value, source = $('#corr-source').value.trim(), field = $('#corr-field').value.trim(), oldValue = $('#corr-old').value.trim(), newValue = $('#corr-new').value.trim();
@@ -142,7 +198,7 @@
     };
     card.append(save);
   }
-  $$('.nav-item[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
+  $$('.nav-item[data-view]').forEach((button) => button.addEventListener('click', () => button.dataset.view==='workspace'?window.openWorkspace():showView(button.dataset.view)));
   $$('[data-action="back"]').forEach((button) => button.addEventListener('click', () => showView('notes')));
   $$('[data-action="new-task"]').forEach((button) => button.addEventListener('click', newNote));
   $('#new-note-button').addEventListener('click', newNote); $('#notes-new-button').addEventListener('click', newNote);
@@ -245,6 +301,7 @@
     await loadState();
     try {
       await drafts.load();
+      void recentWork($('#workspace-recent'));
       restoreMeetingDraft();
       const corr=drafts.get('correction')||{};
       for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];

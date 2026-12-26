@@ -57,6 +57,7 @@ window.localDrafts = function(api, signal) {
       if(failed.size)status();
     },
     put(key,data) {values.set(key,structuredClone(data));void send(key);},
+    forms() {return [...values].filter(([key,v])=>key.startsWith('workspace:form:')&&v).map(([key,v])=>[key,structuredClone(v)]);},
     hours() {return [...values].filter(([key,v])=>key.startsWith('hours:')&&v).sort(([a],[b])=>a.localeCompare(b));}
   };
 };
@@ -69,6 +70,11 @@ window.renderHours = function(root,drafts,api) {
   add(root,'p','OMALLA LAITTEELLA','eyebrow');
   add(root,'h1','Tuntikirjaukset');
   add(root,'p','Suunniteltu aika on arvio. Tarkista työ, asiakas, projekti ja toteutunut kesto päivittäin ennen kirjausta. Luonnoksia ei lähetetä eteenpäin.','lede');
+  const work=add(root,'div','','workspace-hours-actions');
+  const start=add(work,'button','Uusi tuntiluonnos','button secondary');
+  start.type='button'; start.onclick=()=>window.openWorkspace(null,'hours');
+  const linked=add(root,'section','','panel workspace-recent');
+  linked.hidden=true; window.workspaceHours?.(linked);
   const create=add(root,'div','','calendar-date-controls');
   const picker=add(create,'input','','line-input');picker.type='date';picker.setAttribute('aria-label','Työpäivä');
   picker.value=new Intl.DateTimeFormat('sv-SE').format(new Date());
@@ -109,6 +115,25 @@ window.renderHours = function(root,drafts,api) {
     const area=add(card,'textarea','','line-input');area.value=data.text;area.rows=16;
     area.setAttribute('aria-label','Tuntiluonnos '+day);
 
-    area.oninput=()=>drafts.put(key,{...data,text:area.value});
+    const sourceList=add(card,'div','','workspace-hours-actions');
+    const renderRows=()=>{
+      sourceList.replaceChildren();
+      const lines=workspaceSource.hours(key,drafts.get(key),drafts.versionSnapshot([key])[key]);
+      for(const [index,line] of lines.entries()){
+        const link=add(sourceList,'button','Avaa työnäkymässä · '+line.title,'text-button');
+        link.type='button';
+        link.onclick=async()=>{
+          try {
+            await drafts.settle([key]);
+            const source=workspaceSource.hours(key,drafts.get(key),drafts.versionSnapshot([key])[key])[index];
+            if(source)window.openWorkspace(source);
+          } catch(error){matchStatus.textContent=error.message;}
+        };
+      }
+    };
+    card.ontoggle=()=>{if(card.open)renderRows();};
+    area.oninput=()=>{drafts.put(key,{...data,text:area.value});};
+    area.addEventListener('blur',()=>{if(!sourceList.matches(':hover'))renderRows();});
+
   }
 };

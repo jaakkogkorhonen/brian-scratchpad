@@ -13,7 +13,7 @@ type draft struct {
 	Data    json.RawMessage `json:"data"`
 }
 
-var draftKey = regexp.MustCompile(`^(meeting|correction|catchup|editor|morning|day-end|hours|filters)(:[^[:cntrl:]]{1,256})?$`)
+var draftKey = regexp.MustCompile(`^(workspace|meeting|correction|catchup|editor|morning|day-end|hours|filters)(:[^[:cntrl:]]{1,256})?$`)
 
 func installDrafts(mux *http.ServeMux, db *sql.DB, token string) {
 	mux.HandleFunc("/api/drafts", func(w http.ResponseWriter, r *http.Request) {

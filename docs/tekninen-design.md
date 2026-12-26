@@ -192,6 +192,18 @@ Selain lukee paikallisen kalenteripäivän tiedot pyynnöllä `GET /api/daily?da
 
 ## Paikallinen selainversio
 
+### Työnäkymä
+
+Työnäkymä on toteutettu samassa selaimessa ja paikallisessa palvelussa. Se suodattaa tallennettuja työtilakirjauksia ja lähteitä päivän, asiakkaan, henkilön ja projektin mukaan. Tallennetut tietueet ovat omia versioituja SQLite-rivejä. Vanhojen kirjausten, paikallisen kalenterikopion ja tuntirunkojen näyttäminen on selaimessa muodostettu lukumalli. Lähteen avaaminen ei muuta lähderiviä.
+
+`GET /api/workspace` palauttaa JSON-taulukon; `POST /api/workspace` luo tai päivittää yhden tietueen. Molemmat vaativat `X-Scratchpad`-istuntotunnisteen. Uuden tietueen versio alkaa arvosta 1. Päivitys käyttää luettua versiota ja ristiriita palauttaa `409`. Lähteen `sourceId`, `sourceTitle` ja `sourceVersion` lukitaan päivityksessä. Täysi kenttäluettelo, 11 kirjaustyyppiä, viisi täsmäytystilaa ja validoinnit ovat [Työnäkymän sopimuksessa](tyonakyma.md).
+
+`GET /api/workspace/calendar` lukee vain kalenterin SQLite-kopiota eikä käynnistä Google-pyyntöä. Selain yhdistää sen tuloksen `GET /api/state`-vastauksen vanhoihin kirjauksiin ja paikallisiin tuntirunkoihin. HubSpot-, Drive- tai Gitea-lähdehakua ei tehdä Työnäkymän latauksessa.
+
+Tapaamisenäkymän **Jatka työnäkymässä** tallentaa tapaamiskirjauksen ensin nykyisellä paikallisella `/api/save`-reitillä ja avaa sen Työnäkymässä. **+ Tehtävä** tekee erillisen versionoidun työtilatietueen. Tämä on paikallinen pivot; se ei julkaise tapaamista tai muuta HubSpotia.
+
+Nykyinen koodi sisältää Työnäkymän käyttöliittymä- ja reittitestit, mutta nopeusmittauksia ei ole dokumentoitu tuloksina. Ehdotetut 100 ms näkyvälle muutokselle, 200 ms paikalliselle tallennuskuittaukselle, viidelle kierrokselle kymmenessä sekunnissa ja alle sekunnin pivotille ovat hyväksymistavoitteita. Ne eivät ole mitattuja suoritusarvoja.
+
 [Asennus ja käyttäjän ohje](../README.md) kuvaa ajettavan version. Seuraava vertailu erottaa paikallisen toteutuksen tavoitetilasta. Go-palvelu tarjoaa HTML:n samasta osoitteesta kuin paikalliset toiminnot. Selain lukee työtilan käynnistyksessä. Haku ja luonnoksen muokkaus tapahtuvat selaimessa. SQLite tallentaa kirjauksen ja sen version samassa tapahtumassa. Virhe vanhalla versiolla jättää tietokannan ennalleen.
 
 | Toiminto | Toteutus | Raja |

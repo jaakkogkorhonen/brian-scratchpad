@@ -20,6 +20,8 @@ Kun asiakkaan kanssa sovitaan jatkosta, haluan kirjata sovitun oikealle tapaamis
 
 ## Vaiheet
 
+Tapaamisen kirjauksen konkreettinen pivot on **Jatka työnäkymässä**. Se tallentaa tapaamiskirjauksen ensin paikallisella `POST /api/save` -reitillä ja avaa sen sitten Työnäkymässä lähteeksi. Valitse siellä **Jatka tästä** -kohdasta **+ Tehtävä** tai **+ Lupaus**, jolloin uusi kirjaus säilyttää lähdeviitteen. Lähderivi näkyy vain luettavana. Tapaamiskirjaus tai uusi Työnäkymän kirjaus ei päivitä HubSpotia.
+
 | Vaihe | Toimijan teko | Järjestelmä | Brianin osuus | Näyttö |
 |---|---|---|---|---|
 | Haku | Etsii omat kirjauksensa ja luonnostelee sovitut asiat. Voi vaihtaa tavoitteeksi oman jatkotehtävän ilman julkaisua. | Muistilehtiö | Ei kutsua. | [Paikallinen työ][paikallinen] |

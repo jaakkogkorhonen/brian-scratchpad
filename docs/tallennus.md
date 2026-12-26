@@ -4,6 +4,8 @@
 
 Scratchpad tallentaa kaiken pysyvän työtilan paikalliseen SQLite-tietokantaan. Kirjaukset ja historia, päiväkohtainen suunnitelma ja loppuarvio, lomakkeiden luonnokset, tuntikirjaukset, kalenteripäivät, pyhät, poissaolot, käsitellyt Gold-rivit sekä valinnaisen Gitea-yhteyden paikalliset viitteet ja kuitit ovat samassa kannassa. Käyttöliittymän hetkellinen tila, kuten kohdistin, ei ole työn tallennus. Google-valtuus sekä ulkoisen sovittimen omat tunnukset säilyvät erillään.
 
+Työnäkymä tallentaa `workspace_records`-tauluun versioidut kirjaukset ja `workspace_history`-tauluun jokaisen onnistuneen JSON-version. Tallennus ja historia syntyvät samassa SQLite-transaktiossa. `workspace_entities` ja `workspace_links` tukevat asiakkaan, henkilön, kontaktin, projektin ja tehtävän paikallista ryhmittelyä. Vanhojen merkintöjen, kalenteritapahtumien ja tuntirunkojen Työnäkymä-esitys luetaan olemassa olevista paikallisista tiedoista; sitä ei kirjoiteta takaisin lähteeseen. Työnäkymä ei lisää taustasynkronointia.
+
 Oletuspolku Macilla on `~/Library/Application Support/brian-scratchpad/scratchpad.db`. Käytä eri tileille eri tietohakemistoja ja omia kalenterivaltuuksia. Hakemiston oikeudet ovat 0700 ja tietokannan 0600. Käytä paikallista levyä. Älä siirrä avointa kantaa synkronoitavaan kansioon. Kanta on salaamaton. Älä jaa sitä sovelluksen mukana.
 
 ## Kun muokkaat

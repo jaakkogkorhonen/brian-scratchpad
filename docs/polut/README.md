@@ -11,8 +11,18 @@ Valitse sen mukaan, mitä haluat saada aikaan. Polku kuvaa tavoitetta, siihen jo
 | Jakaa asiakkaan kanssa sovitut asiat tiimille ja pitää omat luonnokset erillään. | [Asiakastapaamisen kirjaaminen](asiakastapaamisen-kirjaaminen.md) |
 | Korjata työn aikana löytämäsi virheen yhtiön tiedoissa. | [Asiakastiedon korjaaminen](asiakastiedon-korjaaminen.md) |
 | Kirjata päivän työtunnit luonnoksena. | [Tuntikirjaukset](tuntikirjaukset.md) |
+| Jatkaa kirjauksesta linkitettyyn tehtävään, lupaukseen, aiheeseen tai lähteeseen päivä-, henkilö-, asiakas- tai projektikontekstissa. | [Työnäkymä](../tyonakyma.md) |
 
 Voit muuttaa luonnosta ja vaihtaa suuntaa paikallisesti myös lähdehaun aikana. [Työskentelynopeuden vertailu](../tekninen-design.md#työskentelynopeuden-vertailu) kertoo, miten hyöty mitataan.
+
+## Työnäkymässä jatkaminen
+
+1. Avaa **Työnäkymä** sivupalkista tai valitse tapaamisen, kirjauksen tai tuntirivin **Jatka työnäkymässä** -toiminto.
+2. Tarkastele alkuperäistä lähdettä vain luku -tilassa. Käytä haun sekä päivän, asiakkaan, henkilön ja projektin suodattimia löytääksesi rinnakkaiset kirjaukset.
+3. Valitse **Jatka tästä** -kohdasta **+ Tehtävä** tai tee pivot nykyisestä kirjauksesta. Valitse yksi 11 tyypistä: muistiinpano, tapaaminen, tehtävä, lupaus, puheeksi otettava aihe, korjaus, HubSpot, asiakirja, Gitea, tunnit tai muutos.
+4. Lisää työn oma teksti ja halutut viitteet. Tallenna. Uusi rivi saa version 1; päivitys kasvattaa versiota. Vanhentunut versio palautuu ristiriitana. Lähteen tunniste, otsikko ja versio säilyvät päivityksessä.
+
+Työnäkymä tallentaa vain paikalliseen SQLite-kantaan. Ulkoisen lähteen avaaminen ei julkaise muokkausta eikä muuta alkuperäistä riviä. Kalenterilähteet luetaan paikallisesta kalenterikopiosta, vanhat kirjaukset paikallisesta tilasta ja tunnit paikallisista tuntirunkoista.
 
 Työpäivän aloitus ja päätös ovat omat polkunsa. Aamudaily näyttää pääkalenterin tapahtumat valitun työpäivän mukaan SQLite-välimuistista. Päivän päättämisessä kalenteri ja Muistilehtiöön kirjaamattomat sitoumukset tarkistetaan edelleen käsin. Kalenteritapahtumaa ei yhdistetä automaattisesti projektiin tai myyntitapaamiseen. Kesken jääneen työn jatkaminen kattaa keskeytyksen, verkkokatkon ja työvälineen vaihdon. Haku ja täsmäytys kuuluvat siihen työhön, jota ne palvelevat.
 

@@ -6,6 +6,10 @@ Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatu
 
 [Valitse käyttäjän polku](docs/polut/README.md) · [Tekninen suunnitelma](docs/tekninen-design.md) · [Kollegajako](docs/kollegajako.md) · [Tallennus ja palautus](docs/tallennus.md)
 
+## Työnäkymä
+
+Työnäkymä on toteutettu paikallinen näkymä omien kirjausten ja niihin liittyvien lähteiden selaamiseen. Se suodattaa päivän, henkilön, asiakkaan ja projektin mukaan, näyttää vanhoja merkintöjä vain luettavina lähteinä ja tallentaa omat versioidut kirjaukset SQLiteen. Täsmällinen kenttä- ja HTTP-sopimus sekä toiminnan rajat ovat [Työnäkymän dokumentissa](docs/tyonakyma.md). Nopeustavoitteet ovat suunnittelutavoitteita, eivät mitattuja tuloksia.
+
 ## Mitä mitataan
 
 - **Latenssi** – kuinka nopeasti käyttäjä näkee muutoksen.

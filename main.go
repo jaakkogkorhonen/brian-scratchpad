@@ -89,6 +89,10 @@ func main() {
 	installDaily(mux, db, token)
 	installDrafts(mux, db, token)
 	installCalendar(mux, db, token)
+	installWorkspaceCalendar(mux, db, token)
+	if err := installWorkspace(mux, db, token); err != nil {
+		log.Fatal(err)
+	}
 	installWorkdays(mux, db)
 	static, err := fs.Sub(webFiles, "web")
 	if err != nil {
