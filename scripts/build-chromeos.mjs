@@ -116,6 +116,11 @@ html = html.replace('<script src="client.js" defer>', '<script src="documents.js
 if (!html.includes('name="scratchpad-version"')) {
   html = html.replace('<meta name="viewport"', '<meta name="scratchpad-version" content="__BUILD_VERSION__">\n  <meta name="viewport"');
 }
+const release = process.env.SCRATCHPAD_RELEASE_VERSION;
+if (release) {
+  if (!/^v\d+\.\d+\.\d+-rc\.\d+$/.test(release)) throw Error('Invalid release version');
+  html = html.replace('</title>', ' · ' + release + '</title>');
+}
 await writeFile(htmlPath, html);
 
 async function filesUnder(directory) {

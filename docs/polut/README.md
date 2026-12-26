@@ -55,3 +55,5 @@ Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit ku
 [Säilytä työ ja jatka uudella Macilla](tyotilan-palautus.md) kuvaa varmistuksen, palautuksen ja työn tarkistamisen.
 
 [ChromeOS-version käyttöönotto ja offline-kokeen tulokset](../chromeos.md#asenna-ja-jatka-työtä-selaimessa) kattavat tapaamisen, tuntiluonnoksen, asiakastarkistuksen ja päivityksen.
+
+[Asenna, päivitä, palaa tai poista selainversio](julkaisu.md)
