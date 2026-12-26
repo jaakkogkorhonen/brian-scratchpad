@@ -1,5 +1,7 @@
 # Scratchpadin tekninen suunnitelma
 
+[ChromeOS-toteutussuunnitelma](chromeos.md) kuvaa Chromebookin paikallisen työtilan, offline-käytön ja palautuskokeet. Toteutusta ei ole vielä testattu ChromeOS-laitteella.
+
 ## Mac-sovellus
 
 [Asennuspaketti](mac-asennus.md) sijoittaa Swift-käynnistimen, paikallisen Go-palvelun, selaimen käyttöliittymän ja yhteysapurit käyttäjän omaan sovelluskansioon. Käynnistin lukee kertakoodin lapsiprosessin putkesta ja näyttää sen sovellusikkunassa. Selain saa vain paikallisen osoitteen. Sovelluksen päivitys korvaa ohjelmat. SQLite, ulkoiset valtuutukset ja varmistukset sijaitsevat sovelluksen ulkopuolella.

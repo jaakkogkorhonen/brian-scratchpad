@@ -1,5 +1,7 @@
 # Scratchpad eli Muistilehtiö
 
+[ChromeOS-toteutussuunnitelma](docs/chromeos.md) kuvaa Chromebookin paikallisen työtilan, offline-käytön ja palautuskokeet. Toteutusta ei ole vielä testattu ChromeOS-laitteella.
+
 ## Mac-asennus
 
 [Asennus, päivitys ja palautus](docs/mac-asennus.md). Mac-paketin päivitys 0.1.0 → 0.1.1 on kokeiltu Apple Silicon -Macilla käyttäjäkohtaisella asennuksella. Paikallinen testipaketti ei ole vielä Developer ID -allekirjoitettu tai notarisoitu.

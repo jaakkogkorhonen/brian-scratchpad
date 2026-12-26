@@ -1,5 +1,7 @@
 # Scratchpadin jakaminen kollegoille
 
+[ChromeOS-toteutussuunnitelma](chromeos.md) kuvaa Chromebookin paikallisen työtilan, offline-käytön ja palautuskokeet. Toteutusta ei ole vielä testattu ChromeOS-laitteella.
+
 ## Matka yhteisestä tietomallista kollegapilottiin
 
 Ensimmäinen vaihe on toteutettu. Tuntien valmistelu ja täsmäytys käyttävät samaa [paikallista tietomallia](tekninen-design.md). Yhdellä Macilla tehty koe kattoi olemassa olevan kannan päivityksen ja uudelleenkäynnistyksen.

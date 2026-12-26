@@ -1,5 +1,7 @@
 # Käyttäjän polut
 
+[ChromeOS-toteutussuunnitelma](../chromeos.md) kuvaa Chromebookin paikallisen työtilan, offline-käytön ja palautuskokeet. Toteutusta ei ole vielä testattu ChromeOS-laitteella.
+
 [Oma Drive](oma-drive.md) yhdistää tiedostojen haun, Gitea-versiot, luonnokset ja jatkamisen tehtävänä tai tunteina.
 
 [Yhdistä oma työtili](yhteydet.md), kun haluat päivittää Google Kalenterin tai Odoon testiluettelon.
