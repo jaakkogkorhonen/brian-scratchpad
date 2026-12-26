@@ -20,3 +20,15 @@ Tarkista omassa MCP-asiakkaassa ympäristö ja työntekijä. Etsi projekti ja ma
 ## Todentaminen
 
 Avaa päivä uudelleen verkkoyhteys katkaistuna. Varmista, että viimeksi kuitattu teksti näkyy ja muut päivät säilyvät koskemattomina. Päiväkohtainen teksti on muokattavissa. Sovellus ei muodosta automaattisesti laskurivejä kalenterista eikä lähetä niitä eteenpäin.
+
+## Jälkikäteinen kirjaus Scratchpadista
+
+Tämä polku täydentää aiempaa paikallista valmistelua ja erillisen MCP-asiakkaan käyttöä.
+
+1. Kun työ on tehty, avaa **Tuntikirjaukset → Uusi tuntiluonnos**. Voit myös avata lähteen Työnäkymässä ja valita **+ Tunnit**. Pelkkä päivän tekstimuistio ei ole lähetettävä rivi.
+2. Anna työpäivä, aihe, Odoohon tarkoitettu työkuvaus ja toteutuneet minuutit. Täytä lisätietoihin Odoon testiprojektin numerotunniste ja mahdollinen tehtävätunniste. Valitse **Tallenna työtilaan**. Voit jatkaa ilman verkkoa.
+3. Tarkista tarvittaessa aiemmat rivit valitsemalla työpäivä ja **Näytä Odoon testiin kirjatut tunnit**. Tämä vain lukee päivän omat rivit.
+4. Avaa tallennettu tuntiluonnos ja valitse **Esikatsele**. Tarkista työntekijä, projekti, mahdollinen tehtävä, päivä, kuvaus ja aika. Olemassa oleva sama rivi estää uuden kirjauksen. Voit jättää työn tähän.
+5. Kun haluat kirjata juuri tämän rivin testiympäristöön, valitse **Kirjaa Odoohon**. Tarkistettu tulos ja Odoon rivitunniste säilyvät paikallisesti. Jos tulos on epäselvä, valitse **Tarkista epäselvä kirjaus**. Tämä lukee Odoota lähettämättä riviä uudelleen.
+
+Odoo-kuitti osoittaa tuntirivin olemassaolon. Asiakaslaskun käsittely tapahtuu erikseen.

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { filterRecords, isExternalSource, derivativeFrom } = require('../web/workspace.js');
+const { filterRecords, isExternalSource, derivativeFrom, odooIdsFromRefs, odooRefsWithIds } = require('../web/workspace.js');
 
 const records = [
   {
@@ -94,4 +94,15 @@ test('legacy hours can seed a new hours record', () => {
   assert.equal(derived.body, 'Asiakkaan testaus');
   assert.equal(derived.minutes, 45);
   assert.equal(derived.date, '2027-01-08');
+});
+
+test('Odoo project and task identifiers round trip as editable string references', () => {
+  const refs = [{ system: 'other', kind: 'project', id: 'keep' }, { system: 'odoo_test', kind: 'project', id: 17 }];
+  assert.deepEqual(odooIdsFromRefs(refs), { projectId: '17', taskId: '' });
+  const updated = odooRefsWithIds(refs, '  29  ', 'task-x');
+  assert.deepEqual(updated, [
+    { system: 'other', kind: 'project', id: 'keep' },
+    { system: 'odoo_test', kind: 'project', id: '29' },
+    { system: 'odoo_test', kind: 'task', id: 'task-x' },
+  ]);
 });

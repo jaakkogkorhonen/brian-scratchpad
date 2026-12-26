@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Commit a single reviewed entry via the pinned odoo_test gateway."""
+import json
+import runpy
+import sys
+from pathlib import Path
+
+AppServer = runpy.run_path(str(Path(__file__).with_name("odoo-test-read")))["AppServer"]
+
+
+def result(status, message, line_id=0):
+    return {"status": status, "message": message, "odooId": line_id}
+
+
+def matches(line, entry):
+    return (line["date"] == entry["date"] and line["minutes"] == entry["minutes"]
+            and line["description"].strip() == entry["description"]
+            and line["project"]["id"] == entry["project_id"]
+            and (line.get("task") or {}).get("id") == entry["task_id"])
+
+
+def process(call, request):
+    action = request["action"]
+    entry = dict(date=request["date"], project_id=request["projectId"],
+                 task_id=request.get("taskId") or None, minutes=request["minutes"],
+                 description=request["description"].strip())
+    if action == "day":
+        report = call("odoo_list_my_timesheets", dict(start_date=entry["date"], end_date=entry["date"]))
+        lines = []
+        for line in report["entries"]:
+            lines.append(f"{line['project']['name']} · {line['description']} · {line['minutes']} min")
+        return result("day", "\n".join(lines) or "Päivälle ei löytynyt tuntirivejä.")
+    line_id = request.get("odooId", 0)
+    if action not in ("preview", "verify", "commit"):
+        raise ValueError("invalid action")
+    if action != "verify":
+        review = call("odoo_preview_timesheet", {"entry": entry})
+        if review["duplicate_ids"]:
+            return result("blocked", "Sama tuntirivi on jo Odoossa. Uutta ei kirjattu.")
+        if review.get("blockers") or not review.get("preview_id"):
+            return result("blocked", "Odoo esti kirjauksen. Tarkista työpäivä ja kohdistus.")
+        profile = review["profile"]
+        if not profile.get("employee") or review["entry"] != entry:
+            return result("blocked", "Työntekijä tai tunnit eivät vastaa esikatselua.")
+        refs = [profile["company"], profile["employee"], review["project"]]
+        if review["project"].get("customer"):
+            refs.append(review["project"]["customer"])
+        if review.get("task"):
+            refs.append(review["task"])
+        label = " · ".join(f"{r['name']} ({r['id']})" for r in refs)
+        summary = f"{label} · {entry['date']} · {entry['minutes']} min · {entry['description']}"
+        if action == "preview":
+            return result("ready", summary)
+        if request.get("preview") != summary:
+            return result("blocked", "Kohdistus muuttui. Esikatsele uudelleen.")
+        try:
+            created = call("odoo_create_timesheet", {"entry": entry, "preview_id": review["preview_id"]})
+            line_id = created["id"]
+        except Exception:
+            return result("pending", "Odoon vastaus jäi epäselväksi. Tarkista kirjaus.")
+    try:
+        report = call("odoo_list_my_timesheets", dict(start_date=entry["date"], end_date=entry["date"]))
+        found = [line for line in report["entries"] if matches(line, entry)
+                 and (not line_id or line["id"] == line_id)]
+        if len(found) == 1 and found[0]["id"] > 0:
+            return result("confirmed", "Tuntirivi tarkistettu Odoosta. " +
+                          found[0]["project"]["name"] + f" · {entry['date']} · {entry['minutes']} min",
+                          found[0]["id"])
+    except Exception:
+        pass
+    return result("pending", "Yksiselitteistä kuittausta ei saatu. Tarkista uudelleen.", line_id)
+
+
+def main():
+    request = json.load(sys.stdin)
+    app = AppServer()
+    try:
+        thread = app.start()
+        return process(lambda name, args: app.call(thread, name, args), request)
+    finally:
+        app.close()
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main()))
+    except Exception:
+        sys.exit("Odoo-testiyhteys epäonnistui.")

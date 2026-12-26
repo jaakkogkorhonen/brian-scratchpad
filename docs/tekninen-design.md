@@ -249,3 +249,15 @@ Selvitettäväksi jää, riittääkö tiimille linkki HubSpotin tapaamiseen vai 
 [saannot]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/config/tasmaytys.yaml
 [skeema]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/sales_meeting.json
 [yritys]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/organization.json
+
+## Jälkikäteinen tuntikirjaus ja kuittaus
+
+Lisäys aiempaan [tuntien valmisteluun](polut/tuntikirjaukset.md#jälkikäteinen-kirjaus-scratchpadista). Työn aikana pysyvä tila on paikallisessa SQLitessä. Tuntirivi on versioitu `workspace_records`-tietue. Käyttäjä käynnistää jokaisen verkkotoimen itse. Taustalähetystä ei ole.
+
+- `GET /api/odoo/day?date=YYYY-MM-DD` lukee kirjautuneen käyttäjän päivän rivit testiyhdyskäytävästä. `GET /api/hour-commit` lukee paikalliset kuitit. Molemmat ja alla oleva POST edellyttävät istuntotunnistetta.
+- `POST /api/hour-commit` ottaa kentät `id`, `version` ja `action`. Esikatselu (`preview`) käyttää tallennetun tuntirivin päivää, toteutuneita minuutteja, työkuvausta (`body`) ja `odoo_test`-viitteitä (`project`, valinnainen `task`). Tunnisteet ovat positiivisia kokonaislukuja merkkijonoina. Apuri kutsuu `odoo_preview_timesheet`-työkalua. Tulos on valmis (`ready`) tai estetty (`blocked`).
+- Erillinen `commit` vaihtaa saman version tilan atomisesti valmiista odottavaksi (`pending`) ja säilyttää lähetettävän sisällön ennen verkkokutsua. Apuri esikatselee rivin uudelleen ja vertaa työntekijää, yhtiötä, kohdetta ja sisältöä aiempaan esikatseluun. Se käyttää tuoretta esikatselutunnistetta kerran kutsussa `odoo_create_timesheet`.
+- Paluuluku `odoo_list_my_timesheets` vertaa päivää, projektia, tehtävää, minuutteja, kuvausta ja tiedossa olevaa rivitunnistetta. Vain yksiselitteinen osuma tuottaa tilan `confirmed`. Kuitti sisältää kentät `id`, `version`, `status`, `message` ja `odooId`. SQLite-taulu `hour_commit_receipts` säilyttää myös päivitysajan ja alkuperäisen lähetyssisällön.
+- Jos yhteys katkeaa tai prosessi sammuu lähetyksen aikana, `verify` tarkistaa alkuperäisen version vain lukemalla. Odottavaa tai vahvistettua riviä ei lähetetä uudelleen muokkauksenkaan jälkeen. Puuttuva tai monitulkintainen osuma jää odottamaan selvitystä.
+
+[Toteutuksen vertailu vaatimuksiin](tuntikirjauksen-todennus.md)

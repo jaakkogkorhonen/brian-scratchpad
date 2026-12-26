@@ -87,6 +87,20 @@ window.renderHours = function(root,drafts,api) {
     window.renderHours(root,drafts,api);
     const card=document.getElementById(key);card.open=true;card.scrollIntoView();
   };
+  const check=add(create,'button','Näytä Odoon testiin kirjatut tunnit','button secondary');
+  const dayResult=add(root,'p','','hours-match-status');
+  dayResult.style.whiteSpace='pre-line';
+  dayResult.setAttribute('aria-live','polite');
+  check.onclick=async()=>{
+    const date=picker.value;
+    if(!date)return;
+    check.disabled=true;dayResult.textContent='Haetaan päivän kirjauksia…';
+    try {
+      const result=await api('/api/odoo/day?date='+encodeURIComponent(date));
+      dayResult.textContent='Odoo · testi · '+date+'\n'+result.message;
+    } catch {dayResult.textContent='Tietoja ei saatu Odoon testiympäristöstä.';}
+    finally {check.disabled=false;}
+  };
   const match=add(root,'button','Täsmäytä Odoon testitietoihin','button secondary');match.type='button';
   add(root,'p','Valitun kuukauden ehdotukset perustuvat Odoon testiprojekteihin ja tehtäviin. Tunnit jäävät luonnoksiksi tälle laitteelle.','hours-match-origin');
   const matchStatus=add(root,'p','','hours-match-status');matchStatus.setAttribute('aria-live','polite');

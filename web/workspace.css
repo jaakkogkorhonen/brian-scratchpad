@@ -322,3 +322,6 @@
     gap: 12px;
   }
 }
+.workspace-hour-commit { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--border, #d9e0e8); border-radius: 10px; background: #f8fafc; }
+.workspace-hour-commit .button { margin: .25rem .5rem .25rem 0; }
+.workspace-hour-receipt { font-weight: 600; }

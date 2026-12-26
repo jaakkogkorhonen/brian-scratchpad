@@ -114,3 +114,7 @@ node --test
 ```
 
 Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittamaan omaan ohjelmaan ja olemassa olevaan tehtävään, jolla on jatkotoimi. Aja `go test -count=1 -run TestLocalBrainResume`. Testi lukee paikallisen kopion eikä kirjoita Giteaan.
+
+## Toteutuneiden tuntien kirjaus jälkikäteen
+
+[Paikallinen luonnos ja Odoo-kuitti](docs/polut/tuntikirjaukset.md#jälkikäteinen-kirjaus-scratchpadista) täydentää yllä kuvattua lukutoimintoa. Käynnistä sovellus repon juuresta asetuksella `export SCRATCHPAD_ODOO_COMMIT_HELPER="$PWD/scripts/odoo-test-commit"`. Pidä myös `odoo-test-read` samassa hakemistossa. Apuri käyttää samaa testiyhdyskäytävää ja kirjautumista kuin täsmäytys. Työskentely ja tallennus SQLiteen toimivat ilman yhteyttä. Vain erikseen valittu **Kirjaa Odoohon** voi luoda rivin testiympäristöön.

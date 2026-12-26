@@ -114,12 +114,29 @@
       refs: [...(record.refs || [])],
     };
   }
+  function odooIdsFromRefs(refs = []) {
+    const find = (kind) =>
+      text(refs.find((ref) => ref?.system === 'odoo_test' && ref.kind === kind)?.id);
+    return { projectId: find('project'), taskId: find('task') };
+  }
+  function odooRefsWithIds(refs = [], projectId = '', taskId = '') {
+    const result = refs.filter(
+      (ref) => !(ref?.system === 'odoo_test' && ['project', 'task'].includes(ref.kind)),
+    );
+    for (const [kind, id] of [
+      ['project', projectId],
+      ['task', taskId],
+    ])
+      if (text(id).trim()) result.push({ system: 'odoo_test', kind, id: text(id).trim() });
+    return result;
+  }
   function createWorkspace({ root, api, notice = () => {} }) {
     const drafts = global.workspaceDrafts;
     let formKey = '',
       filters = {};
     const newKey = () => 'workspace:form:' + crypto.randomUUID();
     let rows = [],
+      hourReceipts = [],
       external = [],
       mode = 'list',
       current = null,
@@ -174,6 +191,7 @@
         refs: [],
         ...row,
       };
+      Object.assign(current, odooIdsFromRefs(current.refs));
       readOnly = ro;
       source = origin || allRows().find((r) => r.id === row.sourceId) || null;
       mode = ro ? 'detail' : row.id ? 'edit' : 'form';
@@ -367,6 +385,84 @@
         }
       });
       if (dl.childNodes.length) card.append(dl);
+      if (current.kind === 'hours' && current.id && !readOnly) {
+        const commit = el('section', 'workspace-hour-commit');
+        commit.append(el('h3', 'workspace-label', 'Kirjaa tunnit Odoon testiympäristöön'));
+        commit.append(
+          el(
+            'p',
+            '',
+            'Tarkista projekti, tehtävä, kuvaus ja toteutuneet minuutit. Esikatselu ei kirjaa tunteja.',
+          ),
+        );
+        const receipt = hourReceipts.find(
+          (r) =>
+            r.id === current.id &&
+            (r.version === current.version || ['pending', 'confirmed'].includes(r.status)),
+        );
+        const states = {
+          ready: 'Esikatselu',
+          pending: 'Odottaa tarkistusta',
+          confirmed: 'Tarkistettu Odoosta',
+          blocked: 'Ei kirjattu',
+        };
+        if (receipt && receipt.version !== current.version)
+          commit.append(el('p', '', 'Kuitti koskee aiempaa versiota.'));
+        if (receipt)
+          commit.append(
+            el(
+              'p',
+              'workspace-hour-receipt',
+              states[receipt.status] +
+                ' · ' +
+                (receipt.message || '') +
+                (receipt.odooId ? ' · Odoo ' + receipt.odooId : ''),
+            ),
+          );
+        const status = el('p', 'workspace-save-status', '');
+        const action = async (name) => {
+          commit.inert = true;
+          status.textContent = 'Käsitellään…';
+          try {
+            const result = await api('/api/hour-commit', {
+              method: 'POST',
+              body: JSON.stringify({
+                id: current.id,
+                version: name === 'verify' ? receipt.version : current.version,
+                action: name,
+              }),
+            });
+            const item = Array.isArray(result)
+              ? result.find((r) => r.id === current.id && Number(r.version) === Number(current.version))
+              : result;
+            if (item)
+              hourReceipts = [
+                ...hourReceipts.filter(
+                  (r) => !(r.id === item.id && Number(r.version) === Number(item.version)),
+                ),
+                item,
+              ];
+            status.textContent = item
+              ? item.status + ' · ' + (item.message || '')
+              : 'Kuittausta ei saatu.';
+            if (commit.isConnected) render();
+          } catch (error) {
+            status.textContent = 'Tarkista tila avaamalla kirjaus uudelleen. ' + error.message;
+          } finally {
+            commit.inert = false;
+          }
+        };
+        if (!['pending', 'confirmed'].includes(receipt?.status))
+          commit.append(button('Esikatsele', 'button secondary', () => action('preview')));
+        if (receipt?.status === 'ready')
+          commit.append(button('Kirjaa Odoohon', 'button primary', () => action('commit')));
+        if (receipt?.status === 'pending')
+          commit.append(
+            button('Tarkista epäselvä kirjaus', 'button secondary', () => action('verify')),
+          );
+        commit.append(status);
+        card.append(commit);
+      }
       if (
         current.refs?.length ||
         current.id ||
@@ -527,7 +623,7 @@
       input('contact', 'Yhteyshenkilö');
       input('project', 'Projekti');
       input('task', 'Tehtävä');
-      input('body', 'Tulos tai havainto', 'textarea');
+      input('body', current.kind === 'hours' ? 'Työkuvaus Odoohon' : 'Tulos tai havainto', 'textarea');
       input('next', 'Seuraava teko');
       input('doneWhen', 'Valmistumisehto');
       const more = el('details', 'workspace-more');
@@ -535,14 +631,16 @@
       const moreGrid = el('div', 'workspace-form-grid');
       more.append(moreGrid);
       more.open = current.kind === 'hours' || !!current.match;
-      for (const field of ['minutes', 'match', 'reason', 'target']) {
+      for (const field of ['minutes', 'projectId', 'taskId', 'match', 'reason', 'target']) {
         const wrap = el('label', 'workspace-field');
         wrap.append(
           el(
             'span',
             'field-label',
             {
-              minutes: 'Minuutit',
+              minutes: 'Toteutuneet minuutit',
+              projectId: 'Odoo-projektin tunniste',
+              taskId: 'Odoo-tehtävän tunniste (valinnainen)',
               match: 'Täsmäytys',
               reason: 'Peruste',
               target: 'Kohde',
@@ -557,6 +655,7 @@
         } else {
           i = el(field === 'reason' ? 'textarea' : 'input', 'line-input');
           if (field !== 'reason') i.type = 'text';
+          if (field === 'projectId' || field === 'taskId') i.placeholder = 'Odoon numero';
           if (field === 'minutes') {
             i.type = 'number';
             i.min = '0';
@@ -597,6 +696,9 @@
           current[i.dataset.field] =
             i.dataset.field === 'minutes' ? Math.max(0, Number.parseInt(i.value, 10) || 0) : i.value;
         }
+        current.refs = odooRefsWithIds(current.refs || [], current.projectId, current.taskId);
+        delete current.projectId;
+        delete current.taskId;
       }
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -651,6 +753,12 @@
       } catch (error) {
         notice(`Lähteitä ei voitu ladata: ${error.message}`, true);
       }
+      try {
+        const result = await api('/api/hour-commit');
+        hourReceipts = Array.isArray(result) ? result : [];
+      } catch (error) {
+        notice(`Odoo-kuitteja ei voitu ladata: ${error.message}`, true);
+      }
 
       return allRows();
     }
@@ -691,6 +799,8 @@
       labels,
       isExternalSource,
       derivativeFrom,
+      odooIdsFromRefs,
+      odooRefsWithIds,
       createWorkspace,
     };
   }
