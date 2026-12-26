@@ -37,7 +37,19 @@ export function createDay(db) {
       if (!/^\d{4}-\d\d-\d\d$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)) || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date)
         return fail(400, 'invalid date');
       const row = rows('SELECT data FROM local_cache WHERE key=?', [`calendar:${date}`])[0];
-      return ok(enrich(row ? JSON.parse(row.data) : { date, verifiedAt: '', events: [] }));
+      const result = enrich(row ? JSON.parse(row.data) : { date, verifiedAt: '', events: [] });
+      const meta = rows("SELECT key,data FROM local_cache WHERE key IN ('holiday-source','holiday-warning')");
+      for (const {key,data} of meta) {
+        if (key === 'holiday-warning') result.holidayWarning = JSON.parse(data);
+        else {
+          const source = JSON.parse(data);
+          if (date >= source.from && date < source.to) {
+            const dates = rows("SELECT day FROM holidays WHERE substr(day,1,4)=? ORDER BY day", [date.slice(0,4)]);
+            result.holidays = {verifiedAt:source.verifiedAt,days:dates.map(r=>r.day)};
+          }
+        }
+      }
+      return ok(result);
     }
     if (method === 'GET' && url.pathname === '/api/workspace/calendar') {
       const cached = rows("SELECT data FROM local_cache WHERE key LIKE 'calendar:%' ORDER BY key").map(row => JSON.parse(row.data));

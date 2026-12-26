@@ -260,11 +260,44 @@ test("Meeting and correction drafts survive reopening the local store independen
   } finally { close(); }
 });
 
-test("fresh profile skips an absence ending on Epiphany and movable holidays", () => {
-  const {api,close}=storeFixture();
+test("holiday calendars replace covered dates atomically and remain available offline", () => {
+  const {db,api,close}=storeFixture();
   try {
-    api('/local/cache/nonworking',{method:'POST',body:JSON.stringify({'2027-01-05':true})});
-    for (const [from,to] of [['2027-01-05','2027-01-07'],['2027-03-26','2027-03-30'],['2027-06-25','2027-06-28']])
-      assert.equal(api('/api/workday?date='+from).body.date,to);
+    const post = (value) => api("/local/holidays", { method: "POST", body: JSON.stringify(value) });
+    const first = {
+      days: ["2027-01-06", "2027-03-26", "2027-06-25"],
+      calendarId: "fi-public", verifiedAt: "2026-12-25T10:00:00Z",
+      from: "2027-01-01", to: "2027-07-01",
+    };
+    assert.equal(post(first).status, 200);
+    assert.deepEqual(api("/local/holidays").body.days, first.days);
+    assert.deepEqual(api("/local/holidays").body.source, {
+      calendarId: first.calendarId, verifiedAt: first.verifiedAt, from: first.from, to: first.to,
+    });
+    assert.equal(api("/api/workday?date=2027-01-06").body.date, "2027-01-07");
+    assert.equal(api("/api/workday?date=2027-03-26").body.date, "2027-03-29");
+
+    const replacement = { ...first, days: ["2027-02-01"], verifiedAt: "2026-12-26T10:00:00Z" };
+    assert.equal(post(replacement).status, 200);
+    assert.deepEqual(api("/local/holidays").body.days, ["2027-02-01"]);
+    assert.equal(api("/api/workday?date=2027-01-06").body.date, "2027-01-06");
+    assert.equal(api("/api/workday?date=2027-02-01").body.date, "2027-02-02");
+
+    const before = api("/local/holidays").body;
+    db.exec("CREATE TRIGGER reject_holiday BEFORE INSERT ON holidays BEGIN SELECT RAISE(ABORT,'write failure'); END");
+    assert.equal(post(first).status,500);
+    assert.deepEqual(api("/local/holidays").body,before);
+    db.exec("DROP TRIGGER reject_holiday");
+    for (const invalid of [
+      { ...replacement, days: ["2027-07-01"] },
+      { ...replacement, from: "2027-02-02", to: "2027-02-02" },
+      { ...replacement, verifiedAt: "not a timestamp" },
+      { ...replacement, days: ["2027-02-01", "2027-02-01"] },
+    ]) assert.equal(post(invalid).status, 400);
+    assert.deepEqual(api("/local/holidays").body, before);
+
+    const reopened = createStore(db);
+    assert.deepEqual(reopened("/local/holidays").body, before);
+    assert.equal(reopened("/api/workday?date=2027-02-01").body.date, "2027-02-02");
   } finally { close(); }
 });

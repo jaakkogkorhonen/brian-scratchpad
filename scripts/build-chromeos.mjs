@@ -78,6 +78,9 @@ await writeFile(join(output, 'icon-maskable-512.png'), makeIcon(512, true));
 const htmlPath = join(output, 'index.html');
 let html = await readFile(htmlPath, 'utf8');
 const google = process.env.SCRATCHPAD_GOOGLE_WEB_CLIENT_ID || '';
+const holidays = process.env.SCRATCHPAD_HOLIDAY_CALENDAR || 'en-gb.finnish#holiday@group.v.calendar.google.com';
+if (!/^en(?:-[a-z]{2})?\.[a-z0-9._-]+#holiday@group\.v\.calendar\.google\.com$/i.test(holidays))
+  throw Error('Expected an English-language Google holiday calendar ID');
 const archive = process.env.SCRATCHPAD_GITEA_REPO || '';
 const relay = process.env.SCRATCHPAD_GITEA_RELAY === '1';
 const bridge = process.env.SCRATCHPAD_CHROMEOS_BRIDGE === '1';
@@ -89,7 +92,7 @@ if (archive) {
       !/^\/[\w.-]+\/scratchpad-drive$/.test(url.pathname)) throw Error('Expected https://host/owner/scratchpad-drive');
   host = relay ? '' : url.origin;
 }
-await writeFile(join(output,'web-config.js'),'window.scratchpadWebConfig=Object.freeze('+JSON.stringify({google,archive,bridge,relay})+');');
+await writeFile(join(output,'web-config.js'),'window.scratchpadWebConfig=Object.freeze('+JSON.stringify({google,archive,bridge,relay,holidays})+');');
 const policy = "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://docs.googleapis.com https://drive.googleapis.com https://calendar.googleapis.com " + host + "; frame-src https://accounts.google.com; form-action 'self'";
 if (!html.includes('http-equiv="Content-Security-Policy"')) {
   html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${policy}">`);

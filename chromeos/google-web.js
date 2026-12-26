@@ -13,6 +13,7 @@
   const asText = (value) => String(value ?? "");
   const q = (value) => encodeURIComponent(value);
   const fileFields = "id,name,mimeType,version,modifiedTime,webViewLink,headRevisionId";
+  const DEFAULT_HOLIDAY_CALENDAR = "en-gb.finnish#holiday@group.v.calendar.google.com";
 
   function createGoogleWeb({ read, put, config = {} } = {}) {
     if (typeof read !== "function" || typeof put !== "function") throw new TypeError("Google web adapter needs read and put callbacks.");
@@ -159,6 +160,28 @@
       }
       return { date, verifiedAt: new Date().toISOString(), events, nonworking, account: await identity() };
     }
+    async function holidays(date, calendarId = DEFAULT_HOLIDAY_CALENDAR) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) throw fail(400, "Kalenteripäivä puuttuu tai on virheellinen.");
+      if (typeof calendarId !== "string" || !calendarId.trim()) throw fail(400, "Pyhäpäiväkalenterin tunniste puuttuu.");
+      await assertIdentity();
+      const year = Number(date.slice(0, 4));
+      const from = `${String(year - 1).padStart(4, "0")}-01-01`;
+      const to = `${String(year + 2).padStart(4, "0")}-01-01`;
+      const params = new URLSearchParams({ timeMin: `${from}T00:00:00Z`, timeMax: `${to}T00:00:00Z`, singleEvents: "true", orderBy: "startTime", maxResults: "2500", fields: "items(description,start,end,status),nextPageToken" });
+      const days = new Set();
+      let pageToken = "";
+      do {
+        if (pageToken) params.set("pageToken", pageToken); else params.delete("pageToken");
+        const data = await googleFetch(`${API}/calendar/v3/calendars/${q(calendarId)}/events?${params}`);
+        for (const event of data.items || []) {
+          if (event.status === "cancelled" || !event.start?.date || !event.end?.date || String(event.description || "").trim().toLowerCase() !== "public holiday") continue;
+          for (let day = event.start.date, count = 0; day < event.end.date && day < to && count < 370; day = addDays(day, 1), count++) if (day >= from) days.add(day);
+        }
+        pageToken = data.nextPageToken || "";
+      } while (pageToken);
+      if (!days.size) throw fail(502, "Google Kalenterista ei löytynyt yhtään virallista pyhäpäivää. Aiemmat tiedot säilyvät.");
+      return { days: [...days].sort(), calendarId, verifiedAt: new Date().toISOString(), from, to };
+    }
     async function list(input = {}) {
       const account = await assertIdentity(input.account);
       const params = new URLSearchParams({ q: "trashed = false", pageSize: "1000", orderBy: "folder,name", fields: `nextPageToken,files(${fileFields})` });
@@ -246,8 +269,8 @@
       receipt.version = nextFile.version;
       return { file: { ...nextFile, savedVersion: String(nextFile.version || "") }, text: readback, draft: null, baseVersion: "", revision: Number(input.revision || 0) + 1, docsRevision: verifiedRevision, account, versions: [], receipt };
     }
-    return { connect, disconnect, calendar, list, download, publish, identity };
+    return { connect, disconnect, calendar, holidays, list, download, publish, identity };
   }
   if (typeof window !== "undefined") window.createGoogleWeb = createGoogleWeb;
-  if (typeof module !== "undefined") module.exports = { createGoogleWeb, SCOPES };
+  if (typeof module !== "undefined") module.exports = { createGoogleWeb, SCOPES, DEFAULT_HOLIDAY_CALENDAR };
 })();

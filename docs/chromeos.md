@@ -10,6 +10,12 @@
 4. Valitse **Tuntikirjaukset** ja kuukausi. Selain käyttää työtilan omia luonnoksia. **Päivitä projektit ja tehtävät** lukee odoo_testin luettelon uudelleen. **Täsmäytä paikallisesti** toimii myös ilman yhteyttä. Työn tarkoitus ja laskutettavuus ovat eri tietoja. Projekti voi täsmätä ilman tehtävää. Tunnit säilyvät luonnoksina.
 5. Avaa **Oma Drive**, valitse dokumentti ja **Avaa paikallinen sisältö**. **Hae tiedosto Giteaan** näyttää kohteen ennen arkistointia. Tarkista Gitean tallennusviesti ja Google Docsin viimeisin julkaisukuittaus erikseen. Pelkkä arkistointi ei julkaise muutosta Driveen.
 
+### Pyhäpäivät aamudailyssa
+
+Valitse **Päivitä kalenteri**. Scratchpad hakee pääkalenterin tapaamiset ja erikseen Googlen **Holidays in Finland** -kalenterin viralliset pyhäpäivät. Kalenteria ei tarvitse valita näkyviin Googlen käyttöliittymässä. Avaa **Pyhäpäivät** nähdäksesi vuoden päivämäärät ja tarkistusajan. Ennen ensimmäistä hakua sovellus kertoo, että pyhäpäivät puuttuvat.
+
+Chrome-kokeessa vuoden 2027 luettelossa oli 13 päivää. Päivitys siirsi oletuspäivän loppiaisesta torstaille 7.1.2027. Kun paikallinen palvelin oli pysäytetty ja sivu ladattu uudelleen, seuraava työpäivä 25.3. jälkeen oli 30.3. ja 30.12. jälkeen 31.12. Uudenvuodenaatto on Googlen luettelossa merkkipäivä.
+
 ### Käynnistä selainversio ilman Macia
 
 Rakenna tyhjään hakemistoon Node.js:llä. Testissä käytettiin versiota 26. Käynnistys ei lue kotihakemiston asetuksia eikä tarvitse Git-ohjelmaa, Go-palvelinta, Pythonia tai Codexia. Käytä omaa Google Cloudin **Web application** -asiakasta ja lisää sen sallittuihin JavaScript-alkuperiin sivuston tarkka osoite. Alla olevat muuttujat sisältävät vain julkisia asetuksia.

@@ -1,4 +1,3 @@
-import { finnishDayOff } from "./holidays.js";
 import { createDay } from "./day.js";
 export const workspaceSchema = `CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
 CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
@@ -105,7 +104,7 @@ export function createStore(db) {
     const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
     return (
       weekday !== 0 &&
-      weekday !== 6 && !finnishDayOff(day) &&
+      weekday !== 6 &&
       !rows("SELECT day FROM holidays WHERE day=?", [day]).length &&
       !rows("SELECT 1 FROM local_cache, json_each(local_cache.data) d WHERE local_cache.key='nonworking' AND d.key=? AND d.value=1", [day]).length
     );
@@ -368,6 +367,37 @@ export function createStore(db) {
         return ok(value);
       }
       return fail(405,"Tuntematon toiminto.");
+    }
+    if (path === "/local/holidays") {
+      if (method === "GET") {
+        const source = rows("SELECT data FROM local_cache WHERE key='holiday-source'")[0];
+        return ok({
+          days: rows("SELECT day FROM holidays ORDER BY day").map((row) => row.day),
+          source: source ? JSON.parse(source.data) : null,
+        });
+      }
+      if (method !== "POST") return fail(405, "Tuntematon toiminto.");
+      let payload;
+      try { payload = JSON.parse(body || "{}"); } catch { return fail(400, "invalid holidays"); }
+      const timestamp = (value) => typeof value === "string" &&
+        /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) &&
+        !Number.isNaN(Date.parse(value));
+      if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+          !Array.isArray(payload.days) || typeof payload.calendarId !== "string" || !payload.calendarId.trim() ||
+          !timestamp(payload.verifiedAt) || !validDate(payload.from) || !validDate(payload.to) || payload.from >= payload.to ||
+          payload.days.some((date) => !validDate(date) || date < payload.from || date >= payload.to) ||
+          new Set(payload.days).size !== payload.days.length) return fail(400, "invalid holidays");
+      const source = { calendarId: payload.calendarId, verifiedAt: payload.verifiedAt, from: payload.from, to: payload.to };
+      try {
+        transaction(() => {
+          run("DELETE FROM holidays WHERE day>=? AND day<?", [payload.from, payload.to]);
+          for (const date of payload.days) run("INSERT INTO holidays(day) VALUES(?)", [date]);
+          run("INSERT INTO local_cache(key,data) VALUES('holiday-source',?) ON CONFLICT(key) DO UPDATE SET data=excluded.data", [json(source)]);
+        });
+      } catch {
+        return fail(500, "holiday update failed");
+      }
+      return ok({ days: [...payload.days].sort(), source });
     }
     const dayResult = day(path, options);
     if (dayResult !== undefined) return dayResult;

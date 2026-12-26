@@ -46,7 +46,8 @@
     header.append(titleBlock, controls);
     const errorBox = node('div', 'calendar-error'); errorBox.hidden = true;
     const body = node('div', 'calendar-events');
-    section.append(header, errorBox, body);
+    const holidayInfo = node('div','calendar-caption');
+    section.append(header, errorBox, holidayInfo, body);
     container.append(section);
 
     let latestData = null;
@@ -76,6 +77,18 @@
     const renderData = (data, origin = 'cache', failure = '') => {
       if (data && (Array.isArray(data.events) || data.verifiedAt)) latestData = data;
       const shown = latestData || data || {};
+      holidayInfo.replaceChildren();
+      if (window.scratchpadWebConfig?.bridge === false) {
+        if (shown.holidayWarning) holidayInfo.append(node('p','calendar-error',shown.holidayWarning));
+        const source = shown.holidays;
+        if (source) {
+          const details = node('details');
+          const label = source.days.includes(selectedDate) ? 'Valittu päivä on pyhäpäivä. ' : '';
+          details.append(node('summary','',label+'Pyhäpäivät '+selectedDate.slice(0,4)+' · Google Kalenteri · '+formatVerified(source.verifiedAt)));
+          details.append(node('p','',source.days.map(day=>formatTime(day,true)).join(' · ')));
+          holidayInfo.append(details);
+        } else holidayInfo.append(node('p','','Vuoden pyhäpäiviä ei ole haettu. Valitse Päivitä kalenteri.'));
+      }
       ctx.onCalendar?.(shown);
       renderStatus(shown, origin, failure);
       body.replaceChildren();
@@ -181,7 +194,7 @@
             const today = new Intl.DateTimeFormat('sv-SE').format(new Date());
             const next = await ctx.api('/api/workday?date='+today);
             if (next.date!==selectedDate && ctx.canSwitch() && current===generation) {
-              await ctx.api('/api/calendar/refresh?date='+next.date, {method:'POST',body:'{}'});
+              await ctx.api('/api/calendar/refresh?date='+next.date, {method:'POST',body:'{}',followUp:true});
               if (ctx.canSwitch() && current===generation) ctx.changeDate('');
             }
           }

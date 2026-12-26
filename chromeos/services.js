@@ -141,5 +141,5 @@
       }
     });
   }
-  window.scratchpadWeb={setup,remote,hourCommit};
+  window.scratchpadWeb={setup,remote,hourCommit,holidays:date=>google.holidays(date,config.holidays)};
 })();

@@ -67,6 +67,16 @@
       await put(key,result);
       const days=web ? {...await local('/local/cache/nonworking'),[date]:false,...result.nonworking} : await remote('/api/chromeos/nonworking');
       await put("nonworking",days);
+      if(web && !options.followUp){
+        try {
+          const holidays=await web.holidays(date);
+          await local('/local/holidays',{method:'POST',body:JSON.stringify(holidays)});
+          await put('holiday-warning',null);
+        } catch(error) {
+          // A separate calendar may be unavailable even if the primary calendar worked.
+          await put('holiday-warning','Pyhäpäivien päivitys ei onnistunut. '+error.message);
+        }
+      }
       return local('/api/calendar?date='+date);
     }
     return local(path,options);

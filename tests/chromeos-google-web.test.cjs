@@ -51,6 +51,54 @@ test("calendar reads direct Calendar API and returns day and absence map", async
   assert.equal(query.get("timeMin"), "2027-01-04T22:00:00.000Z");
 });
 
+test("holiday lookup returns public all-day holiday dates across the three-year window and paginates", async () => {
+  let page = 0;
+  const h = environment([idRoute, {
+    match: (url) => url.includes("/calendar/v3/calendars/") && url.includes("/events?"),
+    respond: (url) => {
+      const parsed = new URL(url);
+      assert.equal(decodeURIComponent(parsed.pathname.split("/calendars/")[1].split("/events")[0]), "en-gb.finnish#holiday@group.v.calendar.google.com");
+      assert.equal(parsed.searchParams.get("timeMin"), "2026-01-01T00:00:00Z");
+      assert.equal(parsed.searchParams.get("timeMax"), "2029-01-01T00:00:00Z");
+      if (page++ === 0) return { body: { items: [
+        { summary: "New Year's Day", description: "Public holiday", start: { date: "2027-01-01" }, end: { date: "2027-01-02" } },
+        { summary: "Observance", description: "Observance", start: { date: "2027-02-05" }, end: { date: "2027-02-06" } },
+        { summary: "Timed", description: "Public holiday", start: { dateTime: "2027-05-01T09:00:00Z" }, end: { dateTime: "2027-05-01T10:00:00Z" } },
+      ], nextPageToken: "next" } };
+      assert.equal(parsed.searchParams.get("pageToken"), "next");
+      return { body: { items: [
+        { summary: "Easter", description: "Public holiday", start: { date: "2027-03-26" }, end: { date: "2027-03-29" } },
+        { summary: "Canceled", description: "Public holiday", status: "cancelled", start: { date: "2027-04-01" }, end: { date: "2027-04-02" } },
+      ] } };
+    },
+  }]);
+  const result = await h.api.holidays("2027-06-01");
+  assert.deepEqual(result.days, ["2027-01-01", "2027-03-26", "2027-03-27", "2027-03-28"]);
+  assert.equal(result.calendarId, "en-gb.finnish#holiday@group.v.calendar.google.com");
+  assert.equal(result.from, "2026-01-01");
+  assert.equal(result.to, "2029-01-01");
+  assert.ok(Number.isFinite(Date.parse(result.verifiedAt)));
+  assert.equal(page, 2);
+});
+
+test("holiday lookup accepts a supplied calendar ID and rejects invalid dates", async () => {
+  const h = environment([idRoute, { match: (url) => url.includes("/calendar/v3/calendars/custom%40group.calendar.google.com/events?"), respond: () => ({ body: { items: [
+    {description:"Public holiday",start:{date:"2028-01-01"},end:{date:"2028-01-02"}}
+  ] } }) }]);
+  const result = await h.api.holidays("2028-01-02", "custom@group.calendar.google.com");
+  assert.equal(result.calendarId, "custom@group.calendar.google.com");
+  assert.equal(result.from, "2027-01-01");
+  assert.equal(result.to, "2030-01-01");
+  await assert.rejects(h.api.holidays("2027-02-30"), { status: 400 });
+});
+
+test("unrecognised holiday labels cannot replace a verified three-year calendar", async () => {
+  const h = environment([idRoute, {match: url => url.includes("/calendar/v3/"), respond: () => ({body:{items:[
+    {description:"Observance",start:{date:"2027-12-31"},end:{date:"2028-01-01"}}
+  ]}})}]);
+  await assert.rejects(h.api.holidays("2027-01-06"), {status:502});
+});
+
 test("Docs publication checks source version and revision before write, then reads exact text back", async () => {
   let currentText = "Before\n";
   let version = "7";
