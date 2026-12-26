@@ -56,3 +56,31 @@ test('lost response leaves a durable receipt and retry only verifies',async()=>{
   await assert.rejects(send('preview'));
   assert.deepEqual(actions,['preview','commit','verify']);
 });
+
+test('only catalog reads retry a 502 once, preserving the page and session', async () => {
+  const calls = [];
+  let status = 502;
+  const fetch = async (url, opts) => {
+    const rpc = JSON.parse(opts.body);
+    calls.push({rpc, headers:opts.headers});
+    return new Response('{}', {status: calls.length === 2 ? 200 : status});
+  };
+  // Exercise the private transport without opening OAuth or contacting Odoo.
+  const window = {addEventListener() {}};
+  const instrumented = source.replace('let requestId = 0;', 'let requestId = 0; token="test"; expiresAt=Infinity; mcpSession="session"; window.rpc=mcp;');
+  vm.runInNewContext(instrumented, {window, fetch, URL, location:{href:'https://example.org/'}, setTimeout:fn=>fn()});
+  window.createOdooWeb({read:async()=>null, put:async()=>{}});
+  const request = name => window.rpc('tools/call', {name, arguments:{offset:50}});
+  await request('odoo_search_tasks');
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0].rpc.params, calls[1].rpc.params);
+  assert.notEqual(calls[0].rpc.id, calls[1].rpc.id);
+  assert.equal(calls[1].headers['Mcp-Session-Id'], 'session');
+  await assert.rejects(request('odoo_search_projects'), /502/);
+  assert.equal(calls.length, 4);
+  await assert.rejects(request('odoo_create_timesheet'), /502/);
+  assert.equal(calls.length, 5);
+  status = 403;
+  await assert.rejects(request('odoo_get_my_profile'), /403/);
+  assert.equal(calls.length, 6);
+});

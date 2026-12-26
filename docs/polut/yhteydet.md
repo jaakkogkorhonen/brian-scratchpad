@@ -55,3 +55,7 @@ Ensiasennuksessa tarvitaan [kalenteriapuri ja Google-asiakastiedosto](../google-
 3. Valitse työpäivä ja **Täsmäytä paikallisesti**. Voit tarkistaa päivän Odoo-rivit erikseen valitsemalla **Näytä Odoon testiin kirjatut tunnit**. Kaikki nämä toiminnot jättävät [tunnit luonnoksiksi](tuntikirjaukset.md).
 
 Jos Google näyttää virheen `403 org_internal`, avaa Muistilehtiö työtilin Chrome-profiilissa. Jos kirjautuminen on jo käynnissä, odota sen päättymistä ja käynnistä uusi kirjautuminen. Jos portti 18766 on käytössä, vapauta se kirjautumisen ajaksi. Odoo-haut toimivat myös sen jälkeen, kun muu palvelu on palannut porttiin.
+
+### Odoon tilapäinen yhteysvirhe
+
+Jos yhdyskäytävä palauttaa HTTP 502 -virheen profiilin, käyttöoikeuksien, projektien tai tehtävien haussa, selain yrittää samaa lukua kerran uudelleen lyhyen viiveen jälkeen. Jos haku epäonnistuu edelleen, aiempi paikallinen luettelo säilyy. Valitse silloin **Päivitä projektit ja tehtävät** uudelleen. Tuntien lähettämistä ei toisteta automaattisesti.

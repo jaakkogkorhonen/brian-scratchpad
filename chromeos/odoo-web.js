@@ -2,6 +2,7 @@
   "use strict";
   const DEFAULT_ENDPOINT = "https://gateway.test.gcp.gapps.fi/servers/odoo";
   const DEFAULT_ISSUER = "https://gateway.test.gcp.gapps.fi";
+  const retryableReads = new Set(["odoo_get_my_profile", "odoo_get_capabilities", "odoo_search_projects", "odoo_search_tasks"]);
   const PAGE_SIZE = 50;
   const fail = (message, cause) => Object.assign(new Error(message), { cause });
 
@@ -85,7 +86,7 @@
       identity=nextIdentity;
       return { connected: true, identity };
     }
-    async function mcp(method, params = {}) {
+    async function mcp(method, params = {}, retried = false) {
       if (!token || Date.now() >= expiresAt) throw fail("Yhdistä Odoohon uudelleen.");
       const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
       if (mcpSession) headers["Mcp-Session-Id"] = mcpSession;
@@ -94,6 +95,14 @@
       const response = relay
         ? await fetch("/relay/odoo/mcp", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(mcpSession ? { "Mcp-Session-Id": mcpSession } : {}) }, cache: "no-store", redirect:"error", body: JSON.stringify(envelope) })
         : await fetch(endpoint, { method: "POST", headers, cache: "no-store", redirect: "error", body: JSON.stringify(envelope) });
+      // A gateway can fail after forwarding the request. Never replay a write.
+      if (response.status === 502 && !retried && method === "tools/call" && retryableReads.has(params.name)) {
+        const session = mcpSession;
+        await response.body?.cancel().catch(() => {});
+        await new Promise(resolve => setTimeout(resolve, 350 + Math.random() * 300));
+        if (headers.Authorization !== `Bearer ${token}` || session !== mcpSession) throw fail("Odoo-yhteys vaihtui. Päivitä luettelo uudelleen.");
+        return mcp(method, params, true);
+      }
       if(response.status===401)disconnect();
       if (!response.ok) throw fail(`Odoo-pyyntö epäonnistui (${response.status}).`);
       mcpSession = response.headers.get("mcp-session-id") || mcpSession;
