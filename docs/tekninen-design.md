@@ -15,7 +15,9 @@ flowchart LR
   R --> T[Yksityinen Gitea]
 ```
 
-`scripts/build-web.mjs` yhdistää näkymät hakemistosta `web/` ja selaimen sovittimet hakemistosta `chromeos/`. Hakemiston nimi on historiallinen. Sama resurssiluettelo, manifestin tunniste `./`, palvelutyöntekijä ja tietokannan sijainti säilyvät. Vanhat koonti- ja palvelukomennot kutsuvat samoja moduuleja. Käyttöjärjestelmää ei valita selaimen tunnisteesta. Työtilan käynnistys tarkistaa suojatun yhteyden, Web Locksin ja OPFS:n. Ikkunoiden välinen linkin ohjaus on valinnainen.
+`scripts/build-web.mjs` yhdistää näkymät hakemistosta `web/` ja selaimen sovittimet hakemistosta `chromeos/`. Hakemiston nimi on historiallinen. Sama resurssiluettelo, manifestin tunniste `./`, palvelutyöntekijä ja tietokannan sijainti säilyvät. Vanhat koonti- ja palvelukomennot kutsuvat samoja moduuleja. Käyttöjärjestelmää ei valita selaimen tunnisteesta. Työtilan käynnistys tarkistaa suojatun yhteyden, Web Locksin ja OPFS:n. Yksi omistava tietokantatyöntekijä käyttää OPFS-kantaa. Kaikki välilehdet voivat avautua, ja BroadcastChannel välittää niiden tietokantapyynnöt työntekijälle sekä palauttaa tulokset pyytävään välilehteen. Käyttöliittymän tila ei päivity automaattisesti muista välilehdistä.
+
+**Työtila → Avaa uusi välilehti** avaa rinnakkaisen näkymän. **Siirry avoimeen työtilaan** vaihtaa näiden välilehtien välillä. Jos Chrome estää vaihtamisen erikseen avattuun välilehteen, sen otsikkoon tulee merkki ● Työtila. Linkit avautuvat välilehdessä, josta käyttäjä ne avasi. Tietueiden versiotarkistus torjuu vanhaan versioon perustuvat kirjoitukset ristiriitana, joten vanha muokkaus ei peitä uudempaa tallennusta.
 
 Palvelutyöntekijä säilyttää sovellustiedostot. Työaineisto säilyy erikseen SQLite-kannassa. Laitteen, Chrome-profiilin tai alkuperän vaihto edellyttää [työtilan siirtoa](polut/tyotilan-palautus.md). Natiivikannan ja selainvarmistuksen välistä muunnosta ei oleteta. Sovelluksen päivitys ei käynnistä lähdehakua. [Yhteydet](polut/yhteydet.md) avataan tarvittaessa. Gitean suora yhteys on myös mahdollinen, kun palvelun selainasetukset sallivat sen.
 
@@ -456,7 +458,7 @@ Kaatumiskoe kattaa keskeytetyn tapahtuman ja saman version rinnakkaisen tallennu
 
 Tapaaminen ja asiakastiedon tarkistus käyttävät samoja lomakkeita Macissa ja PWA:ssa. SQLite tallentaa erilliset luonnokset avaimilla `meeting` ja `correction`. Kirjaukset yhdistää vanhat omat kirjaukset, selaimeen jo haetut kalenteritapahtumat, tuntirunkojen luonnokset ja paikalliset työtilarivit yhteen hakuun. Vanhan kirjauksen otsikosta avataan sen alkuperäinen editori; paluu palauttaa Kirjausten hakutilan. Lähde avataan lukutilassa. Johdannainen viittaa siihen tunnisteella ja versiolla. Tapaamisesta johdettavan tuntirivin työkuvaus saa vain jaettavan tekstin. Ilman jaettavaa tekstiä kuvaus jää tyhjäksi. Sama rajaus koskee HubSpot-, asiakirja- ja Gitea-luonnoksia.
 
-Web Lockin haltija käsittelee myös toisen välilehden Drive-linkit BroadcastChannelin kautta. Se odottaa luonnosjonon valmistumista ja jättää siirtymisen tekemättä, jos Drive-editorissa on tallentamattomia muutoksia. Ohjauksen kuittaus ei vahvista tiedoston hakua.
+Jokainen välilehti käsittelee itse avaamansa Drive- ja muistiinpanolinkit. BroadcastChannel reitittää vain tietokantapyynnöt ja niiden tulokset yhteiseen työntekijään. Ohjauksen kuittaus ei vahvista ulkoisen tiedoston hakua. Muu käyttöliittymän tila ei päivity välilehtien välillä reaaliajassa.
 
 Valinnaisen Mac-sovittimen sallittuihin reitteihin kuuluu POST /api/connections/odoo. Reitti vaatii istunnon ja X-Scratchpad-otsakkeen. Käyttöliittymä näyttää kirjautumisen vain paikallisessa osoitteessa, koska OAuth-paluuportti 18766 on käyttäjän laitteella. Google-työpöytäkirjautuminen, Mac-varmistuksen vienti ja tuntien lähetys pysyvät tämän reittijoukon ulkopuolella.
 

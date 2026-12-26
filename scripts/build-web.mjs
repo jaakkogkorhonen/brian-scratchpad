@@ -113,6 +113,7 @@ if (!html.includes('src="client.js"')) {
   if (!html.includes('src="update.js"')) html = html.replace(clientScript, '<script src="update.js" defer></script>\n  $1');
 }
 html = html.replace('<script src="client.js" defer>', '<script src="documents.js" defer></script>\n  <script src="hours.js" defer></script>\n  <script src="web-config.js" defer></script>\n  <script src="google-web.js" defer></script>\n  <script src="odoo-web.js" defer></script>\n  <script src="gitea-web.js" defer></script>\n  <script src="services.js" defer></script>\n  <script src="connections.js" defer></script>\n  <script src="client.js" defer>');
+html = html.replace('<script src="client.js" defer></script>', '$&\n  <script src="tabs.js" defer></script>');
 if (!html.includes('name="scratchpad-version"')) {
   html = html.replace('<meta name="viewport"', '<meta name="scratchpad-version" content="__BUILD_VERSION__">\n  <meta name="viewport"');
 }

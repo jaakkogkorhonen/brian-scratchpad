@@ -165,7 +165,6 @@
             group.append(list);
             person.append(group);
           };
-          if (!topics.length) person.append(node('p', 'calendar-no-topics', 'Ei kirjattuja avoimia aiheita tai lupauksia.'));
           addTopicGroup('Sovitut asiat ja lupaukset', promises, 'commitments');
           addTopicGroup('Avoimet aiheet', openTopics, 'open-topics');
           content.append(person);

@@ -63,3 +63,30 @@ test("database confirmation cannot remove an installing update or a working fall
   await emit("message","scratchpad-shell-current");
   assert.deepEqual(deleted, ["scratchpad-shell-old"]);
 });
+
+test('workspace switch excludes the current tab and authentication windows', async () => {
+  const handlers = {};
+  const scope = 'https://scratchpad.example.org/';
+  const source = {url:scope, id:'current'};
+  let focused = 0;
+  const peer = {url:scope+'#note/abc',id:'other',focus:async()=>{focused++}};
+  const windows = [source,{url:scope+'callback',id:'auth'}];
+  const self = {registration:{scope},clients:{matchAll:async()=>windows},
+    addEventListener:(type,fn)=>{handlers[type]=fn}};
+  const code = (await readFile(join(root,'chromeos/sw.js'),'utf8')).replace('__PRECACHE_URLS__','[]');
+  const {runInNewContext} = await import('node:vm');
+  runInNewContext(code,{self,URL});
+  async function ask(focus) {
+    let result, done;
+    handlers.message({source,data:{type:'SCRATCHPAD_OTHER_TAB',focus},
+      ports:[{postMessage:value=>{result=value}}],waitUntil:p=>{done=p}});
+    await done;
+    return result;
+  }
+  assert.equal(await ask(true),false);
+  windows.push(peer);
+  assert.equal(await ask(false),true);
+  assert.equal(focused,0);
+  assert.equal(await ask(true),true);
+  assert.equal(focused,1);
+});

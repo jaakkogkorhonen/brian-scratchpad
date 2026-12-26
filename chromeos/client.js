@@ -51,17 +51,19 @@
     };
   });
   window.addEventListener("appinstalled", () => { install.hidden = true; });
-  let channel;
-  try {
-    if ("BroadcastChannel" in window) channel = new BroadcastChannel("scratchpad-navigation-v1");
-  } catch { /* Cross-window navigation is optional. */ }
+  let dbChannel;
+  try { if ("BroadcastChannel" in window) dbChannel = new BroadcastChannel("scratchpad-database-v1"); } catch { /* Optional on older browsers. */ }
   const pending = new Map();
+  const remotePending = new Map();
+  const tabID = crypto.randomUUID();
+  let ownerWaiters = [];
   let worker,
     ready,
     blocked,
     next = 0,
     started = false,
     owner = false;
+  window.scratchTabOwner = () => owner;
   function showBlock(message) {
     shell.hidden = true;
     if (!blocked) {
@@ -77,30 +79,6 @@
     }
     blocked.querySelector("p").textContent = message;
   }
-  const driveID = () => /^#drive\/([a-zA-Z0-9_-]{1,256})$/.exec(location.hash)?.[1];
-  const noteID = () =>
-    /^#note\/([a-zA-Z0-9_-]{1,256})$/.exec(location.hash)?.[1];
-  function openNote(id) {
-    if (started && owner && id && typeof window.openLocalNote === "function")
-      return window.openLocalNote(id);
-  }
-  if (channel) channel.onmessage = async ({ data }) => {
-    if (data?.type === "open" && owner && started && !document.querySelector(".local-backup[open]")) {
-      if (data.id || data.drive) {
-        try { await window.workspaceDrafts.flushAll(); } catch { return; }
-        if (window.driveChangesPending?.(document.getElementById("view-drive"))) return;
-        if (data.drive ? !window.openLocalDrive?.(data.drive) : !(await openNote(data.id))) return;
-      }
-      channel?.postMessage({ type: "opened", nonce: data.nonce });
-    } else if (data?.type === "opened" && blocked && data.nonce === requestID) {
-      showBlock(dataMessage());
-    }
-  };
-  const requestID = crypto.randomUUID();
-  const dataMessage = () =>
-    driveID() ? "Dokumenttilinkki ohjattiin aiempaan ikkunaan." : noteID()
-      ? "Muistiinpano avattiin aiemmassa ikkunassa."
-      : "Työtila on jo auki. Jatka aiemmassa ikkunassa tai sulje se ja yritä uudelleen.";
   function startDB() {
     return new Promise((resolve, reject) => {
       const fail = () => {
@@ -136,23 +114,34 @@
       worker.onmessage = ({ data }) => {
         if (data.type === "failed") return fail();
         if (data.type === "locked") {
-          showBlock(
-            "Työtila on jo auki toisessa ikkunassa. Sulje se ennen uudelleenyritystä.",
-          );
-          channel?.postMessage({ type: "open", id: noteID(), drive: driveID(), nonce: requestID });
-          worker.terminate();
-          reject(Error("Työtila käytössä"));
+          if (!dbChannel) {
+            worker.terminate();
+            showBlock("Välilehtien yhteys ei ole käytettävissä. Jatka toisessa välilehdessä.");
+            reject(Error("BroadcastChannel"));
+            return;
+          }
+          state.textContent = "Yhdistetään avoimeen työtilaan…";
+          resolve();
           return;
         }
         if (data.type === "ready") {
           owner = true;
+          ownerWaiters.splice(0).forEach(dispatch => dispatch());
+          dbChannel?.postMessage({ type: "owner-ready" });
           state.textContent = "Paikallinen työtila käytössä";
           resolve();
+          return;
+        }
+        const remote = remotePending.get(data.id);
+        if (remote) {
+          remotePending.delete(data.id);
+          dbChannel?.postMessage({ type: "rpc-result", tab: remote.tab, id: remote.id, status: data.status, body: data.body });
           return;
         }
         const task = pending.get(data.id);
         if (!task) return;
         pending.delete(data.id);
+        clearTimeout(task.timer);
         if (data.status >= 200 && data.status < 300) task.resolve(data.body);
         else
           task.reject(
@@ -168,6 +157,25 @@
       };
     });
   }
+  if (dbChannel) dbChannel.onmessage = ({ data }) => {
+    if (data?.type === "owner-ready") {
+      ownerWaiters.splice(0).forEach(resolve => resolve());
+      if (!owner) state.textContent = "Yhdistetty toisen ikkunan paikalliseen työtilaan";
+    } else if (data?.type === "hello" && owner) {
+      dbChannel?.postMessage({ type: "owner-ready" });
+    } else if (data?.type === "rpc" && owner && worker) {
+      const id = `remote:${data.tab}:${data.id}`;
+      remotePending.set(id, { tab: data.tab, id: data.id });
+      worker.postMessage({ id, path: data.path, options: data.options || {} });
+    } else if (data?.type === "rpc-result" && data.tab === tabID) {
+      const task = pending.get(data.id);
+      if (!task) return;
+      pending.delete(data.id);
+      clearTimeout(task.timer);
+      if (data.status >= 200 && data.status < 300) task.resolve(data.body);
+      else task.reject(Object.assign(Error(data.body?.message || "Paikallinen toiminto epäonnistui."), { status: data.status, data: data.body }));
+    }
+  };
   async function checkStorage(ask) {
     try {
       const persistent =
@@ -189,7 +197,6 @@
   window.scratchpadLocal = {
     async api(path, options = {}) {
       await ready;
-      if (!owner) throw Error("Avaa paikallinen työtila uudelleen.");
       if (
         !asked &&
         options.method === "POST" &&
@@ -199,18 +206,32 @@
         void checkStorage(true);
       }
       return new Promise((resolve, reject) => {
-        const id = ++next;
-        pending.set(id, { resolve, reject });
-        worker.postMessage({
-          id,
-          path,
-          options: { method: options.method, body: options.body },
-        });
+        const id = `${tabID}:${++next}`;
+        const request = { method: options.method, body: options.body };
+        if (owner && worker) {
+          pending.set(id, { resolve, reject });
+          worker.postMessage({ id, path, options: request });
+          return;
+        }
+        if (!dbChannel) return reject(Error("Toisen välilehden tietokantaan ei saada yhteyttä."));
+        // Only requests not yet sent may move to a newly elected owner.
+        const dispatch = () => {
+          if (!pending.has(id)) return;
+          if (owner) worker.postMessage({id, path, options:request});
+          else dbChannel.postMessage({type:"rpc", tab:tabID, id, path, options:request});
+        };
+        const timer = setTimeout(() => {
+          ownerWaiters = ownerWaiters.filter(fn => fn !== dispatch);
+          pending.delete(id);
+          reject(Error("Yhteys työtilaan katkesi. Tarkista tallennus ennen uutta yritystä."));
+        }, 15000);
+        pending.set(id, {resolve, reject, timer});
+        ownerWaiters.push(dispatch);
+        dbChannel.postMessage({type:"hello"});
       });
     },
     started() {
       started = true;
-      if (!owner) return;
       window.scratchpadConnections.setup(tools);
       const panel = document.createElement("dialog");
       panel.className = "local-backup";
@@ -238,7 +259,8 @@
     if (event.persisted) location.reload();
   });
   window.addEventListener("pagehide", () => {
-    channel?.close();
+    ownerWaiters = [];
+    dbChannel?.close();
     worker?.terminate();
   });
   ready.then(

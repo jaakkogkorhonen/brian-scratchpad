@@ -5,7 +5,8 @@ import { exportSnapshot, restoreSnapshot } from "./snapshot.js";
 async function openWorkspace(lock) {
   if (!lock) {
     postMessage({ type: "locked" });
-    return;
+    // Queue for takeover. The browser releases the lock even after a crash.
+    return navigator.locks.request("scratchpad-opfs-v1", openWorkspace);
   }
   const sqlite = await initSQLite();
   const pool = await sqlite.installOpfsSAHPoolVfs({

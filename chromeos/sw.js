@@ -26,6 +26,7 @@ self.addEventListener('activate', event => {
 // checked its local database. A failed startup must leave the prior cache in
 // place so the user can reopen the older shell.
 self.addEventListener('message', event => {
+  if (event.data?.type === 'SCRATCHPAD_OTHER_TAB') return focusWorkspace(event);
   if (event.data?.type === 'SCRATCHPAD_DATABASE_READY' && event.data.version === CACHE_NAME) {
     event.waitUntil((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -70,3 +71,33 @@ self.addEventListener('fetch', event => {
     event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(request).then(hit => hit || fetch(request))));
   }
 });
+
+// Use the most recently focused other Scratchpad window. Never activate an
+// OAuth popup or change the destination tab's current document.
+function focusWorkspace(event) {
+  if (!event.source) return;
+  event.waitUntil((async () => {
+    const scope = new URL(self.registration.scope);
+    const isWorkspace = client => {
+      const url = new URL(client.url);
+      return url.origin === scope.origin && (url.pathname === scope.pathname ||
+        url.pathname === scope.pathname + 'index.html');
+    };
+    let found = false;
+    try {
+      if (isWorkspace(event.source)) {
+        const windows = await self.clients.matchAll({type:'window'});
+        const other = windows.find(client => client.id !== event.source.id && isWorkspace(client));
+        found = !!other;
+        if (other && event.data.focus === true) {
+          try { await other.focus(); }
+          catch {
+            other.postMessage({type:'SCRATCHPAD_MARK_TAB'});
+            found = 'marked';
+          }
+        }
+      }
+    } catch { /* Chrome may deny focus or the tab may already be gone. */ }
+    event.ports[0]?.postMessage(found);
+  })());
+}

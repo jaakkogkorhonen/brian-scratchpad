@@ -2,6 +2,8 @@
 
 [Yhteinen Chrome-sovellus](chromeos.md) käyttää kaikilla työpöytäalustoilla SQLite WASMia, OPFS-tallennusta, DELETE-lokia ja FULL-synkronointia. Avaa keskeytyksen jälkeen sama osoite samalla laitteella ja samassa profiilissa. Tarkista viimeinen kuitattu muutos. Älä poista sivustotietoja. [Varmista ja palauta työtila](polut/tyotilan-palautus.md) ennen profiilin vaihtamista. Alla kuvatut tiedostopolut, avainnippu ja WAL koskevat natiiviversiota.
 
+Välilehdet käyttävät yhtä OPFS-tietokantatyöntekijää. BroadcastChannel välittää niiden tietokantapyynnöt työntekijälle ja palauttaa tulokset pyytävään välilehteen. Näkymien muutokset eivät päivity automaattisesti välilehtien välillä. Tietueiden versionumerot suojaavat vanhentuneella versiolla tehdyiltä päivityksiltä: ristiriita hylätään, eikä uudempaa sisältöä korvata hiljaisesti. **Työtila → Avaa uusi välilehti** avaa rinnakkaisen näkymän. **Siirry avoimeen työtilaan** vaihtaa näiden välilehtien välillä. Jos Chrome estää vaihtamisen erikseen avattuun välilehteen, sen otsikkoon tulee merkki ● Työtila.
+
 ## Drive-tiedostot
 
 [Drive-tallennus](drive.md) käyttää tauluja `drive_state`, `drive_files`, `drive_search`, `drive_versions` ja `drive_publications`. SQLitessä on myös haettavaksi tuotu selväkielinen teksti. Varmista erikseen SQLite sekä yksityinen Gitea ja sen LFS-objektit. Valtuutus tallentuu Google-profiiliin tiedostona `drive-user.json` oikeuksin 0600. Pidä jokaisella käyttäjällä erillinen Google-profiili, SQLite-kanta ja Gitea-repo.
