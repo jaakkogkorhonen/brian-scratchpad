@@ -60,7 +60,18 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let resources = Bundle.main.resourceURL else { fail(); return }
+        let preferred = (ProcessInfo.processInfo.environment["SCRATCHPAD_PROFILE"] ?? "").lowercased()
+        if (preferred.isEmpty || preferred.range(of:"^[a-z0-9][a-z0-9._-]{0,63}$",options:.regularExpression) != nil),
+           WorkspaceListener.check(address, profile: preferred) == .matching {
+            openExisting()
+            return
+        }
         guard chooseProfile() else { NSApp.terminate(nil); return }
+        switch WorkspaceListener.check(address, profile: profile) {
+        case .matching: openExisting(); return
+        case .occupied: fail(occupied: true); return
+        case .absent: break
+        }
         let scripts = resources.appendingPathComponent("scripts")
         let python = resources.appendingPathComponent("python/bin")
         var env = ProcessInfo.processInfo.environment
@@ -79,7 +90,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
         server.terminationHandler = { [weak self] _ in
             DispatchQueue.main.async {
                 guard let self = self, !self.quitting else { return }
-                self.fail()
+                switch WorkspaceListener.check(self.address, profile: self.profile) {
+                case .matching: self.openExisting()
+                case .occupied: self.fail(occupied: true)
+                case .absent: self.fail()
+                }
             }
         }
         do { try server.run() } catch { fail(); return }
@@ -133,17 +148,39 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps:true)
     }
 
-    @objc func openChrome() {
-        guard let url = URL(string:"http://" + address + "/") else { return }
-        if let chrome = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.google.Chrome") {
-            NSWorkspace.shared.open([url],withApplicationAt:chrome,configuration:NSWorkspace.OpenConfiguration())
-        } else { NSWorkspace.shared.open(url) }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if server.isRunning && window != nil {
+            window.makeKeyAndOrderFront(nil)
+            openChrome()
+        }
+        return false
     }
-    private func fail() {
+    private func openExisting() { showBrowser(exitAfterOpen: true) }
+    @objc func openChrome() { showBrowser(exitAfterOpen: false) }
+    private func showBrowser(exitAfterOpen: Bool) {
+        guard let url = URL(string:"http://" + address + "/") else { fail(); return }
+        let workspace = NSWorkspace.shared
+        let done: (NSRunningApplication?, Error?) -> Void = { _, error in
+            DispatchQueue.main.async {
+                if error != nil {
+                    let alert = NSAlert()
+                    alert.messageText = "Selainta ei voitu avata."
+                    alert.informativeText = "Avaa Chromessa " + url.absoluteString
+                    alert.runModal()
+                }
+                if exitAfterOpen { NSApp.terminate(nil) }
+            }
+        }
+        if let chrome = workspace.urlForApplication(withBundleIdentifier:"com.google.Chrome") {
+            workspace.open([url],withApplicationAt:chrome,configuration:NSWorkspace.OpenConfiguration(),completionHandler:done)
+        } else { workspace.open(url,configuration:NSWorkspace.OpenConfiguration(),completionHandler:done) }
+    }
+    private func fail(occupied: Bool = false) {
+        guard !quitting else { return }
         quitting = true
         let alert = NSAlert()
-        alert.messageText = "Scratchpad ei käynnistynyt tai palvelu pysähtyi."
-        alert.informativeText = "Sulje aiempi Scratchpad ja yritä uudelleen. Tarkista myös työtilan käyttöoikeudet."
+        alert.messageText = occupied ? "Työtilan osoite on varattu." : "Scratchpad ei käynnistynyt tai palvelu pysähtyi."
+        alert.informativeText = occupied ? "Osoitteessa " + address + " toimii toinen työtila tai ohjelma. Valitse toinen portti." : "Tarkista työtilan käyttöoikeudet ja käynnistä Scratchpad uudelleen."
         alert.runModal()
         NSApp.terminate(nil)
     }

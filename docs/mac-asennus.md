@@ -46,3 +46,11 @@ Koonti allekirjoittaa sisäiset ohjelmat ja sovelluksen, allekirjoittaa asennusp
 ## Suomen pyhäpäivät
 
 Kun Google Kalenteri on yhdistetty, valitse aamudailyssa **Päivitä kalenteri**. Tarkista **Pyhäpäivät**-kohdasta päivät ja haun aika. Scratchpad tallentaa valitun vuoden ja molempien viereisten vuosien pyhäpäivät SQLiteen. Työpäivien selaus toimii sen jälkeen myös ilman verkkoyhteyttä.
+
+## Käynnissä olevan työtilan avaaminen
+
+Kun oletustyötila on jo käynnissä, Scratchpad avaa saman paikallisen osoitteen Chromessa. Jos käynnistimen ikkuna on jo auki, sen uudelleenavaus Dockista tuo myös kertakoodin sisältävän ikkunan näkyviin. Toisen prosessin käynnistämän työtilan alkuperäinen istunto ja kertakoodi säilyvät ennallaan. Uusi välilehti käyttää Chromen nykyistä istuntoa.
+
+Käynnistin tarkistaa käyttäjän, paikallisen kuunteluosoitteen ja saman Scratchpad-prosessin avaaman profiilikohtaisen SQLite-tiedoston järjestelmän lsof-komennolla. Jos nimetty työtila on käynnissä erillisenä prosessina, valitse sama nimi. Vierasta kuuntelijaa tai eri profiilia ei avata automaattisesti.
+
+Aja Macilla `scripts/test-mac-reopen.sh "$HOME/Applications/Scratchpad.app/Contents/Resources/scratchpad"`. Koe tarkistaa vapaan portin, vieraan kuuntelijan, täsmäävän työtilan ja väärän tietokannan erillään käyttäjän tiedoista.

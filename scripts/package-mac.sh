@@ -42,7 +42,7 @@ resources="$contents/Resources"
 mkdir -p "$contents/MacOS" "$resources/scripts"
 
 if [[ ! -f "$repo/cmd/mac-launcher/main.swift" ]]; then echo "Missing launcher source: cmd/mac-launcher/main.swift" >&2; exit 1; fi
-swiftc -O -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-$tmp/swift-cache}" -framework Cocoa "$repo/cmd/mac-launcher/main.swift" -o "$contents/MacOS/Scratchpad"
+swiftc -O -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-$tmp/swift-cache}" -framework Cocoa "$repo/cmd/mac-launcher/WorkspaceListener.swift" "$repo/cmd/mac-launcher/main.swift" -o "$contents/MacOS/Scratchpad"
 chmod 0755 "$contents/MacOS/Scratchpad"
 
 # Build the service from its source checkout, rather than a development binary.
