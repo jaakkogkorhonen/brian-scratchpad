@@ -52,7 +52,7 @@
       let cid = clientId;
       if (config.dynamicRegistration && server.registration_endpoint) {
         try {
-          const registration = await jsonFetch(server.registration_endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_name: "Scratchpad ChromeOS", grant_types: ["authorization_code"], response_types: ["code"], token_endpoint_auth_method: "none", redirect_uris: [redirectUri], scope, code_challenge_methods_supported: ["S256"] }) });
+          const registration = await jsonFetch(server.registration_endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_name: "Scratchpad", grant_types: ["authorization_code"], response_types: ["code"], token_endpoint_auth_method: "none", redirect_uris: [redirectUri], scope, code_challenge_methods_supported: ["S256"] }) });
           if (typeof registration.client_id === "string" && registration.client_id) cid = registration.client_id;
         } catch { /* use the gateway's registered public client */ }
       }
@@ -73,7 +73,7 @@
       if (typeof received.access_token !== "string") throw fail("Odoon valtuutus puuttuu.");
       identity=null; token = received.access_token; expiresAt = Date.now() + (Number(received.expires_in) || 3600) * 1000;
       mcpSession = null;
-      await mcp("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "scratchpad-chromeos", version: "1.0" } });
+      await mcp("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "scratchpad", version: "1.0" } });
       await mcp("notifications/initialized", {});
       const profile = await callTool("odoo_get_my_profile", {});
       const stable = profile?.user?.id;

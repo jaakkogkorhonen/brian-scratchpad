@@ -1,6 +1,6 @@
 # Scratchpadin jakaminen kollegoille
 
-[ChromeOS-version työpäivä ja yhteydet](chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
+[Yhteinen Chrome-jakelu](chromeos.md) käyttää yhtä pysyvää HTTPS-osoitetta Macissa, Linuxissa, Windowsissa ja ChromeOS:ssa. Julkaisija määrittää yhteydet. Kollegalle jaetaan osoite ja [käyttöohje](polut/README.md). Mac-paketin allekirjoitus koskee erillistä natiivijakelua. Alla oleva alkuperäinen Mac-pilotti säilyy vertailua varten.
 
 ## Matka yhteisestä tietomallista kollegapilottiin
 

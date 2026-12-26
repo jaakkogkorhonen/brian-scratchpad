@@ -1,8 +1,25 @@
 # Scratchpadin tekninen suunnitelma
 
-[Scratchpad Linuxissa](linux.md) käyttää samaa paikallista Go-palvelua, SQLite-kantaa ja selaimen käyttäjäpolkuja kuin Mac-versio.
+## Yhteinen Chrome-sovellus
 
-[ChromeOS-version työpäivä ja yhteydet](chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
+Mac, Linux, Windows ja ChromeOS käyttävät yhtä PWA-pakettia. Jakelun yksikkö on sama staattinen hakemisto. Käyttäjä avaa sen sivuston juuresta omalla Chrome-profiilillaan. Työaseman Go-palvelu, Git, Node.js ja Brian eivät kuulu selaimen paikalliseen lukupolkuun.
+
+```mermaid
+flowchart LR
+  UI[Chrome ja yhteiset näkymät] --> A[Paikallinen sovitin]
+  A --> W[Web Worker]
+  W --> S[(SQLite WASM ja OPFS)]
+  UI -->|Käyttäjän valinta| G[Google API]
+  UI -->|Käyttäjän valinta| R[Saman sivuston välitys]
+  R --> O[Odoo-testi]
+  R --> T[Yksityinen Gitea]
+```
+
+`scripts/build-web.mjs` yhdistää näkymät hakemistosta `web/` ja selaimen sovittimet hakemistosta `chromeos/`. Hakemiston nimi on historiallinen. Sama resurssiluettelo, manifestin tunniste `./`, palvelutyöntekijä ja tietokannan sijainti säilyvät. Vanhat koonti- ja palvelukomennot kutsuvat samoja moduuleja. Käyttöjärjestelmää ei valita selaimen tunnisteesta. Työtilan käynnistys tarkistaa suojatun yhteyden, Web Locksin ja OPFS:n. Ikkunoiden välinen linkin ohjaus on valinnainen.
+
+Palvelutyöntekijä säilyttää sovellustiedostot. Työaineisto säilyy erikseen SQLite-kannassa. Laitteen, Chrome-profiilin tai alkuperän vaihto edellyttää [työtilan siirtoa](polut/tyotilan-palautus.md). Natiivikannan ja selainvarmistuksen välistä muunnosta ei oleteta. Sovelluksen päivitys ei käynnistä lähdehakua. [Yhteydet](polut/yhteydet.md) avataan tarvittaessa. Gitean suora yhteys on myös mahdollinen, kun palvelun selainasetukset sallivat sen.
+
+Alla kuvatut Mac-käynnistin, prosessiprofiilit ja Go-rajapinnat koskevat vanhaa natiivijakelua. [Selainversion yksityiskohdat](chromeos.md) koskevat kaikkia neljää työpöytäalustaa.
 
 ## Mac-sovellus
 
@@ -54,7 +71,7 @@ Tila. Ehdotus. Suunnitelma soveltaa [Brianin design-periaatteita][design] ja [to
 
 ## Ensimmäinen jakelu ilman Briania
 
-Kehitysversio on paikallinen Go-palvelu ja Chrome-käyttöliittymä. [Kollegajaon suunnitelma](kollegajako.md) erottaa toteutuksen ja avoimet julkaisuasiat. Kaikki Scratchpadin pysyvä työtila on [SQLitessä](tallennus.md). Kalenterin käyttäjävaltuus on erillinen salaisuus. Sovelluksen käyttö ei edellytä Brianiin, Giteaan tai HubSpotiin kirjautumista. Jäljempänä kuvatut MCP-haut, julkaisu ja laitteiden välinen jatkaminen ovat tavoitetilaa.
+Selainjakelu käyttää paikallista SQLite WASM -kantaa. [Kollegajaon suunnitelma](kollegajako.md) erottaa toteutuksen ja avoimet julkaisuasiat. Kaikki Scratchpadin pysyvä työtila on [SQLitessä](tallennus.md). Kalenterin käyttäjävaltuus on erillinen salaisuus. Sovelluksen käyttö ei edellytä Brianiin, Giteaan tai HubSpotiin kirjautumista. Jäljempänä kuvatut MCP-haut, julkaisu ja laitteiden välinen jatkaminen ovat tavoitetilaa.
 
 ## Tarkoitus ja rajaus
 
@@ -82,7 +99,7 @@ Palvelinta tarvitaan tuoreen lähdetiedon ja oikeuksien tarkistamiseen, työn si
 
 ## Arkkitehtuurin yleiskuva
 
-Nykyinen lukupolku kulkee selaimesta paikallisen Go-palvelun kautta SQLiteen. Seuraava kaavio kuvaa laajempaa tavoitetilaa.
+Seuraava kaavio kuvaa erillisen Go-sovittimen tavoitetilaa Brianin kanssa.
 
 ```mermaid
 flowchart TD
@@ -230,7 +247,7 @@ Osallistujan yhteydessä näytetään henkilön omistamat projektit, myyntimahdo
 
 Suunnittelupäivä on paikallisen päivän kohdalla tai sen jälkeen ensimmäinen työpäivä. Palvelu ohittaa viikonloput, tuodut pyhäpäivät ja välimuistissa olevat Googlen `outOfOffice`-merkinnät, jotka kattavat paikallisen ajan kello 9–16. Osapäiväinen este tai tyhjä kokouslista ei yksin siirrä päivää. Suunnittelupäivän voi valita myös käsin. Edellisen työpäivän haku käyttää samoja sääntöjä taaksepäin. Päivän päättäminen tarkistaa aina kuluvan päivän.
 
-Macissa, Linuxissa ja ChromeOS:ssa **Päivitä kalenteri** lukee samalla Google-valtuutuksella myös kalenterin `en-gb.finnish#holiday@group.v.calendar.google.com`. ChromeOS:n koontimuuttujalla tai Macin ja Linuxin käynnistysympäristön muuttujalla `SCRATCHPAD_HOLIDAY_CALENDAR` voi vaihtaa toisen maan englanninkieliseen Google-pyhäpäiväkalenteriin. Suodatin hyväksyy koko päivän merkinnät, joiden kuvaus on `Public holiday`, ja ohittaa perutut tapahtumat. `Observance` jää pois. Valitun vuoden sekä sitä edeltävän ja seuraavan vuoden sivut luetaan ennen kirjoitusta. SQLite korvaa haetun aikavälin `holidays`-rivit ja tallentaa lähteen, aikavälin ja tarkistusajan yhdessä transaktiossa. Epäonnistunut tai kokonaan tyhjä haku säilyttää aiemmat tiedot ja näyttää varoituksen. Päivän selaus lukee paikallista kantaa.
+Macissa, Linuxissa, Windowsissa ja ChromeOS:ssa **Päivitä kalenteri** lukee samalla Google-valtuutuksella myös kalenterin `en-gb.finnish#holiday@group.v.calendar.google.com`. Selainpaketin koontimuuttujalla tai Macin ja Linuxin käynnistysympäristön muuttujalla `SCRATCHPAD_HOLIDAY_CALENDAR` voi vaihtaa toisen maan englanninkieliseen Google-pyhäpäiväkalenteriin. Suodatin hyväksyy koko päivän merkinnät, joiden kuvaus on `Public holiday`, ja ohittaa perutut tapahtumat. `Observance` jää pois. Valitun vuoden sekä sitä edeltävän ja seuraavan vuoden sivut luetaan ennen kirjoitusta. SQLite korvaa haetun aikavälin `holidays`-rivit ja tallentaa lähteen, aikavälin ja tarkistusajan yhdessä transaktiossa. Epäonnistunut tai kokonaan tyhjä haku säilyttää aiemmat tiedot ja näyttää varoituksen. Päivän selaus lukee paikallista kantaa.
 
 Natiivisovelluksen komento `./scratchpad import-holidays` lukee vakiosyötteestä JSON-taulukon paikallisista pyhäpäivistä muodossa `YYYY-MM-DD`. Kalenterituonnissa poissaolon tunniste on `eventType` arvolla `outOfOffice`. [Työpäivän testit](../workday_test.go) kattavat viikonlopun, pyhän, poissaolot ja kesäajan vaihdoksen.
 
@@ -248,7 +265,7 @@ Selain lukee paikallisen kalenteripäivän tiedot pyynnöllä `GET /api/daily?da
 
 ### Työnäkymä
 
-Työnäkymä on toteutettu samassa selaimessa ja paikallisessa palvelussa. Se suodattaa tallennettuja työtilakirjauksia ja lähteitä päivän, asiakkaan, henkilön ja projektin mukaan. Tallennetut tietueet ovat omia versioituja SQLite-rivejä. Vanhojen kirjausten, paikallisen kalenterikopion ja tuntirunkojen näyttäminen on selaimessa muodostettu lukumalli. Lähteen avaaminen ei muuta lähderiviä.
+Työnäkymä käyttää selainpaketissa paikallista työskentelysäiettä ja natiivipaketissa paikallista palvelua. Se suodattaa tallennettuja työtilakirjauksia ja lähteitä päivän, asiakkaan, henkilön ja projektin mukaan. Tallennetut tietueet ovat omia versioituja SQLite-rivejä. Vanhojen kirjausten, paikallisen kalenterikopion ja tuntirunkojen näyttäminen on selaimessa muodostettu lukumalli. Lähteen avaaminen ei muuta lähderiviä.
 
 `GET /api/workspace` palauttaa JSON-taulukon; `POST /api/workspace` luo tai päivittää yhden tietueen. Molemmat vaativat `X-Scratchpad`-istuntotunnisteen. Uuden tietueen versio alkaa arvosta 1. Päivitys käyttää luettua versiota ja ristiriita palauttaa `409`. Lähteen `sourceId`, `sourceTitle` ja `sourceVersion` lukitaan päivityksessä. Täysi kenttäluettelo, 11 kirjaustyyppiä, viisi täsmäytystilaa ja validoinnit ovat [Työnäkymän sopimuksessa](tyonakyma.md).
 
@@ -373,7 +390,7 @@ Tämä vaihe toteuttaa edellä myöhemmäksi kuvatun kestoista oppimisen. Havain
 
 Aamun työtyyppi on kentässä `morning.groups`. Päivän tarkistuksen tallennus säilyttää käyttäjän antamat aktiiviset minuutit, työtyypin ja silloin tiedossa olevan valitun työn arvion profiilin SQLite-kannan `daily_state`-rivillä kohdassa `evening.observations`. Korjaus korvaa saman päivän saman työn havainnon. Tyhjä minuuttikenttä poistaa sen. Tallennus käyttää päivän version tarkistusta. Pelkkä luonnos, odotus, kalenterivaraus tai laskutustieto ei tuota havaintoa. Odoohon ei kirjoiteta.
 
-Aamudaily lukee paikallisesti vain suunnittelupäivää edeltävät viimeistään tänään tallennetut päiväkohtaiset havainnot reitiltä `GET /api/observations?before=YYYY-MM-DD`. Sama rajaus toimii ChromeOS:n SQLite-sovittimessa. Vertailu ohittaa reunavälit ja kirjainkoon. Hyväksytty kesto on 1–1440 kokonaista minuuttia. Vähintään kolmesta kestosta tarjotaan lähimpään minuuttiin pyöristettyä mediaania. Kolme on ensimmäisen ehdotuksen toteutusraja. Se ei takaa ennustetarkkuutta.
+Aamudaily lukee paikallisesti vain suunnittelupäivää edeltävät viimeistään tänään tallennetut päiväkohtaiset havainnot reitiltä `GET /api/observations?before=YYYY-MM-DD`. Sama rajaus toimii selaimen SQLite-sovittimessa. Vertailu ohittaa reunavälit ja kirjainkoon. Hyväksytty kesto on 1–1440 kokonaista minuuttia. Vähintään kolmesta kestosta tarjotaan lähimpään minuuttiin pyöristettyä mediaania. Kolme on ensimmäisen ehdotuksen toteutusraja. Se ei takaa ennustetarkkuutta.
 
 Arvion osuvuutta kuvaavat parien määrä, toteuman ja arvion erotuksen mediaani sekä itseisarvojen mediaani. Ilman arviota mitattu työ vaikuttaa vain kestoon ja havaintomäärään. Käyttäjä päättää ehdotuksen käytöstä. Todellinen ennustetarkkuus jää mitattavaksi aineiston karttuessa.
 
@@ -405,7 +422,7 @@ Odoo-apuri erottaa paluuportin varausvirheen yhteysvirheestä. Yhdyskäytävän 
 
 Kaatumiskoe kattaa keskeytetyn tapahtuman ja saman version rinnakkaisen tallennuksen. Sivumäärärajan avulla toistettu SQLite-täyttymiskoe varmistaa, että epäonnistunut kirjoitus säilyttää viimeisen kuitatun luonnoksen. Palautustestit kattavat katkenneen tiedoston, nimiristiriidan, istuntotunnisteen, profiilin asetukset ja avoimen kannan varmistuksen.
 
-## ChromeOS-version paikalliset käyttäjäpolut
+## Yhteisen Chrome-version paikalliset käyttäjäpolut
 
 [Toteutus ja koetulokset](chromeos.md#asenna-ja-jatka-työtä-selaimessa). Selain näyttää asennuspainikkeen saatuaan Chromen asennustapahtuman. Käyttäjä käynnistää asennuksen. Ohjelmaversion päivitys odottaa vanhan työtilan sulkemista.
 
@@ -421,7 +438,7 @@ Oletuskoonti käyttää `chromeos/services.js`-reititystä. Selain sitoo Google-
 
 Google Identity Services antaa lyhytikäisen käyttöoikeuden. Kalenteripäivän rajat lasketaan Europe/Helsinki-ajassa. Docs-kirjoitus tarkistaa Drive-version ja Docs-revision, lähettää muutoksen requiredRevisionId-ehdolla ja lukee tekstin uudelleen. Julkaisu on rajattu yksivälilehtiseen tekstiin. Gitean Contents-rajapinta tallentaa tekstin tai luonnoksen ja metatiedot yhdessä commitissa. Google-versio ja Git-commit ovat eri tunnisteet.
 
-Odoo käyttää kertakoodia, tilaparametria ja PKCE S256 -tarkistusta. Service worker ohittaa kirjautumisen paluupolun. Suora CORS-esikysely palautti 403 ja paikallinen Gitea 405. `scripts/serve-chromeos.mjs` välittää vain kiinteän testiyhdyskäytävän koodinvaihdon ja rajatut MCP-haut, yhden rivin esikatselun ja esikatselutunnisteeseen sidotun tuntikirjauksen sekä valinnaisen Gitea-arkiston rajatut pyynnöt. Käyttäjäkohtaisia tunnuksia ei tallenneta palvelimelle. [Käynnistys ja koetulokset](chromeos.md#käynnistä-selainversio-ilman-macia).
+Odoo käyttää kertakoodia, tilaparametria ja PKCE S256 -tarkistusta. Service worker ohittaa kirjautumisen paluupolun. Suora CORS-esikysely palautti 403 ja paikallinen Gitea 405. `scripts/serve-web.mjs` välittää vain kiinteän testiyhdyskäytävän koodinvaihdon ja rajatut MCP-haut, yhden rivin esikatselun ja esikatselutunnisteeseen sidotun tuntikirjauksen sekä valinnaisen Gitea-arkiston rajatut pyynnöt. Käyttäjäkohtaisia tunnuksia ei tallenneta palvelimelle. [Käynnistys ja koetulokset](chromeos.md#käynnistä-selainversio-ilman-macia).
 
 ## Käyttäjäkohtainen täsmäytys ja julkaiseminen
 
@@ -433,7 +450,7 @@ Mac käyttää kuittitaulua. Suorassa selainversiossa Web Locks sarjallistaa lä
 
 ## Toistettava selainjulkaisu
 
-Aja puhtaan main-haaran juuresta `python3 scripts/release-web.py v0.2.0-rc.1 ../julkaisu` uudella kohdehakemistolla. Käytä README:n testiympäristöä, Node.js 26:ta ja Go-moduulin mukaista Go-versiota. Päivitä seuraavaa julkaisua varten CHANGELOG.md:n ensimmäinen otsikko. Valinnalla `--publish` komento tarkistaa myös GitHubin main-kärjen ja luo GitHub CLI:llä samasta commitista esijulkaisun.
+Aja puhtaan main-haaran juuresta `python3 scripts/release-web.py v0.2.0-rc.2 ../julkaisu` uudella kohdehakemistolla. Käytä README:n testiympäristöä, Node.js 26:ta ja Go-moduulin mukaista Go-versiota. Päivitä seuraavaa julkaisua varten CHANGELOG.md:n ensimmäinen otsikko. Valinnalla `--publish` komento tarkistaa myös GitHubin main-kärjen ja luo GitHub CLI:llä samasta commitista esijulkaisun.
 
 Koonti purkaa Gitin lähdearkiston, poistaa Scratchpadin käyttäjäasetukset koontiympäristöstä ja ajaa Go-, JavaScript- ja Python-tarkistukset. Kaksi koontia tehdään eri hakemistoihin. ZIP käyttää kiinteää aikaleimaa, tiedosto-oikeuksia ja järjestystä. Tavuerot keskeyttävät julkaisun. Vertailu koskee samaa työkaluketjua. SHA256SUMS kattaa ZIPin, ohjeen, muutokset ja version. Tarkistussumma ei ole allekirjoitus.
 

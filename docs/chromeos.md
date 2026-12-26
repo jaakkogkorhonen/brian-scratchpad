@@ -1,6 +1,12 @@
-# Scratchpad Chromebookilla
+# Scratchpad Chromessa Macilla, Linuxilla, Windowsilla ja ChromeOS:ssa
 
 **Tila – paikallinen työtila, päivitys ja siirto toiseen Chrome-profiiliin on toteutettu.** Staattisen sovelluspaketin voi rakentaa ja avata selaimessa localhost-osoitteesta tai julkaista HTTPS-alkuperään. Kuori sisältää manifestin, kuvakkeet, version mukaan nimetyn service worker -välimuistin ja SQLite Wasm -työskentelysäikeen. Toteutusta ei ole vielä kokeiltu ChromeOS-laitteella, eikä offline-käyttöä, asennusta, päivitystä tai tietojen palautusta ole todennettu sillä.
+
+## Yhteisen paketin tarkistus
+
+Macin Chrome päivitti aiemman selainpaketin samassa profiilissa osoitteessa `http://127.0.0.1:18766/`. Aamudaily avasi 7.1.2027 kahdeksan paikallisesti tallennettua tapaamista ja vuoden 13 pyhäpäivää myös jakelupalvelimen pysäytyksen ja sivun uudelleenlatauksen jälkeen. Koe käytti aiemmin haettua Google-aineistoa. Windowsin, Linuxin ja Chromebookin selainkokeet ovat avoinna. Automaattikoe vertaa neljälle selain­tunnisteelle tarjottavia tiedostoja, ei laitekohtaista toimintaa.
+
+Vanhoja komentoja `build-chromeos.mjs` ja `serve-chromeos.mjs` voi käyttää edelleen. Pidä alkuperä eli protokolla, isäntänimi ja portti samana päivityksissä. Käytä eri laitteelle siirrossa [selainvarmistusta](polut/tyotilan-palautus.md).
 
 ## Työpäivä ja yhteydet
 
@@ -25,11 +31,11 @@ export SCRATCHPAD_GOOGLE_WEB_CLIENT_ID='<selainasiakkaan julkinen tunnus>'
 # Aseta nämä vain, jos oma yksityinen arkisto on käytössä.
 export SCRATCHPAD_GITEA_REPO='https://git.example.org/oma-tunnus/scratchpad-drive'
 export SCRATCHPAD_GITEA_RELAY=1
-node scripts/build-chromeos.mjs ../scratchpad-web
-node scripts/serve-chromeos.mjs ../scratchpad-web
+node scripts/build-web.mjs ../scratchpad-web
+node scripts/serve-web.mjs ../scratchpad-web
 ```
 
-Avaa http://127.0.0.1:18766/ samalla laitteella. Valmis koepaketti käynnistyy puretusta hakemistosta komennolla `node serve-chromeos.mjs app`. Paketin Google-asiakas on rekisteröity juuri tähän osoitteeseen. Google näyttää kirjautumisessa testiprojektin yhteisen nimen **people-claims**. Selainasiakkaan nimi on **Scratchpad ChromeOS**. Älä käynnistä samanaikaisesti Mac-version Odoo-kirjautumista samaan porttiin.
+Avaa http://127.0.0.1:18766/ samalla laitteella. Valmis koepaketti käynnistyy puretusta hakemistosta komennolla `node serve-web.mjs app`. Oletuspaketissa ei ole Google-asiakasta. Paikallisen kokeen Google-asiakas on rekisteröity juuri tähän osoitteeseen. Google näyttää kirjautumisessa testiprojektin yhteisen nimen **people-claims**. Selainasiakkaan nimi on **Scratchpad ChromeOS**. Älä käynnistä samanaikaisesti Mac-version Odoo-kirjautumista samaan porttiin.
 
 **Hallittu HTTPS-jakelu.** Aja Node.js-palvelu Linuxissa TLS-välityspalvelimen takana. Määritä `SCRATCHPAD_ORIGIN` julkiseksi HTTPS-alkuperäksi ilman loppukauttaviivaa ja välitä alkuperäinen Host. Palvelin kuuntelee vain osoitteessa 127.0.0.1 ja portissa `PORT` (oletus 18766). Rekisteröi sama alkuperä Googlelle ja sen polku `/callback` Odoo-yhdyskäytävän scratchpad-asiakkaalle ennen verkkokäyttöä. Nykyinen Odoo-rekisteröinti kattaa vain paikallisen koeosoitteen. Julkaise kuoresta erillään vain palvelinkoodi. Palvele selaimelle pelkkä koontihakemisto. PWA säilyttää tiedot alkuperäkohtaisesti. Siirrä työtila varmistuksella, jos osoite muuttuu.
 
@@ -42,7 +48,7 @@ Avaa http://127.0.0.1:18766/ samalla laitteella. Valmis koepaketti käynnistyy p
 Käytä omaa Scratchpad-profiilia, johon Google-, Gitea- ja Odoo-yhteydet on jo määritetty. Rakenna repon juuresta tyhjään kohdehakemistoon.
 
 ```sh
-SCRATCHPAD_CHROMEOS_BRIDGE=1 node scripts/build-chromeos.mjs "$PWD/../scratchpad-pwa"
+SCRATCHPAD_CHROMEOS_BRIDGE=1 node scripts/build-web.mjs "$PWD/../scratchpad-pwa"
 go build -o ../scratchpad-bridge .
 export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
 export SCRATCHPAD_DRIVE_HELPER="$PWD/scripts/drive"
@@ -94,7 +100,7 @@ Kokeessa löytyi virhe tehtäväluonnoksen tunnisteen tarkistuksessa. Korjaus on
 Tarvitset Node.js:n ja Python 3:n. Build-skripti kokoaa `web/`- ja `chromeos/`-tiedostot yhteen staattiseen hakemistoon, lisää manifesti- ja CSS-viittaukset sekä sijoittaa `client.js`-skriptin ennen `app.js`:ää. Se luo PNG-kuvakkeet ja generoi `sw.js`-tiedostoon lajitellun precache-listan ja sisällöstä johdetun version. Kohdehakemiston pitää olla tyhjä.
 
 ```sh
-node scripts/build-chromeos.mjs /tmp/scratchpad-chromeos
+node scripts/build-web.mjs /tmp/scratchpad-chromeos
 python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/scratchpad-chromeos
 ```
 
@@ -120,18 +126,18 @@ Chrome-profiili ja sivuston alkuperä eristävät OPFS-kannan. Pelkkä Google-ti
 
 ## Alustavalinta
 
-Tavoitteena on asennettava PWA yhdestä pysyvästä HTTPS-osoitteesta. Sama HTML, CSS, suomenkieliset näkymät ja työskentelypolut palvelevat Macia ja Chromebookia. [Google Admin](https://support.google.com/chrome/a/answer/9367354?hl=en) voi asentaa ja kiinnittää verkkosovelluksen pilottiryhmälle. Vakaa osoite on osa tiedon säilymistä, sillä sovelluksen yksityinen levytila kuuluu kyseiselle verkkosivustolle ja selainprofiilille.
+Yhteinen julkaisu on asennettava PWA yhdestä pysyvästä HTTPS-osoitteesta. Sama HTML, CSS, suomenkieliset näkymät ja työskentelypolut palvelevat Macia ja Chromebookia. [Google Admin](https://support.google.com/chrome/a/answer/9367354?hl=en) voi asentaa ja kiinnittää verkkosovelluksen pilottiryhmälle. Vakaa osoite on osa tiedon säilymistä, sillä sovelluksen yksityinen levytila kuuluu kyseiselle verkkosivustolle ja selainprofiilille.
 
 [Linux-ympäristö](https://support.google.com/chromebook/answer/9145439?hl=en) mahdollistaisi nykyisen Go-palvelun, Gitin ja Python-apureiden käytön kehittäjän vertailukokeessa. Henkilöstöjakelussa se toisi erillisen asennus- ja ylläpitopolun. PWA:ssa paikallisten ydintoimintojen ensimmäinen siirto selaimeen on toteutettu, mutta näkymien palvelusopimusten laajempi kattavuus ja palautuspolut puuttuvat.
 
 ## Jaettava koodi ja uudet osat
 
-| Nykyinen toteutus | ChromeOS-ratkaisu |
+| Nykyinen toteutus | Yhteinen selainratkaisu |
 |---|---|
 | `web/app.js` ja näkymien yhteinen `api(path, options)` | PWA:n paikallinen sovitin on toteutettu tunnistetuille paikallisille toiminnoille. Mac käyttää nykyistä HTTP-sovitinta. Tuntematon paikallinen pyyntö palauttaa virheen eikä siirry automaattisesti verkkoon. |
 | `main.go`, `drafts.go`, `workspace.go` | Erota SQL-skeema ja numeroidut migraatiot yhteisiksi resursseiksi. Toteuta selaimeen vastaavat luku-, tallennus-, historiatieto- ja versioristiriitatoiminnot. Varmista sama tulos sopimustesteillä. |
 | `local_match.go`, `internal_rules.go`, työpäivä- ja täsmäytyssäännöt | Irrota puhdas sääntölogiikka tietokanta- ja käyttöjärjestelmäkutsuista. Kokeile koostamista erilliseksi Go/Wasm-moduuliksi. Mittaa lataus ja ensimmäinen laskenta ennen valintaa. Käytä samoja vertailutapauksia molemmilla alustoilla. |
-| Macin käynnistin ja kertakoodi | ChromeOS-käyttäjä ja erillinen hallittu selainprofiili rajaavat paikallisen työtilan. Paikallista HTTP-palvelua tai käynnistyskoodia ei tarvita. Työtilin vaihto ei saa avata edellisen tilin kantaa. |
+| Macin käynnistin ja kertakoodi | Laitteen käyttäjä ja erillinen Chrome-profiili rajaavat paikallisen työtilan. Paikallista HTTP-palvelua tai käynnistyskoodia ei tarvita. Työtilin vaihto ei saa avata edellisen tilin kantaa. |
 | `scripts/`, Git ja OAuth-apurit | Korvaa käyttöjärjestelmän komennot palvelukohtaisilla verkkosovittimilla. Puuttuva sovitin estää vain kyseisen ulkoisen toiminnon. |
 
 Paikallisen sovittimen käynnistyskutsut ovat `/api/state`, `/api/drafts`, `/api/daily`, `/api/workspace` ja `/api/settings`; tuetut paikalliset toiminnot on lueteltu yllä. Kerää muiden näkymien käyttämät kutsut sopimuskattavuuteen. Älä palauta tekaistua onnistumista toteuttamattomalle toiminnolle.
@@ -166,7 +172,7 @@ Julkaise staattiset tiedostot, manifesti ja kuvakkeet samasta osoitteesta. Nykyi
 
 ## Avoimet kysymykset ja riskit
 
-Ratkaise pilotin yhteydessä pysyvä HTTPS-osoite, ChromeOS-profiilien säilytyskäytäntö, varmistuksen kohde, Gitean saavutettavuus ja Odoo-yhdyskäytävän selaintuki. PWA:n päivittävä palvelin voi toimittaa paikallista aineistoa käsittelevää koodia. Rajaa julkaisuvaltuudet, käytä omaa alkuperää ja tarkista riippuvuudet. ChromeOS:n nopeusetu ja tietojen säilyminen pakotetussa sammutuksessa ovat vielä todentamatta.
+Ratkaise pilotin yhteydessä pysyvä HTTPS-osoite, Chrome-profiilien säilytyskäytäntö, varmistuksen kohde, Gitean saavutettavuus ja Odoo-yhdyskäytävän selaintuki. PWA:n päivittävä palvelin voi toimittaa paikallista aineistoa käsittelevää koodia. Rajaa julkaisuvaltuudet, käytä omaa alkuperää ja tarkista riippuvuudet. ChromeOS:n nopeusetu ja tietojen säilyminen pakotetussa sammutuksessa ovat vielä todentamatta.
 
 ## Asenna ja jatka työtä selaimessa
 

@@ -21,8 +21,9 @@ def git(*args):
 
 def build(src, target, version, revision, env):
     target.mkdir()
-    run('node', 'scripts/build-chromeos.mjs', target/'app', cwd=src, env=env)
-    shutil.copyfile(src/'scripts/serve-chromeos.mjs', target/'serve-chromeos.mjs')
+    run('node', 'scripts/build-web.mjs', target/'app', cwd=src, env=env)
+    for name in ('serve-web.mjs', 'serve-chromeos.mjs'):
+        shutil.copyfile(src/'scripts'/name, target/name)
     shutil.copyfile(src/'docs/polut/julkaisu.md', target/'README.md')
     shutil.copyfile(src/'CHANGELOG.md', target/'CHANGELOG.md')
     (target/'VERSION').write_text(f'{version}\n{revision}\n')

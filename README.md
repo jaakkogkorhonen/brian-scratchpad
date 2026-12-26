@@ -1,10 +1,29 @@
 # Scratchpad eli Muistilehtiö
 
-[Scratchpad Linuxissa](docs/linux.md) käyttää samaa paikallista Go-palvelua, SQLite-kantaa ja selaimen käyttäjäpolkuja kuin Mac-versio.
+## Avaa Scratchpad Chromessa
 
-[ChromeOS-version työpäivä ja yhteydet](docs/chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
+Mac, Windows, Linux ja ChromeOS käyttävät samaa selainpakettia. Avaa julkaistu HTTPS-osoite omassa Chrome-profiilissasi. Kirjoita ensimmäinen muistiinpano ja odota tallennuskuittausta. Kun näet **Valmis offline-käyttöön**, voit avata sovelluksen samasta osoitteesta myös ilman yhteyttä. **Asenna Muistilehtiö** on valinnainen.
 
-## Mac-asennus
+[Työpäivä ja yhteydet](docs/chromeos.md#työpäivä-ja-yhteydet) · [Siirrä työtila](docs/polut/tyotilan-palautus.md) · [Päivitä sovellus](docs/polut/julkaisu.md)
+
+Työtila kuuluu laitteelle, Chrome-profiilille ja sivuston alkuperälle. Sama linkki toisella laitteella avaa erillisen kannan. Ota varmistus ennen profiilin tai sivustotietojen poistamista. Natiivisovelluksen SQLite-tiedostoa ei avata automaattisesti.
+
+### Kokoa ja kokeile paikallisesti
+
+Aja repon juuressa Node.js 26:lla. Kohdehakemiston pitää olla uusi tai tyhjä ja lähdepuun ulkopuolella.
+
+```sh
+node scripts/build-web.mjs ../scratchpad-web
+node scripts/serve-web.mjs ../scratchpad-web
+```
+
+Avaa [paikallinen Scratchpad](http://127.0.0.1:18766/). Työaseman Node.js-palvelinta ei tarvita, kun ylläpitäjä julkaisee paketin yhteisessä osoitteessa. [Julkaisu ja yhteysasetukset](docs/chromeos.md) kuvaavat Google-asiakkaan, Gitean ja Odoon välityksen. Oletuspaketissa ei ole organisaation asetuksia.
+
+### Aiemmat natiivipaketit
+
+[Linuxin](docs/linux.md) ja Macin Go-palvelut säilyvät erillisinä olemassa oleville työtiloille.
+
+### Mac-asennus
 
 [Asennus, päivitys ja palautus](docs/mac-asennus.md). Mac-paketin päivitys 0.1.0 → 0.1.1 on kokeiltu Apple Silicon -Macilla käyttäjäkohtaisella asennuksella. Paikallinen testipaketti ei ole vielä Developer ID -allekirjoitettu tai notarisoitu.
 
@@ -36,7 +55,7 @@ Työnäkymä on toteutettu paikallinen näkymä omien kirjausten ja niihin liitt
 
 Tee sama tehtävä samalla aineistolla paikallisesti ja palvelinsovelluksessa. Erota näkyvä muutos, paikallinen tallennus ja mahdollinen etäkuittaus. [Vertailuohje](docs/tekninen-design.md#työskentelynopeuden-vertailu) kertoo koejärjestelyn. Drive-julkaisun v3 automaattinen mittaus on 7,87 s SQLite-julkaisun aloituksesta saman dokumentin varmennetun Drive-version luontiin. v2:n 117,65 sekunnin havainto sisältää palautumisen. Mittaukset koskevat eri versioita ja eri vaiheita, joten niistä ei voi laskea nopeusetua eikä tehdä suoraa vertailupäätelmää. Latenssin, kadenssin ja pivotoinnin vertailumittauksia ei ole vielä todennettu.
 
-## Käynnistä paikallisesti
+## Käynnistä aiempi Go-palvelu paikallisesti
 
 Tarvitset Go-työkalut projektin go.mod-tiedoston mukaisesti. Ensimmäinen koonti hakee SQLite-riippuvuudet. Valmis ohjelma sisältää käyttöliittymän ja toimii ilman verkkoyhteyttä.
 

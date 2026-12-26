@@ -63,7 +63,7 @@
         finally{b.disabled=false}
       };
     };
-    add(panel,'p','Palvelut toimivat erikseen. Kirjautuminen on voimassa tässä ikkunassa. Tiedot päivitetään omasta pyynnöstäsi.');
+    add(panel,'p','Työtila säilyy tällä laitteella tässä Chrome-profiilissa ja osoitteessa. Siirrä työ toiselle laitteelle valinnasta Varmistus ja palautus. Kirjautuminen on voimassa tässä ikkunassa. Tiedot päivitetään omasta pyynnöstäsi.');
     panel.classList.add('service-settings');
     const status=add(panel,'p','');
     status.setAttribute('role','status');

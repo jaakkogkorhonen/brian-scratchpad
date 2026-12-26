@@ -1,6 +1,6 @@
 # Tallennus ja palautus
 
-[ChromeOS-version työpäivä ja yhteydet](chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
+[Yhteinen Chrome-sovellus](chromeos.md) käyttää kaikilla työpöytäalustoilla SQLite WASMia, OPFS-tallennusta, DELETE-lokia ja FULL-synkronointia. Avaa keskeytyksen jälkeen sama osoite samalla laitteella ja samassa profiilissa. Tarkista viimeinen kuitattu muutos. Älä poista sivustotietoja. [Varmista ja palauta työtila](polut/tyotilan-palautus.md) ennen profiilin vaihtamista. Alla kuvatut tiedostopolut, avainnippu ja WAL koskevat natiiviversiota.
 
 ## Drive-tiedostot
 

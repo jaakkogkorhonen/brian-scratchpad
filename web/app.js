@@ -3,6 +3,11 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const localPWA = !!window.scratchpadLocal?.api;
+  if (localPWA) {
+    $('#mac-recovery')?.remove();
+    const profileHelp = $('#view-connections > p');
+    if (profileHelp) profileHelp.textContent = 'Työtila kuuluu tähän selainprofiiliin ja sivuston osoitteeseen. Vaihda käyttäjää sulkemalla Scratchpad ja avaamalla se omassa selainprofiilissaan.';
+  }
   const state = { items: [], token: '', current: null, baseline: null, view: 'home', brainTasks: [], brainEnabled: false, imported: false };
   const today = new Date();
   const dateISO = new Intl.DateTimeFormat('sv-SE').format(today);
@@ -55,7 +60,7 @@
         const {saved,available,configured}=data[provider];
         info.textContent=(saved?'Valtuutus tallessa tällä laitteella. ':'Ei paikallista valtuutusta. ')+
           (!available?'Avaa asennettu Scratchpad-sovellus.':!configured?
-          'Valitse Macin Scratchpad-ikkunasta Tuo Google-asiakastiedosto ja tarkista valtuutukset uudelleen.':'');
+          'Tuo Google-asiakastiedosto Scratchpadin asetuksissa ja tarkista valtuutukset uudelleen.':'');
         button.textContent=saved?'Kirjaudu uudelleen · '+button.closest('section').querySelector('h2').textContent:label;
         button.disabled=!available||!configured;
         remove.hidden=!saved;

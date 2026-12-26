@@ -1,8 +1,6 @@
 # Käyttäjän polut
 
-[Scratchpad Linuxissa](../linux.md) käyttää samaa paikallista Go-palvelua, SQLite-kantaa ja selaimen käyttäjäpolkuja kuin Mac-versio.
-
-[ChromeOS-version työpäivä ja yhteydet](../chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
+Scratchpad on selainkäyttöinen Muistilehtiö. Avaa sama pysyvä osoite Chromessa Macilla, Linuxilla, Windowsilla tai ChromeOS:llä. Chrome-profiili ja sivuston osoite rajaavat paikallisen työtilan. Eri profiileilla on erilliset työtilat; tiedot eivät siirry laitteiden välillä itsestään. Siirrä työ varmistuksella. ChromeOS-laitteen asennusta ja käyttöä ei ole vielä todennettu.
 
 [Oma Drive](oma-drive.md) yhdistää tiedostojen haun, Gitea-versiot, luonnokset ja jatkamisen tehtävänä tai tunteina.
 
@@ -52,8 +50,8 @@ Kun teet tapaamisesta tuntiluonnoksen, jatka [Tuntikirjauksissa](tuntikirjaukset
 
 Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit kuuluvat tuntiyhteenvetoon. Jos jaat yhden työn osiin, täytä kaikkien osuuksien minuutit erikseen.
 
-[Säilytä työ ja jatka uudella Macilla](tyotilan-palautus.md) kuvaa varmistuksen, palautuksen ja työn tarkistamisen.
+[Säilytä työ ja jatka toisella laitteella](tyotilan-palautus.md) kuvaa varmistuksen, palautuksen ja työn tarkistamisen.
 
-[ChromeOS-version käyttöönotto ja offline-kokeen tulokset](../chromeos.md#asenna-ja-jatka-työtä-selaimessa) kattavat tapaamisen, tuntiluonnoksen, asiakastarkistuksen ja päivityksen.
+[Selainversion käyttöönotto ja offline-kokeen tulokset](../chromeos.md#asenna-ja-jatka-työtä-selaimessa) kattavat tapaamisen, tuntiluonnoksen, asiakastarkistuksen ja päivityksen.
 
 [Asenna, päivitä, palaa tai poista selainversio](julkaisu.md)

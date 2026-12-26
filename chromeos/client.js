@@ -27,7 +27,10 @@
     };
   });
   window.addEventListener("appinstalled", () => { install.hidden = true; });
-  const channel = new BroadcastChannel("scratchpad-navigation-v1");
+  let channel;
+  try {
+    if ("BroadcastChannel" in window) channel = new BroadcastChannel("scratchpad-navigation-v1");
+  } catch { /* Cross-window navigation is optional. */ }
   const pending = new Map();
   let worker,
     ready,
@@ -57,14 +60,14 @@
     if (started && owner && id && typeof window.openLocalNote === "function")
       return window.openLocalNote(id);
   }
-  channel.onmessage = async ({ data }) => {
+  if (channel) channel.onmessage = async ({ data }) => {
     if (data?.type === "open" && owner && started && !document.querySelector(".local-backup[open]")) {
       if (data.id || data.drive) {
         try { await window.workspaceDrafts.flushAll(); } catch { return; }
         if (window.driveChangesPending?.(document.getElementById("view-drive"))) return;
         if (data.drive ? !window.openLocalDrive?.(data.drive) : !(await openNote(data.id))) return;
       }
-      channel.postMessage({ type: "opened", nonce: data.nonce });
+      channel?.postMessage({ type: "opened", nonce: data.nonce });
     } else if (data?.type === "opened" && blocked && data.nonce === requestID) {
       showBlock(dataMessage());
     }
@@ -78,8 +81,13 @@
     return new Promise((resolve, reject) => {
       const fail = () => {
         owner = false;
-        const message =
-          "Paikallista kantaa ei voitu avata. Tarkista selaimen tallennustila ja käyttöoikeudet. Älä poista sivustotietoja.";
+        const missing = [];
+        if (!isSecureContext) missing.push("suojattu HTTPS-yhteys tai localhost");
+        if (!navigator.locks) missing.push("Web Locks");
+        if (!navigator.storage?.getDirectory) missing.push("Origin Private File System (OPFS)");
+        const message = missing.length
+          ? `Tämä selain tai osoite ei tarjoa työtilan tarvitsemaa tallennusta (${missing.join(", ")}). Avaa Scratchpad ajantasaisessa selaimessa samalla HTTPS-osoitteella tai localhost-osoitteella. Älä poista sivustotietoja.`
+          : "Paikallista kantaa ei voitu avata. Tarkista selaimen tallennustila ja käyttöoikeudet. Älä poista sivustotietoja.";
         if (!started) showBlock(message);
         else
           state.textContent =
@@ -107,7 +115,7 @@
           showBlock(
             "Työtila on jo auki toisessa ikkunassa. Sulje se ennen uudelleenyritystä.",
           );
-          channel.postMessage({ type: "open", id: noteID(), drive: driveID(), nonce: requestID });
+          channel?.postMessage({ type: "open", id: noteID(), drive: driveID(), nonce: requestID });
           worker.terminate();
           reject(Error("Työtila käytössä"));
           return;
@@ -206,7 +214,7 @@
     if (event.persisted) location.reload();
   });
   window.addEventListener("pagehide", () => {
-    channel.close();
+    channel?.close();
     worker?.terminate();
   });
   ready.then(

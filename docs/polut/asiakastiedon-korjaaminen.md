@@ -65,6 +65,6 @@ Kohdejärjestelmä sallii valitun kentän päivityksen käyttäjän oikeuksilla.
 [yritys]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/komponentit/bigquery/skeemat/gold_core/organization.json
 [paikallinen]: ../tekninen-design.md#paikallinen-työskentely-ja-suunnan-vaihtaminen
 
-## Jatka keskeneräistä vertailua ChromeOS-versiossa
+## Jatka keskeneräistä vertailua selainversiossa
 
 Kirjoita yritys ja lähdeviite. Odota paikallista kuittausta. Voit palata **Asiakastiedon tarkistus** -näkymään samassa Chrome-profiilissa ilman yhteyttä. Täydennä nykyinen ja ehdotettu arvo vasta, kun olet tarkistanut ne. Valitse **Näytä vertailu** ja tallenna vertailu paikallisesti. Tarkista muutos Työnäkymästä ennen lähdejärjestelmän avaamista.
