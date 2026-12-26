@@ -4,18 +4,39 @@
 
 ## Työpäivä ja yhteydet
 
-1. Avaa **Yhteydet** ja syötä sovittimen näyttämä kertakoodi. Jos palautat vanhan työtilan, palauta se ennen yhdistämistä tyhjään profiiliin.
+1. Avaa **Yhteydet** ja valitse **Valitse Google-työtili** tai **Yhdistä Odoo-testiin**. Voit avata yhteydet eri aikaan. Jos palautat vanhan työtilan, palauta se ennen yhdistämistä tyhjään profiiliin.
 2. Päivitä kalenteri erikseen. **Aamudaily** lukee seuraavan työpäivän tiedot paikallisesta SQLitestä. Tarkista haun ajankohta. Viikonloput, tunnetut vapaapäivät ja koko päivän poissaolot vaikuttavat valintaan.
 3. Kirjaa **Kollegan kanssa** -näkymässä puheenaihe tai lupaus. Osallistujan sähköpostiosoite yhdistää asian tapaamisiin. Tarkista päivän päätteeksi aikakriittiset asiat erikseen.
-4. Valitse **Tuntikirjaukset**, kuukausi ja **Hae kuukauden luonnokset ja testiluettelo**. **Päivitä projektit ja tehtävät** lukee odoo_testin luettelon uudelleen. **Täsmäytä paikallisesti** toimii myös ilman yhteyttä. Työn tarkoitus ja laskutettavuus ovat eri tietoja. Projekti voi täsmätä ilman tehtävää. Tunnit säilyvät luonnoksina.
+4. Valitse **Tuntikirjaukset** ja kuukausi. Selain käyttää työtilan omia luonnoksia. **Päivitä projektit ja tehtävät** lukee odoo_testin luettelon uudelleen. **Täsmäytä paikallisesti** toimii myös ilman yhteyttä. Työn tarkoitus ja laskutettavuus ovat eri tietoja. Projekti voi täsmätä ilman tehtävää. Tunnit säilyvät luonnoksina.
 5. Avaa **Oma Drive**, valitse dokumentti ja **Avaa paikallinen sisältö**. **Hae tiedosto Giteaan** näyttää kohteen ennen arkistointia. Tarkista Gitean tallennusviesti ja Google Docsin viimeisin julkaisukuittaus erikseen. Pelkkä arkistointi ei julkaise muutosta Driveen.
 
-### Käynnistä yhden käyttäjän sovitin Macilla
+### Käynnistä selainversio ilman Macia
+
+Rakenna tyhjään hakemistoon Node.js:llä. Testissä käytettiin versiota 26. Käynnistys ei lue kotihakemiston asetuksia eikä tarvitse Git-ohjelmaa, Go-palvelinta, Pythonia tai Codexia. Käytä omaa Google Cloudin **Web application** -asiakasta ja lisää sen sallittuihin JavaScript-alkuperiin sivuston tarkka osoite. Alla olevat muuttujat sisältävät vain julkisia asetuksia.
+
+```sh
+export SCRATCHPAD_GOOGLE_WEB_CLIENT_ID='<selainasiakkaan julkinen tunnus>'
+# Aseta nämä vain, jos oma yksityinen arkisto on käytössä.
+export SCRATCHPAD_GITEA_REPO='https://git.example.org/oma-tunnus/scratchpad-drive'
+export SCRATCHPAD_GITEA_RELAY=1
+node scripts/build-chromeos.mjs ../scratchpad-web
+node scripts/serve-chromeos.mjs ../scratchpad-web
+```
+
+Avaa http://127.0.0.1:18766/ samalla laitteella. Valmis koepaketti käynnistyy puretusta hakemistosta komennolla `node serve-chromeos.mjs app`. Paketin Google-asiakas on rekisteröity juuri tähän osoitteeseen. Google näyttää kirjautumisessa testiprojektin yhteisen nimen **people-claims**. Selainasiakkaan nimi on **Scratchpad ChromeOS**. Älä käynnistä samanaikaisesti Mac-version Odoo-kirjautumista samaan porttiin.
+
+**Hallittu HTTPS-jakelu.** Aja Node.js-palvelu Linuxissa TLS-välityspalvelimen takana. Määritä `SCRATCHPAD_ORIGIN` julkiseksi HTTPS-alkuperäksi ilman loppukauttaviivaa ja välitä alkuperäinen Host. Palvelin kuuntelee vain osoitteessa 127.0.0.1 ja portissa `PORT` (oletus 18766). Rekisteröi sama alkuperä Googlelle ja sen polku `/callback` Odoo-yhdyskäytävän scratchpad-asiakkaalle ennen verkkokäyttöä. Nykyinen Odoo-rekisteröinti kattaa vain paikallisen koeosoitteen. Julkaise kuoresta erillään vain palvelinkoodi. Palvele selaimelle pelkkä koontihakemisto. PWA säilyttää tiedot alkuperäkohtaisesti. Siirrä työtila varmistuksella, jos osoite muuttuu.
+
+**Gitea.** Anna Yhteydet-näkymässä oman tilin käyttöavain. Tarvitaan kirjautuneen käyttäjän ja yksityisen repon luku sekä tallennettaessa sisällön kirjoitus. Avainta ei sijoiteta koontiin. Selaimen suora yhteys edellyttää Gitealta sallittua alkuperää ja Authorization-otsaketta. Kun `SCRATCHPAD_GITEA_RELAY=1`, käynnistä palvelin samalla `SCRATCHPAD_GITEA_REPO`-arvolla kuin koonti. Tällöin vain palvelimen täytyy tavoittaa Gitea. Suojattu verkko-osoite ja kunkin käyttäjän oma arkisto on määritettävä jakelussa. Paikallinen HTTP-osoite hyväksytään vain välitystilassa loopback-kokeeseen. Koepaketissa ei ole arkisto-osoitetta.
+
+**Koe ilman Mac-sovitinta.** Chrome vahvisti työtilin ja luki suoraan Googlelta kahdeksan tapaamista 7.1.2027. Tyhjä työtila huomioi poissaolon ja Suomen pyhäpäivät. Driven ensimmäinen päivitys toi paikalliseen kantaan 6 270 tiedoston metatiedot, koska hakukenttä ei rajannut päivitystä. Korjauksen jälkeen haku löysi yhden dokumentin. Scratchpadin oman testidokumentin versio 3 avautui editoriin. Odoo palautti 58 projektia ja 80 tehtävää. Aiemman Mac-kokeen 45 luonnosta eivät siirry automaattisesti uuden osoitteen työtilaan. Gitea-sovittimen erillinen Node.js-lukukoe avasi yksityisestä arkistosta yhden dokumentin ja viisi historiaversiota. Gitean selaintallennus, Docs-julkaisu ja Chromebook-käyttö jäivät todentamatta. Kokeessa ei lähetetty tunteja.
+
+### Valinnainen aiempi Mac-sovitin
 
 Käytä omaa Scratchpad-profiilia, johon Google-, Gitea- ja Odoo-yhteydet on jo määritetty. Rakenna repon juuresta tyhjään kohdehakemistoon.
 
 ```sh
-node scripts/build-chromeos.mjs "$PWD/../scratchpad-pwa"
+SCRATCHPAD_CHROMEOS_BRIDGE=1 node scripts/build-chromeos.mjs "$PWD/../scratchpad-pwa"
 go build -o ../scratchpad-bridge .
 export SCRATCHPAD_CALENDAR_TOKEN_HELPER="$PWD/scripts/calendar-token"
 export SCRATCHPAD_DRIVE_HELPER="$PWD/scripts/drive"
@@ -146,7 +167,7 @@ Ratkaise pilotin yhteydessä pysyvä HTTPS-osoite, ChromeOS-profiilien säilytys
 Avaa Scratchpad samalla osoitteella ja samassa työtilin Chrome-profiilissa. Odota **Valmis offline-käyttöön**. Kun Chrome tarjoaa asennusta, valitse **Asenna Muistilehtiö** ja vahvista asennus selaimessa. Voit jatkaa myös välilehdessä. Eri osoitteeseen tai porttiin avattu työtila käyttää erillistä kantaa.
 
 - [Tapaamisen kirjaus](polut/asiakastapaamisen-kirjaaminen.md) ja [asiakastiedon tarkistus](polut/asiakastiedon-korjaaminen.md) toimivat paikallisesti. Työnäkymässä näkyvät myös aiemmin tallennetut omat kirjaukset sekä haetut kalenteritapahtumat.
-- Valitse **Yhteydet** ja yhdistä sovittimeen. Jos sovitin ja Chrome ovat samalla laitteella paikallisessa osoitteessa, **Kirjaudu Odoo-testiin** käynnistää Scratchpadin kirjautumisen. Avaa muodostunut linkki. Kun saat kuittauksen, palaa tuntikirjauksiin ja päivitä projektit ja tehtävät. Sovittimelle tarvitaan myös `SCRATCHPAD_ODOO_TEST_HELPER`. Etäkäytössä paikallinen paluuosoite ei tavoita toisella laitteella olevaa sovitinta.
+- Vain aiemmassa Mac-sovitintilassa valitse **Yhteydet** ja yhdistä sovittimeen. Jos sovitin ja Chrome ovat samalla laitteella paikallisessa osoitteessa, **Kirjaudu Odoo-testiin** käynnistää Scratchpadin kirjautumisen. Avaa muodostunut linkki. Kun saat kuittauksen, palaa tuntikirjauksiin ja päivitä projektit ja tehtävät. Sovittimelle tarvitaan myös `SCRATCHPAD_ODOO_TEST_HELPER`. Etäkäytössä paikallinen paluuosoite ei tavoita toisella laitteella olevaa sovitinta.
 - [Oman Driven](polut/oma-drive.md) dokumenttilinkki ohjataan työtilaa pitävään ikkunaan. Jos siirtyminen ei onnistu, tarkista ensin avoimen ikkunan tallentamattomat muutokset.
 - Valitse **Tarkista päivitykset**. Kun päivitys odottaa, varmista tallennuskuittaus, sulje ikkunat ja avaa sovellus uudelleen.
 

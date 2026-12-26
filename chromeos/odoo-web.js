@@ -19,7 +19,7 @@
 
     function callbackMessage(event) {
       if (!pending || event.origin !== callbackOrigin || event.source !== pending?.popup) return;
-      if (event.data?.type !== "scratchpad-odoo-oauth") return;
+      if (event.data?.type !== "scratchpad-odoo-oauth" || event.data.state!==pending.state) return;
       const p = pending; pending = null;
       p.popup.close(); p.resolve(event.data);
     }
@@ -65,7 +65,7 @@
       if (!popup) throw fail("Salli Odoon kirjautumisikkuna ja yritä uudelleen.");
       const result = await new Promise((resolve, reject) => {
         const timer = setInterval(() => { if (popup.closed && pending) { clearInterval(timer); pending = null; reject(fail("Odoon kirjautumisikkuna suljettiin.")); } }, 500);
-        pending = { popup, resolve: value => { clearInterval(timer); resolve(value); } };
+        pending = { popup, state, resolve: value => { clearInterval(timer); resolve(value); } };
       });
       if (result.state !== state || !result.code) throw fail("Odoon kirjautumista ei voitu vahvistaa.");
       const form = new URLSearchParams({ grant_type: "authorization_code", client_id: cid, code: result.code, redirect_uri: redirectUri, code_verifier: verifier, resource: endpoint });
@@ -109,10 +109,10 @@
     }
     async function callTool(name, args) {
       const result = (await mcp("tools/call", { name, arguments: args })) || {};
-      if (result.isError) throw fail(`Odoo tool ${name} failed`);
+      if (result.isError) throw fail(`Odoo-haku epäonnistui.`);
       if (result.structuredContent != null) return result.structuredContent;
       for (const item of result.content || []) if (item.type === "text") { try { return JSON.parse(item.text); } catch {} }
-      throw fail(`Odoo tool ${name} returned no structured result`);
+      throw fail(`Odoo-haku ei palauttanut odotettuja tietoja.`);
     }
     async function pages(tool, args) {
       const rows = []; let offset = 0;
@@ -120,11 +120,11 @@
         const result = await callTool(tool, { ...args, limit: PAGE_SIZE, offset });
         if (Array.isArray(result)) return rows.concat(result);
         const page = result?.items ?? result?.results ?? result?.records;
-        if (!Array.isArray(page)) throw fail(`Odoo ${tool} returned an invalid page`);
+        if (!Array.isArray(page)) throw fail(`Odoo palautti virheellisen tulossivun.`);
         rows.push(...page);
         const next = result.next_offset;
         if (next == null) return rows;
-        if (!Number.isInteger(next) || next <= offset) throw fail("Odoo returned an invalid page offset");
+        if (!Number.isInteger(next) || next <= offset) throw fail("Odoon seuraava tulossivu ei ole kelvollinen.");
         offset = next;
       }
     }

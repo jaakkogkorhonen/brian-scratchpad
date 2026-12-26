@@ -172,6 +172,7 @@
     }
     async function commitDoc(id, file, text, baseVersion, revision, kind, options = {}) {
       const previous = await readDoc(id).catch((error) => error.status === 404 ? null : Promise.reject(error));
+      if (previous && kind==="draft" && Number(revision)!==previous.revision) fail(409,"Gitean luonnos on muuttunut.");
       if (previous) previous.versions = await versionHistory(id, previous);
       const nextRevision = (previous?.revision || 0) + 1;
       const sourceVersion = String(options.sourceVersion ?? (kind === "draft" ? (baseVersion || file?.version || previous?.file?.version) : (file?.version || previous?.file?.version)) ?? "");
@@ -207,7 +208,7 @@
       const metaResult = await writeFiles(id, paths, `Save Scratchpad document ${id}`);
       const commitSHA = metaResult?.commit?.sha;
       if (!/^[0-9a-f]{40,64}$/i.test(String(commitSHA || ""))) fail(502, "Gitea ei vahvistanut arkistoversiota.");
-      const detail = await readDoc(id);
+      const detail = await readDoc(id,commitSHA);
       const expectedText = kind === "draft" ? previous?.text ?? "" : content;
       if (detail.sha !== commitSHA || detail.text !== expectedText || (kind === "draft" && detail.draft !== content) || detail.revision !== nextRevision || detail.file.name !== nextFile.name || detail.file.savedVersion !== sourceVersion)
         fail(502, "Gitean paluuluku ei vastannut tallennettua sisältöä.");
@@ -265,7 +266,7 @@
         }
         const source = await google.download({ id, account: archived?.account });
         const next = { ...source, file: { ...source.file, id } };
-        if (archived && String(archived.file.version) === String(source.file?.version) && archived.text === cleanText(source.text))
+        if (archived && archived.docsRevision && archived.account && String(archived.file.version) === String(source.file?.version) && archived.text === cleanText(source.text))
           return { ...archived, docsRevision: source.docsRevision || archived.docsRevision, account: source.account || archived.account };
         return commitDoc(id, next.file, source.text, source.file?.version || "", input.revision, "source", { sourceVersion: source.file?.version, docsRevision: source.docsRevision, account: source.account, receipt: archived?.receipt });
       }

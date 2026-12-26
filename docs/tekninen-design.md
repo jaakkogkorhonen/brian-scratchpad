@@ -1,6 +1,6 @@
 # Scratchpadin tekninen suunnitelma
 
-[ChromeOS-version työpäivä ja yhteydet](chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Ulkoiset haut ja arkistointi tarvitsevat erikseen käynnistetyn käyttäjäkohtaisen sovittimen. Koe tehtiin Macin Chromessa. Chromebookin laitekoe on avoin.
+[ChromeOS-version työpäivä ja yhteydet](chromeos.md#työpäivä-ja-yhteydet) kattavat aamudailyn, puheenaiheet, päivän päättämisen, tuntien paikallisen täsmäytyksen ja dokumenttien käsittelyn. Työtila säilyy selainprofiilin SQLitessä. Google toimii suoraan selaimesta. Odoon testiluettelo haetaan saman sivuston Node.js-palvelun kautta. Gitea tarvitsee saavutettavan yksityisen arkiston. Selainpolku ei tarvitse Macin käynnistintä. Chromebookin laitekoe on avoin.
 
 ## Mac-sovellus
 
@@ -409,4 +409,12 @@ Tapaaminen ja asiakastiedon tarkistus käyttävät samoja lomakkeita Macissa ja 
 
 Web Lockin haltija käsittelee myös toisen välilehden Drive-linkit BroadcastChannelin kautta. Se odottaa luonnosjonon valmistumista ja jättää siirtymisen tekemättä, jos Drive-editorissa on tallentamattomia muutoksia. Ohjauksen kuittaus ei vahvista tiedoston hakua.
 
-Saman alkuperän sovittimen sallittuihin reitteihin kuuluu POST /api/connections/odoo. Reitti vaatii istunnon ja X-Scratchpad-otsakkeen. Käyttöliittymä näyttää kirjautumisen vain paikallisessa osoitteessa, koska OAuth-paluuportti 18766 on käyttäjän laitteella. Google-työpöytäkirjautuminen, Mac-varmistuksen vienti ja tuntien lähetys pysyvät tämän reittijoukon ulkopuolella.
+Valinnaisen Mac-sovittimen sallittuihin reitteihin kuuluu POST /api/connections/odoo. Reitti vaatii istunnon ja X-Scratchpad-otsakkeen. Käyttöliittymä näyttää kirjautumisen vain paikallisessa osoitteessa, koska OAuth-paluuportti 18766 on käyttäjän laitteella. Google-työpöytäkirjautuminen, Mac-varmistuksen vienti ja tuntien lähetys pysyvät tämän reittijoukon ulkopuolella.
+
+### Selainyhteydet
+
+Oletuskoonti käyttää `chromeos/services.js`-reititystä. Selain sitoo Google-tilin varmennettuun sub-tunnisteeseen, Odoo-tilin yhtiön ja käyttäjän tunnistepariin sekä Gitean osoitteeseen ja repon tunnisteeseen. Sidokset ja haettu työaineisto sisältyvät SQLite-varmistukseen. Käyttöavaimet ja OAuth-istunnot jäävät muistiin. Uusi ikkuna edellyttää uutta yhteyttä. Työtilan avaaminen ja aamudailyn lukeminen eivät käynnistä verkkohakuja.
+
+Google Identity Services antaa lyhytikäisen käyttöoikeuden. Kalenteripäivän rajat lasketaan Europe/Helsinki-ajassa. Docs-kirjoitus tarkistaa Drive-version ja Docs-revision, lähettää muutoksen requiredRevisionId-ehdolla ja lukee tekstin uudelleen. Julkaisu on rajattu yksivälilehtiseen tekstiin. Gitean Contents-rajapinta tallentaa tekstin tai luonnoksen ja metatiedot yhdessä commitissa. Google-versio ja Git-commit ovat eri tunnisteet.
+
+Odoo käyttää kertakoodia, tilaparametria ja PKCE S256 -tarkistusta. Service worker ohittaa kirjautumisen paluupolun. Suora CORS-esikysely palautti 403 ja paikallinen Gitea 405. `scripts/serve-chromeos.mjs` välittää vain kiinteän testiyhdyskäytävän koodinvaihdon ja sallitut MCP-lukutoiminnot sekä valinnaisen Gitea-arkiston rajatut pyynnöt. Käyttäjäkohtaisia tunnuksia ei tallenneta palvelimelle. [Käynnistys ja koetulokset](chromeos.md#käynnistä-selainversio-ilman-macia).
