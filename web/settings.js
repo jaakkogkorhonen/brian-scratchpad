@@ -8,7 +8,7 @@
     const guidance = document.querySelector('#settings-guidance');
     if (!profile || !repo || !button || !status || !guidance) return;
     const show = value => {
-      profile.textContent = value.profile || 'default';
+      profile.textContent = [value.profile || 'default', value.version && 'Scratchpad ' + value.version].filter(Boolean).join(' · ');
       repo.value = value.giteaRepo || '';
       guidance.hidden = !!value.giteaRepo;
     };

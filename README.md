@@ -1,5 +1,9 @@
 # Scratchpad eli Muistilehtiö
 
+## Mac-asennus
+
+[Asennus, päivitys ja palautus](docs/mac-asennus.md). Mac-paketin päivitys 0.1.0 → 0.1.1 on kokeiltu Apple Silicon -Macilla käyttäjäkohtaisella asennuksella. Paikallinen testipaketti ei ole vielä Developer ID -allekirjoitettu tai notarisoitu.
+
 ## Oma Drive
 
 [Hae ja käsittele tiedostoja](docs/polut/oma-drive.md) Muistilehtiössä. Google Drive säilyttää alkuperäiset tiedostot, yksityinen Gitea valitut tiedostoversiot ja SQLite paikallisen haun sekä luonnokset. Oma Drive tallentaa muokkaukset automaattisesti paikalliseksi luonnokseksi; Gitea-versio ja Google Docs -julkaisu tehdään erillisillä toiminnoilla. [Yhteydet ja asennus](docs/drive.md).

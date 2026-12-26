@@ -20,6 +20,10 @@ Tavoite on ensimmäinen itsenäisesti asennettava Mac-versio Chrome-käyttöön 
 
 Yhdellä Mac-käyttäjällä kokeiltiin kahta nimettyä Scratchpad-profiilia. Chrome näytti SQLite-varmistuksesta palautetun muistiinpanon, tehtävän ja tuntiluonnoksen. Toisen profiilin käynnistäminen samassa osoitteessa vaati uuden kertakoodin. Kirjaukset ja tallennettu Gitea-osoite eivät näkyneet toisessa profiilissa. Eri Mac-käyttäjät, erilliset Google- ja Odoo-kirjautumiset sekä toisen työntekijän täsmäytys ovat vielä kokeilematta.
 
+## Mac-paketin päivityskoe
+
+[Mac-paketin](mac-asennus.md) kaksi paikallista koontia asennettiin peräkkäin macOS Installerilla samaan käyttäjäkohtaiseen Ohjelmat-kansioon. Vertailukoonnissa 0.1.0 käytettiin palvelua versiosta `63d7367`. Chrome avasi erilliseen kantaan palautetun julkaisukokeen muistiinpanon, tehtävän ja tuntiluonnoksen. Versiossa 0.1.1 näkyivät myös ennen päivitystä kirjoitetun luonnoksen otsikko ja teksti. Kokeessa käynnistettiin paketin palvelu erikseen. Natiivin käynnistysikkunan käyttö, puhdas Mac, Developer ID -allekirjoitukset, notarisaatio ja Gatekeeperin jakelutarkistus ovat vielä todentamatta.
+
 ## Ennen jakelua
 
 | Työ | Mistä onnistuminen tunnistetaan |

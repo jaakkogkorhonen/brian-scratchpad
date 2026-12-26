@@ -10,7 +10,10 @@ import (
 	"strings"
 )
 
+var buildVersion = "dev"
+
 type settingsValue struct {
+	Version   string `json:"version,omitempty"`
 	Profile   string `json:"profile"`
 	GiteaRepo string `json:"giteaRepo"`
 }
@@ -69,7 +72,7 @@ func authorizedSettings(w http.ResponseWriter, r *http.Request, token string) bo
 }
 
 func writeSettings(w http.ResponseWriter, db *sql.DB) {
-	value := settingsValue{Profile: settingsProfile()}
+	value := settingsValue{Profile: settingsProfile(), Version: buildVersion}
 	err := db.QueryRow(`SELECT gitea_repo FROM user_settings WHERE profile=?`, value.Profile).Scan(&value.GiteaRepo)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"message": "Asetuksia ei saatu luettua."})
