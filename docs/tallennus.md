@@ -1,5 +1,11 @@
 # Tallennus ja palautus
 
+## Tuntirivin tallennus
+
+Tietueen tunniste ja versio yhdistävät työnäkymän, täsmäytyksen ja kuittauksen. Alkuperäisen päivän tekstiä voi lukea. Sen muokkaus on poistettu käytöstä. Ota ennen päivitystä yhtenäinen SQLite-varmistus esimerkiksi SQLite Backup APIlla. Tarkista palautus erillisessä hakemistossa vertaamalla lähteitä, kohdistuksia ja minuutteja sekä ajamalla `PRAGMA quick_check`.
+
+[Tietomalli ja siirtyminen vanhasta kannasta](tekninen-design.md)
+
 ## Mitä säilytetään
 
 Scratchpad tallentaa kaiken pysyvän työtilan paikalliseen SQLite-tietokantaan. Kirjaukset ja historia, päiväkohtainen suunnitelma ja loppuarvio, lomakkeiden luonnokset, tuntikirjaukset, kalenteripäivät, pyhät, poissaolot, käsitellyt Gold-rivit sekä valinnaisen Gitea-yhteyden paikalliset viitteet ja kuitit ovat samassa kannassa. Käyttöliittymän hetkellinen tila, kuten kohdistin, ei ole työn tallennus. Google-valtuus sekä ulkoisen sovittimen omat tunnukset säilyvät erillään.

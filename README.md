@@ -1,5 +1,7 @@
 # Scratchpad eli Muistilehtiö
 
+Tuntien valmistelu, täsmäytys ja muokkaus käyttävät nyt samaa paikallista tuntiriviä. [Avaa tuntikirjausten ohje](docs/polut/tuntikirjaukset.md) tai tutustu [kollegajakelun vaiheisiin](docs/kollegajako.md).
+
 Scratchpad on henkilökohtainen työtila Chromessa. Kirjaa kesken jäänyt ajatus, valmistaudu seuraavaan tapaamiseen tai tee muistiinpanosta jatkotehtävä. Go-palvelu ja SQLite toimivat omalla koneella.
 
 **Aloitamme ilman Briania.** Kehitysversio toimii myös ilman Google-tiliä, Giteaa ja tekoälyavustajaa. Google Kalenterin voi kytkeä erikseen. Tuntikirjaukset, asiakastiedon korjaukset ja tapaamisyhteenvedot jäävät omalle laitteelle. Toteutuneet tunnit kirjataan 1.1.2027 alkaen Odoohon. Scratchpad ei lähetä tietoja automaattisesti Odoohon, Brianiin tai HubSpotiin.

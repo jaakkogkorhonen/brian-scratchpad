@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"net/http"
 	"path/filepath"
 	"testing"
 )
@@ -32,6 +33,15 @@ func TestLocalMatchingAndBillingAreIndependent(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
+	mux := http.NewServeMux()
+	if err := installWorkspace(mux, db, "token"); err != nil {
+		t.Fatal(err)
+	}
+	installHourCommit(mux, db, "token", "")
+	if err := migrateHours(db); err != nil {
+		t.Fatal(err)
+	}
+	vv = map[string]int{}
 	run := func(d *localDecision) []matchRow {
 		m, e := localRun(ctx, db, "2027-01", vv, d, false)
 		if e != nil {
@@ -43,11 +53,12 @@ func TestLocalMatchingAndBillingAreIndependent(t *testing.T) {
 	if len(rows) != 4 || rows[0].ProjectID != 13 || rows[0].TaskID != 0 || rows[0].Billing != "unknown" || rows[0].Minutes != 30 || rows[1].TaskID != 101 || rows[1].Minutes != 0 {
 		t.Fatal(rows)
 	}
-	d := &localDecision{Key: rows[0].Key, Version: 1, Scope: "series", Purpose: "internal", Billing: "billable", ProjectID: 13}
+	d := &localDecision{RecordID: rows[0].RecordID, Key: rows[0].Key, Version: rows[0].Version, Scope: "series", Purpose: "internal", Billing: "billable", ProjectID: 13}
 	rows = run(d)
 	if rows[2].Billing != "billable" || rows[2].Purpose != "internal" || rows[1].Billing != "unknown" {
 		t.Fatal(rows)
 	}
+	d.Version = rows[0].Version
 	d.Scope = "once"
 	d.Billing = "nonbillable"
 	rows = run(d)
@@ -64,7 +75,7 @@ func TestLocalMatchingAndBillingAreIndependent(t *testing.T) {
 	if rows = run(nil); rows[0].ProjectID != 0 || rows[0].Billing != "unknown" {
 		t.Fatal(rows)
 	}
-	vv[rows[0].Key]++
+	vv[rows[0].RecordID] = rows[0].Version + 1
 	if _, e := localRun(ctx, db, "2027-01", vv, nil, false); e == nil {
 		t.Fatal("stale draft accepted")
 	}

@@ -35,3 +35,9 @@ Scratchpadin polun nimi on tiedoston nimi ilman päätettä. Brianille lähtevä
 [pohja]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/polut/README.md
 [asiakkuus]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/polut/asiakkuuden-hoito.md
 [yllapito]: https://github.com/Gapps-Oy/brian/blob/a8ad933eb80e69ca76f8785e2793a1989410a394/docs/polut/master-datan-yllapito.md
+
+## Tapaamisesta tuntien tarkistukseen
+
+Kun teet tapaamisesta tuntiluonnoksen, jatka [Tuntikirjauksissa](tuntikirjaukset.md) samalta riviltä. Valitse työpäivä ja avaa rivi työnäkymässä. Jos työllä ei ole tapaamista, aloita valitulle päivälle **Uusi tuntiluonnos**. Voit jättää toteuman avoimeksi. Päivän päättäminen ei lähetä tunteja Odoohon.
+
+Muistiinpanosta voi tehdä myös tehtävän tai puheenaiheen. Vain tuntirivit kuuluvat tuntiyhteenvetoon. Jos jaat yhden työn osiin, täytä kaikkien osuuksien minuutit erikseen.

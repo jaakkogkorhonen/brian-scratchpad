@@ -1,5 +1,19 @@
 # Scratchpadin tekninen suunnitelma
 
+## Yhteinen paikallinen tuntirivi
+
+[Tuntikirjausten käyttäjäpolku](polut/tuntikirjaukset.md) käyttää samaa `workspace_records`-taulun `hours`-riviä alkaen tapaamisesta tai käsin tehdystä luonnoksesta aina mahdolliseen Odoo-kuittaukseen. Muutos säilyttää tunnisteen ja tallentaa uuden version historiaan. Kuittaus liittyy tiettyyn versioon.
+
+Käynnistyksessä Scratchpad tunnistaa vanhojen `hours:YYYY-MM-DD`-päivätekstien määrämuotoiset rivit. `hour_sources` sitoo alkuperäisen päiväavaimen ja rivin järjestysnumeron pysyvään tunnisteeseen. Yksikäsitteinen avain estää kaksoistuonnin. Virhe peruu koko tuontitransaktion. Vapaamuotoinen teksti säilyy alkuperäisessä päiväkirjauksessa. Tuntien osalta `/api/drafts` palvelee enää lukemista.
+
+`/api/local-match` lukee kuukauden työtilasta ja vertaa sitä paikalliseen projekti- ja tehtäväluetteloon. `local_match_rows` on laskettu tulos. Käyttäjän rivikohtainen päätös liittyy pysyvään tunnisteeseen. Projektilla voi olla nolla tehtävää. Työn tarkoitus ja laskutettavuus ovat erillisiä ulottuvuuksia. Jaetun työn lähderivi jää historiaan ja näkyviin, mutta vain jakamattomat osat lasketaan ja lähderivin lähetys estetään.
+
+### Varmennus tammikuun aineistolla
+
+Chromessa ennen ja jälkeen uudelleenkäynnistyksen näkyi 45 luonnosta. Projektikohdistuksia oli 41, joista 9 sisälsi tehtävän. Neljä jäi avoimeksi. Kaikkien rivien otsikot sekä projekti- ja tehtävätunnisteet vastasivat lähtötilannetta. Toteuma oli nolla minuuttia. Erillisessä saman aineiston kannassa yhden osarivin tallennus säilytti yhteenvetomäärän 45:ssä. Odoo-kirjausta ei tehty.
+
+Aiemmat päivätekstin muokkaukseen liittyvät kuvaukset alla koskevat vanhaa toteutusta.
+
 Tila. Ehdotus. Suunnitelma soveltaa [Brianin design-periaatteita][design] ja [toimintaohjetta][ohje] työntekijän Muistilehtiöön. [Käyttäjän polut](polut/README.md) määrittävät tarvittavat toiminnot.
 
 ## Ensimmäinen jakelu ilman Briania

@@ -61,100 +61,36 @@ window.localDrafts = function(api, signal) {
     hours() {return [...values].filter(([key,v])=>key.startsWith('hours:')&&v).sort(([a],[b])=>a.localeCompare(b));}
   };
 };
-window.renderHours = function(root,drafts,api) {
-  const rows=drafts.hours();
+window.renderHours = async function(root,api) {
   root.replaceChildren();
-  function add(parent,tag,text,cls=''){
-    const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
-  }
-  add(root,'p','OMALLA LAITTEELLA','eyebrow');
-  add(root,'h1','Tuntikirjaukset');
-  add(root,'p','Suunniteltu aika on arvio. Tarkista työ, asiakas, projekti ja toteutunut kesto päivittäin ennen kirjausta. Luonnoksia ei lähetetä eteenpäin.','lede');
+  const add=(parent,tag,text,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;};
+  add(root,'p','OMALLA LAITTEELLA','eyebrow'); add(root,'h1','Tuntikirjaukset');
+  add(root,'p','Tarkista työ ja toteutunut kesto. Odoo-tietojen lukeminen ei kirjaa tai muuta tunteja.','lede');
+  const records=await api('/api/workspace');
+  const hours=records.filter(r=>r.kind==='hours').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const legacy=await api('/api/drafts');
   const work=add(root,'div','','workspace-hours-actions');
-  const start=add(work,'button','Uusi tuntiluonnos','button secondary');
-  start.type='button'; start.onclick=()=>window.openWorkspace(null,'hours');
-  const linked=add(root,'section','','panel workspace-recent');
-  linked.hidden=true; window.workspaceHours?.(linked);
-  const create=add(root,'div','','calendar-date-controls');
-  const picker=add(create,'input','','line-input');picker.type='date';picker.setAttribute('aria-label','Työpäivä');
-  picker.value=new Intl.DateTimeFormat('sv-SE').format(new Date());
-  if(rows.length&&!rows.some(([key])=>key.slice(6,13)===picker.value.slice(0,7)))picker.value=rows[0][0].slice(6);
-  const open=add(create,'button','Avaa työpäivä','button secondary');
-  open.onclick=()=>{
+  const start=add(work,'button','Uusi tuntiluonnos','button secondary');start.type='button';start.onclick=()=>window.openWorkspace({kind:'hours',date:picker.value||today});
+  const controls=add(root,'div','','calendar-date-controls');
+  const picker=add(controls,'input','','line-input');picker.type='date';picker.setAttribute('aria-label','Työpäivä');
+  const today=new Intl.DateTimeFormat('sv-SE').format(new Date());
+  picker.value=hours.some(r=>(r.date||'').slice(0,7)===today.slice(0,7))||!hours.length?today:hours[0].date;
+  const open=add(controls,'button','Avaa tai luo työpäivä','button secondary');open.onclick=()=>{
     if(!picker.value)return;
-    const key='hours:'+picker.value;
-    if(!drafts.get(key))drafts.put(key,{text:'Asiakas ja projekti\nTyön kuvaus\nToteutunut aika\n'});
-    window.renderHours(root,drafts,api);
-    const card=document.getElementById(key);card.open=true;card.scrollIntoView();
+    const row=hours.find(r=>r.date===picker.value);
+    window.openWorkspace(row||{kind:'hours',date:picker.value});
   };
-  const localMatch=add(root,'section','','local-match-panel panel');
-  window.localMatchPanel(localMatch,picker,drafts,api);
-  const check=add(create,'button','Näytä Odoon testiin kirjatut tunnit','button secondary');
-  const dayResult=add(root,'p','','hours-match-status');
-  dayResult.style.whiteSpace='pre-line';
-  dayResult.setAttribute('aria-live','polite');
-  check.onclick=async()=>{
-    const date=picker.value;
-    if(!date)return;
-    check.disabled=true;dayResult.textContent='Haetaan päivän kirjauksia…';
-    try {
-      const result=await api('/api/odoo/day?date='+encodeURIComponent(date));
-      dayResult.textContent='Odoo · testi · '+date+'\n'+result.message;
-    } catch {dayResult.textContent='Tietoja ei saatu Odoon testiympäristöstä.';}
-    finally {check.disabled=false;}
-  };
-  const match=add(root,'button','Täsmäytä Odoon testitietoihin','button secondary');match.type='button';
-  add(root,'p','Valitun kuukauden ehdotukset perustuvat Odoon testiprojekteihin ja tehtäviin. Tunnit jäävät luonnoksiksi tälle laitteelle.','hours-match-origin');
-  const matchStatus=add(root,'p','','hours-match-status hours-match-result');matchStatus.setAttribute('aria-live','polite');
-  match.onclick=()=>runMatch(false);
-  async function runMatch(){
-    if(!picker.value){matchStatus.textContent='Valitse ensin työpäivä.';return;}
-    const month=picker.value.slice(0,7), keys=drafts.hours().map(([key])=>key).filter(key=>key.slice(6,13)===month);
-    if(!keys.length){matchStatus.textContent='Valitulle kuukaudelle ei ole luonnoksia.';return;}
-    match.disabled=true;matchStatus.textContent='Tallennetaan paikallisia tuntimuistiinpanoja…';
-    let resume;
-    try{
-      await drafts.settle(keys);const snapshot=new Map(keys.map(key=>[key,JSON.stringify(drafts.get(key))]));
-      const versions=drafts.versionSnapshot(keys);resume=drafts.pause(keys);
-      matchStatus.textContent='Täsmäytetään kuukauden tuntirivejä…';
-      const result=await api('/api/odoo/match',{method:'POST',body:JSON.stringify({month,versions,offline:false})});
-      drafts.applyMatched(result.rows,snapshot);
-      window.renderHours(root,drafts,api);
-      const status=root.querySelector('.hours-match-result');
-      status.textContent=`${month} · Odoon testiympäristö → SQLite · ${Number(result.matched)||0} projekti- ja tehtäväehdotusta, ${Number(result.unresolved)||0} avointa riviä. Tunnit jäivät luonnoksiksi.`;
-    }catch(error){matchStatus.textContent=`Täsmäytys ei onnistunut: ${error.message}`;}
-    finally{if(resume)resume();match.disabled=false;}
-  };
-  for(const [key,data] of rows){
-    const card=add(root,'details','','panel');card.id=key;
-    const day=new Date(key.slice(6)+'T12:00:00').toLocaleDateString('fi-FI',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    const summary=add(card,'summary',day+' · '+(data.title||'Oma luonnos'));
-
-    const area=add(card,'textarea','','line-input');area.value=data.text;area.rows=16;
-    area.setAttribute('aria-label','Tuntiluonnos '+day);
-
-    const sourceList=add(card,'div','','workspace-hours-actions');
-    const renderRows=()=>{
-      sourceList.replaceChildren();
-      const lines=workspaceSource.hours(key,drafts.get(key),drafts.versionSnapshot([key])[key]);
-      for(const [index,line] of lines.entries()){
-        if(line.match==='suggested' && line.refs.some(r=>r.system==='odoo_test'&&r.kind==='task')){
-          add(sourceList,'p',line.title+' · Ehdotus testitiedoista · '+line.project+' → '+line.task,'hours-match-origin');
-        }
-        const link=add(sourceList,'button','Avaa työnäkymässä · '+line.title,'text-button');
-        link.type='button';
-        link.onclick=async()=>{
-          try {
-            await drafts.settle([key]);
-            const source=workspaceSource.hours(key,drafts.get(key),drafts.versionSnapshot([key])[key])[index];
-            if(source)window.openWorkspace(source);
-          } catch(error){matchStatus.textContent=error.message;}
-        };
-      }
-    };
-    card.ontoggle=()=>{if(card.open)renderRows();};
-    area.oninput=()=>{drafts.put(key,{...data,text:area.value});};
-    area.addEventListener('blur',()=>{if(!sourceList.matches(':hover'))renderRows();});
-
+  const check=add(controls,'button','Näytä Odoon testiin kirjatut tunnit','button secondary');
+  const dayResult=add(root,'p','','hours-match-status');dayResult.style.whiteSpace='pre-line';dayResult.setAttribute('aria-live','polite');
+  check.onclick=async()=>{if(!picker.value)return;check.disabled=true;dayResult.textContent='Haetaan päivän kirjauksia…';try{const result=await api('/api/odoo/day?date='+encodeURIComponent(picker.value));dayResult.textContent='Odoo · testi · '+picker.value+'\n'+result.message;}catch{dayResult.textContent='Tietoja ei saatu Odoon testiympäristöstä.';}finally{check.disabled=false;}};
+  const localMatch=add(root,'section','','local-match-panel panel');window.localMatchPanel(localMatch,picker,api);
+  for(const row of hours.filter(r=>!r.date)){
+    const card=add(root,'section','','panel');add(card,'h2',row.title||'Päiväämätön tuntiluonnos');
+    const edit=add(card,'button','Avaa muokattavaksi','button secondary');edit.onclick=()=>window.openWorkspace(row,'edit');
+  }
+  for(const row of legacy.filter(r=>r.key.startsWith('hours:')&&r.data?.text)){
+    const card=add(root,'details','','panel');
+    add(card,'summary',new Date(row.key.slice(6)+'T12:00:00').toLocaleDateString('fi-FI',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · alkuperäinen päiväkirjaus');
+    add(card,'pre',row.data.text);
   }
 };

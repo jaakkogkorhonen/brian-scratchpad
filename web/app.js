@@ -24,13 +24,9 @@
   window.workspaceDrafts = drafts;
   window.workspaceSources = async () => {
     const [events, current] = await Promise.all([api('/api/workspace/calendar'),api('/api/state')]);
-    const days=drafts.hours();
-    await drafts.settle(days.map(([key])=>key));
-    const versions=drafts.versionSnapshot(days.map(([key])=>key));
     return [
       ...(current.items || []).map(workspaceSource.item),
       ...events.map(workspaceSource.calendar),
-      ...drafts.hours().flatMap(([key,data])=>workspaceSource.hours(key,data,versions[key]||0))
     ];
   };
   const workspace = window.createWorkspace({root:$('#view-workspace'),api,notice});
@@ -84,7 +80,7 @@
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
     if(name==='catchup')catchup.render();
-    if(name==='hours')window.renderHours($('#view-hours'),drafts,api);
+    if(name==='hours')window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));
     const labels = {workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
@@ -306,7 +302,7 @@
       const corr=drafts.get('correction')||{};
       for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
       catchup.restore();
-      if(state.view==='hours')window.renderHours($('#view-hours'),drafts,api);
+      if(state.view==='hours')window.renderHours($('#view-hours'),api);
     } catch {$('#draft-status').textContent='Luonnoksia ei saatu avattua. Lataa sivu uudelleen.';} finally {$('.app-shell').inert=false;}
   }
   start();

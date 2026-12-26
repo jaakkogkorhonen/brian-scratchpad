@@ -1,5 +1,15 @@
 # Tuntikirjaukset
 
+## Valmistele ja tarkista tunnit
+
+1. Avaa **Tuntikirjaukset** ja valitse työpäivä. **Uusi tuntiluonnos** käyttää valittua päivää. Jos teit luonnoksen tapaamisesta, avaa jo syntynyt rivi.
+2. Valitse **Täsmäytä paikallisesti** ja tarkista kuukauden projektit. Tehtävän voi jättää tyhjäksi, kun työ kohdistuu suoraan projektille. Tarkista työn tarkoitus ja laskutettavuus erikseen.
+3. Valitse **Avaa tuntirivi työnäkymässä**. Täydennä kuvaus ja toteutuneet minuutit työn jälkeen. **Tallenna työtilaan** säilyttää muutokset tällä laitteella.
+4. Jos työ jakautuu usealle projektille, valitse **Tee uusi tuntiluonnos tästä** kullekin osuudelle. Jo ensimmäinen tallennettu osuus siirtää alkuperäisen pois summasta. Tarkista siksi osien yhteismäärä.
+5. Palaa yhteenvetoon. Alkuperäinen päiväkirjaus löytyy avattavista lisätiedoista. Voit jättää tunnit luonnoksiksi. Lähetys Odoohon on erillinen toiminto.
+
+[Katso miten tiedot säilyvät](../tekninen-design.md). Alla olevat vanhan päivätekstin muokkausta ja suoraa Odoo-täsmäytystä koskevat vaiheet kuvaavat aiempaa käyttöliittymää.
+
 ## Käyttö ilman Briania
 
 Työntekijä valmistelee päivän työt omalla laitteellaan. Tavoitteena on pystyä tarkistamaan myöhemmin, mitä tehtiin, mille projektille ja kuinka kauan. Scratchpad ei tee laskutuspäätöstä.

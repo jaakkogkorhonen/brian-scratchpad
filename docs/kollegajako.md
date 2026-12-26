@@ -1,5 +1,17 @@
 # Scratchpadin jakaminen kollegoille
 
+## Matka yhteisestä tietomallista kollegapilottiin
+
+Ensimmäinen vaihe on toteutettu. Tuntien valmistelu ja täsmäytys käyttävät samaa [paikallista tietomallia](tekninen-design.md). Yhdellä Macilla tehty koe kattoi olemassa olevan kannan päivityksen ja uudelleenkäynnistyksen.
+
+Seuraavat vaiheet ovat vielä suunnitelmia.
+
+1. Erota Google- ja Odoo-yhteydet kehittäjän työkaluista. Kollegan pitää voida käyttää omia tunnuksiaan ilman Codexia. Paikallinen työ toimii myös ilman Briania.
+2. Ohjaa uusi käyttäjä tyhjästä kannasta ensimmäiseen muistiinpanoon, siitä tehtävään tai tuntiriviin ja takaisin keskeneräiseen työhön myös offline-tilassa.
+3. Tarkista täsmäytyssäännöt toisen käyttäjän omilla projekteilla. Pidä henkilökohtaiset päätökset käyttäjän omassa kannassa.
+4. Paketoi ja allekirjoita Mac-sovellus, tee notarisaatio ja testaa asennus, päivitys ja palautus puhtaalla käyttäjätilillä.
+5. Kokeile pienellä kollegajoukolla ja vertaa latenssia, kadenssia ja pivotointiin kulunutta aikaa.
+
 Tavoite on ensimmäinen itsenäisesti asennettava Mac-versio Chrome-käyttöön ilman Briania. Tämä on jakelusuunnitelma. Lähdekoodista rakennettava kehitysversio on käytettävissä.
 
 ## Ennen jakelua

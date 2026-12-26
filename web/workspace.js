@@ -385,7 +385,8 @@
         }
       });
       if (dl.childNodes.length) card.append(dl);
-      if (current.kind === 'hours' && current.id && !readOnly) {
+      const hasHourChildren = rows.some((r) => r.kind === 'hours' && r.sourceId === current.id);
+      if (current.kind === 'hours' && current.id && !current.excluded && !hasHourChildren && !readOnly) {
         const commit = el('section', 'workspace-hour-commit');
         commit.append(el('h3', 'workspace-label', 'Kirjaa tunnit Odoon testiympäristöön'));
         commit.append(
@@ -614,6 +615,7 @@
       select.dataset.field = 'kind';
       kinds.forEach((k) => select.append(new Option(labels[k], k)));
       select.value = current.kind;
+      if (current.kind === 'hours' && current.id) select.disabled = true;
       kind.append(select);
       grid.append(kind);
       input('title', 'Aihe');
@@ -767,7 +769,15 @@
         setRecord({ kind: kind || 'note', date: new Intl.DateTimeFormat('sv-SE').format(new Date()) });
         return;
       }
+      if (record.kind === 'hours' && !record.id) {
+        setRecord({ ...record, date: record.date || new Intl.DateTimeFormat('sv-SE').format(new Date()) });
+        return;
+      }
       const fromSource = isExternalSource(record);
+      if (kind === 'edit' && record.id) {
+        setRecord(record, false);
+        return;
+      }
       if (kind) {
         setRecord(derivativeFrom(record, kind), false, record);
         stash();

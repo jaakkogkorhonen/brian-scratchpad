@@ -145,7 +145,7 @@ func installHourCommit(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			var refs string
 			var kind string
 			in = hourHelperInput{ID: q.ID, Version: q.Version, Action: q.Action}
-			err = db.QueryRow("SELECT kind,body,date,minutes,refs FROM workspace_records WHERE id=? AND version=?", q.ID, q.Version).Scan(&kind, &in.Description, &in.Date, &in.Minutes, &refs)
+			err = db.QueryRow("SELECT kind,body,date,minutes,refs FROM workspace_records w WHERE id=? AND version=? AND NOT "+splitExists, q.ID, q.Version).Scan(&kind, &in.Description, &in.Date, &in.Minutes, &refs)
 			if err == sql.ErrNoRows {
 				conflict()
 				return
@@ -191,7 +191,7 @@ func installHourCommit(mux *http.ServeMux, db *sql.DB, token, helper string) {
 			}
 			in.Preview = prior.Message
 			b, _ := json.Marshal(in)
-			res, e := db.Exec(`UPDATE hour_commit_receipts SET status='pending',message='Tarkista kirjaus Odoosta.',payload=?,updated=? WHERE id=? AND version=? AND status='ready' AND EXISTS(SELECT 1 FROM workspace_records WHERE id=? AND version=?)`, string(b), time.Now().UTC().Format(time.RFC3339Nano), q.ID, q.Version, q.ID, q.Version)
+			res, e := db.Exec(`UPDATE hour_commit_receipts SET status='pending',message='Tarkista kirjaus Odoosta.',payload=?,updated=? WHERE id=? AND version=? AND status='ready' AND EXISTS(SELECT 1 FROM workspace_records w WHERE id=? AND version=? AND NOT `+splitExists+`)`, string(b), time.Now().UTC().Format(time.RFC3339Nano), q.ID, q.Version, q.ID, q.Version)
 			if e != nil {
 				failure()
 				return

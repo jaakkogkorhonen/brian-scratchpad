@@ -84,7 +84,7 @@ func main() {
 	mux.HandleFunc("POST /api/save", srv.saveItem)
 	mux.HandleFunc("POST /api/brian/cache", srv.cacheGold)
 	odooHelper := os.Getenv("SCRATCHPAD_ODOO_TEST_HELPER")
-	installOdooMatch(mux, db, token, odooHelper)
+	// Legacy day text is a read-only source after migration.
 	installLocalMatch(mux, db, token)
 	installLocalCatalog(mux, db, token, odooHelper)
 	installHourCommit(mux, db, token, os.Getenv("SCRATCHPAD_ODOO_COMMIT_HELPER"))
@@ -94,6 +94,9 @@ func main() {
 	installCalendar(mux, db, token)
 	installWorkspaceCalendar(mux, db, token)
 	if err := installWorkspace(mux, db, token); err != nil {
+		log.Fatal(err)
+	}
+	if err := migrateHours(db); err != nil {
 		log.Fatal(err)
 	}
 	installWorkdays(mux, db)

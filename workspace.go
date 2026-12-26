@@ -166,13 +166,18 @@ func workspacePost(w http.ResponseWriter, r *http.Request, db *sql.DB, token str
 		x.Version = 1
 	} else {
 		var v int
-		err = tx.QueryRowContext(ctx, "SELECT version,source_id,source_title,source_version,source_url FROM workspace_records WHERE id=?", x.ID).Scan(&v, &oldSource, &oldSourceTitle, &oldSourceVersion, &oldURL)
+		var oldKind string
+		err = tx.QueryRowContext(ctx, "SELECT kind,version,source_id,source_title,source_version,source_url FROM workspace_records WHERE id=?", x.ID).Scan(&oldKind, &v, &oldSource, &oldSourceTitle, &oldSourceVersion, &oldURL)
 		if errors.Is(err, sql.ErrNoRows) || err == nil && v != x.Version {
 			http.Error(w, "version conflict", 409)
 			return
 		}
 		if err != nil {
 			http.Error(w, "database error", 500)
+			return
+		}
+		if oldKind == "hours" && x.Kind != "hours" {
+			http.Error(w, "hour type is immutable", 409)
 			return
 		}
 		if x.SourceID != oldSource || x.SourceTitle != oldSourceTitle || x.SourceVersion != oldSourceVersion || (oldSource != "" && x.SourceURL != oldURL) {
@@ -182,51 +187,65 @@ func workspacePost(w http.ResponseWriter, r *http.Request, db *sql.DB, token str
 		x.Version++
 	}
 	x.Updated = time.Now().UTC().Format(time.RFC3339Nano)
-	refs, _ := json.Marshal(x.Refs)
-	payload, _ := json.Marshal(x)
-	vals := []any{x.ID, x.Version, x.Kind, x.Title, x.Body, x.Next, x.DoneWhen, x.Date, x.Customer, x.Person, x.Contact, x.Project, x.Task, x.Minutes, x.Match, x.Reason, x.Target, x.SourceID, x.SourceTitle, x.SourceVersion, x.SourceURL, x.Updated, string(refs)}
-	if creating {
-		_, err = tx.ExecContext(ctx, `INSERT INTO workspace_records(id,version,kind,title,body,next,done_when,date,customer,person,contact,project,task,minutes,match,reason,target,source_id,source_title,source_version,source_url,updated,refs) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, vals...)
-	} else {
-		var result sql.Result
-		result, err = tx.ExecContext(ctx, `UPDATE workspace_records SET version=?,kind=?,title=?,body=?,next=?,done_when=?,date=?,customer=?,person=?,contact=?,project=?,task=?,minutes=?,match=?,reason=?,target=?,source_id=?,source_title=?,source_version=?,source_url=?,updated=?,refs=? WHERE id=? AND version=?`, append(vals[1:], x.ID, x.Version-1)...)
-		if err == nil {
-			var n int64
-			n, err = result.RowsAffected()
-			if err == nil && n != 1 {
-				http.Error(w, "version conflict", http.StatusConflict)
-				return
-			}
-		}
-	}
-	if err != nil {
-		http.Error(w, "database error", 500)
-		return
-	}
-	if _, err = tx.ExecContext(ctx, "INSERT INTO workspace_history(id,version,saved_at,payload) VALUES(?,?,?,?)", x.ID, x.Version, x.Updated, string(payload)); err != nil {
-		http.Error(w, "database error", 500)
-		return
-	}
-	for _, pair := range []struct{ field, kind, name string }{{"customer", "customer", x.Customer}, {"person", "person", x.Person}, {"contact", "contact", x.Contact}, {"project", "project", x.Project}, {"task", "task", x.Task}} {
-		if _, err = tx.ExecContext(ctx, "DELETE FROM workspace_links WHERE record_id=? AND field=?", x.ID, pair.field); err != nil {
+	if err = writeWorkspace(tx, x, creating); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "version conflict", 409)
+		} else {
 			http.Error(w, "database error", 500)
-			return
 		}
-		if pair.name != "" {
-			norm := strings.ToLower(strings.TrimSpace(pair.name))
-			if _, err = tx.ExecContext(ctx, "INSERT INTO workspace_entities(kind,name,normalized) VALUES(?,?,?) ON CONFLICT(kind,normalized) DO UPDATE SET name=excluded.name", pair.kind, pair.name, norm); err != nil {
-				http.Error(w, "database error", 500)
-				return
-			}
-			if _, err = tx.ExecContext(ctx, "INSERT INTO workspace_links(record_id,field,entity_kind,entity_name) VALUES(?,?,?,?)", x.ID, pair.field, pair.kind, pair.name); err != nil {
-				http.Error(w, "database error", 500)
-				return
-			}
-		}
+		return
 	}
 	if err = tx.Commit(); err != nil {
 		http.Error(w, "database error", 500)
 		return
 	}
 	writeJSON(w, 200, x)
+}
+
+func insertMigratedHour(tx *sql.Tx, x WorkspaceRecord) error { return writeWorkspace(tx, x, true) }
+
+// Use the same version guard, history and entity links on every write path.
+func writeWorkspace(tx *sql.Tx, x WorkspaceRecord, creating bool) error {
+	var err error
+	if x.Refs == nil {
+		x.Refs = []WorkspaceRef{}
+	}
+	refs, _ := json.Marshal(x.Refs)
+	payload, _ := json.Marshal(x)
+	vals := []any{x.ID, x.Version, x.Kind, x.Title, x.Body, x.Next, x.DoneWhen, x.Date, x.Customer, x.Person, x.Contact, x.Project, x.Task, x.Minutes, x.Match, x.Reason, x.Target, x.SourceID, x.SourceTitle, x.SourceVersion, x.SourceURL, x.Updated, string(refs)}
+	if creating {
+		_, err = tx.Exec(`INSERT INTO workspace_records(id,version,kind,title,body,next,done_when,date,customer,person,contact,project,task,minutes,match,reason,target,source_id,source_title,source_version,source_url,updated,refs) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, vals...)
+	} else {
+		var result sql.Result
+		result, err = tx.Exec(`UPDATE workspace_records SET version=?,kind=?,title=?,body=?,next=?,done_when=?,date=?,customer=?,person=?,contact=?,project=?,task=?,minutes=?,match=?,reason=?,target=?,source_id=?,source_title=?,source_version=?,source_url=?,updated=?,refs=? WHERE id=? AND version=?`, append(vals[1:], x.ID, x.Version-1)...)
+		if err == nil {
+			var n int64
+			n, err = result.RowsAffected()
+			if err == nil && n != 1 {
+				return sql.ErrNoRows
+			}
+		}
+	}
+	if err != nil {
+		return err
+	}
+	if _, err = tx.Exec("INSERT INTO workspace_history(id,version,saved_at,payload) VALUES(?,?,?,?)", x.ID, x.Version, x.Updated, string(payload)); err != nil {
+		return err
+	}
+	for _, pair := range []struct{ field, kind, name string }{{"customer", "customer", x.Customer}, {"person", "person", x.Person}, {"contact", "contact", x.Contact}, {"project", "project", x.Project}, {"task", "task", x.Task}} {
+		if _, err = tx.Exec("DELETE FROM workspace_links WHERE record_id=? AND field=?", x.ID, pair.field); err != nil {
+			return err
+		}
+		if pair.name != "" {
+			norm := strings.ToLower(strings.TrimSpace(pair.name))
+			if _, err = tx.Exec("INSERT INTO workspace_entities(kind,name,normalized) VALUES(?,?,?) ON CONFLICT(kind,normalized) DO UPDATE SET name=excluded.name", pair.kind, pair.name, norm); err != nil {
+				return err
+			}
+			if _, err = tx.Exec("INSERT INTO workspace_links(record_id,field,entity_kind,entity_name) VALUES(?,?,?,?)", x.ID, pair.field, pair.kind, pair.name); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }

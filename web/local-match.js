@@ -1,5 +1,5 @@
 'use strict';
-window.localMatchPanel = function (root, picker, drafts, api) {
+window.localMatchPanel = function (root, picker, api) {
   const el = (tag, cls = '', text = '') => {
     const n = document.createElement(tag);
     n.className = cls;
@@ -45,7 +45,7 @@ window.localMatchPanel = function (root, picker, drafts, api) {
     nonbillable: 'Ei laskutettava',
     unknown: 'Tuntematon',
   };
-  let splits = [];
+  let records = [];
   let state = null,
     projects = [];
   const select = (label, items, value) => {
@@ -70,12 +70,12 @@ window.localMatchPanel = function (root, picker, drafts, api) {
     list.replaceChildren();
     totals.replaceChildren();
     pivotTable.replaceChildren();
-    const rows = state.rows || [],
-      projectCount = rows.filter((r) => r.projectId).length,
-      taskCount = rows.filter((r) => r.taskId).length,
-      open = rows.length - projectCount;
+    const rows = state.rows || [], counted = rows.filter((r) => !r.excluded),
+      projectCount = counted.filter((r) => r.projectId).length,
+      taskCount = counted.filter((r) => r.taskId).length,
+      open = counted.length - projectCount;
     for (const text of [
-      `${rows.length} riviä`,
+      `${counted.length} riviä`,
       `${projectCount} projektikohdistusta`,
       `${taskCount} tehtäväkohdistusta`,
       `${open} avointa`,
@@ -94,9 +94,9 @@ window.localMatchPanel = function (root, picker, drafts, api) {
       ],
       billings = ['billable', 'nonbillable', 'unknown'];
     const mins = (r) => (Number.isFinite(Number(r.minutes)) ? Number(r.minutes) : 0);
-    const totalMinutes = rows.reduce((n, r) => n + mins(r), 0);
+    const totalMinutes = counted.reduce((n, r) => n + mins(r), 0);
     pivotTable.append(el('p', 'local-match-total', `Toteutuneet minuutit yhteensä: ${totalMinutes}`));
-    const metrics = billingMeasures(rows);
+    const metrics = billingMeasures(counted);
     for (const [label, m] of [
       ['Sisäisen työn laskutettava osuus', metrics.internal],
       ['Asiakastyön laskuttamaton osuus', metrics.customer],
@@ -146,7 +146,7 @@ window.localMatchPanel = function (root, picker, drafts, api) {
       const tr = document.createElement('tr');
       tr.append(el('th', '', purposeNames[c]));
       for (const b of billings) {
-        const cellRows = rows.filter(
+        const cellRows = counted.filter(
           (r) => (r.purpose || 'unknown') === c && (r.billing || 'unknown') === b,
         );
         const n = cellRows.reduce((a, r) => a + mins(r), 0);
@@ -197,9 +197,7 @@ window.localMatchPanel = function (root, picker, drafts, api) {
       const context = [row.project, row.task || taskInfo, row.reason.split('http')[0]]
         .filter(Boolean)
         .join(' · ');
-      const parts = splits.filter(
-        (h) => h.sourceId === row.key + ':' + row.index && h.sourceTitle === row.title,
-      );
+      const parts = records.filter((h) => h.sourceId === row.recordId && h.kind === 'hours');
       if (parts.length) {
         const assigned = parts.reduce((n, h) => n + Number(h.minutes || 0), 0);
         body.append(
@@ -297,6 +295,7 @@ window.localMatchPanel = function (root, picker, drafts, api) {
             method: 'POST',
             body: JSON.stringify({
               key: row.key,
+              recordId: row.recordId,
               index: row.index,
               projectId: Number(ps.value) || 0,
               taskId: Number(ts.value) || 0,
@@ -306,6 +305,7 @@ window.localMatchPanel = function (root, picker, drafts, api) {
               version: row.version,
             }),
           });
+          records = await api('/api/workspace');
           render(result);
           status.textContent = 'Päätös tallennettu paikallisesti.';
         } catch (err) {
@@ -315,78 +315,22 @@ window.localMatchPanel = function (root, picker, drafts, api) {
       };
       body.append(controls);
       const pivots = el('div', 'local-match-pivots');
-      const source = () => {
-        const draft = drafts.get(row.key);
-        const line = workspaceSource.hours(row.key, draft, drafts.versionSnapshot([row.key])[row.key])[
-          row.index
-        ];
-        if (
-          !line ||
-          line.title !== row.title ||
-          row.version !== drafts.versionSnapshot([row.key])[row.key]
-        ) {
-          status.textContent = 'Täsmäytä muuttunut luonnos uudelleen.';
-          return null;
-        }
-        line.project = row.project;
-        line.task = row.task;
-        line.minutes = Number(row.minutes) || 0;
-        line.match = row.projectId ? 'suggested' : 'missing';
-        line.reason = row.reason;
-        line.refs = [
-          ...(line.refs || []).filter((r) => r.system !== 'odoo_test'),
-          ...(row.projectId
-            ? [{ system: 'odoo_test', kind: 'project', id: String(row.projectId) }]
-            : []),
-          ...(row.taskId ? [{ system: 'odoo_test', kind: 'task', id: String(row.taskId) }] : []),
-        ];
-        return line;
-      };
+      const source = () => records.find((r) => r.id === row.recordId) || null;
       const pivot = el('button', 'text-button', 'Avaa tuntirivi työnäkymässä');
       pivot.type = 'button';
       pivot.onclick = () => {
         const s = source();
-        if (s) window.openWorkspace(s);
+        if (s) window.openWorkspace(s, 'edit');
       };
       pivots.append(pivot);
       const split = el('button', 'text-button', 'Tee uusi tuntiluonnos tästä');
       split.type = 'button';
+      split.hidden = !!row.excluded;
       split.onclick = () => {
         const s = source();
-        if (s) {
-          s.minutes = 0;
-          window.openWorkspace(s, 'hours');
-        }
+        if (s) window.openWorkspace({kind:'hours',date:s.date,title:s.title,customer:s.customer,project:s.project,task:s.task,minutes:0,body:'',sourceId:s.id,sourceTitle:s.title,sourceVersion:s.version,refs:[...(s.refs||[]),...(row.projectId?[{system:'odoo_test',kind:'project',id:String(row.projectId)}]:[]),...(row.taskId?[{system:'odoo_test',kind:'task',id:String(row.taskId)}]:[])]});
       };
       pivots.append(split);
-      if (row.projectId || row.project) {
-        const pp = el('button', 'text-button', 'Avaa projekti työnäkymässä');
-        pp.type = 'button';
-        pp.onclick = () => {
-          const s = source();
-          if (s) {
-            s.title = row.project || s.title;
-            s.project = row.project;
-            s.task = '';
-            s.refs = s.refs.filter((r) => r.kind === 'project');
-            window.openWorkspace(s);
-          }
-        };
-        pivots.append(pp);
-      }
-      if (row.taskId || row.task) {
-        const tp = el('button', 'text-button', 'Avaa tehtävä työnäkymässä');
-        tp.type = 'button';
-        tp.onclick = () => {
-          const s = source();
-          if (s) {
-            s.title = row.task || s.title;
-
-            window.openWorkspace(s);
-          }
-        };
-        pivots.append(tp);
-      }
       body.append(pivots);
       card.append(body);
       list.append(card);
@@ -396,8 +340,8 @@ window.localMatchPanel = function (root, picker, drafts, api) {
     if (!picker.value) return;
     try {
       status.textContent = 'Haetaan aiempaa paikallista täsmäytystä…';
+      records = await api('/api/workspace');
       const result = await api('/api/local-match?month=' + encodeURIComponent(month()));
-      splits = (await api('/api/workspace')).filter((r) => r.kind === 'hours' && r.sourceId);
       render(result);
       status.textContent = '';
     } catch (err) {
@@ -409,32 +353,20 @@ window.localMatchPanel = function (root, picker, drafts, api) {
       status.textContent = 'Valitse kuukausi.';
       return;
     }
-    const keys = drafts
-      .hours()
-      .map(([key]) => key)
-      .filter((key) => key.slice(6, 13) === month());
-    if (!keys.length) {
-      status.textContent = 'Valitulle kuukaudelle ei ole luonnoksia.';
-      return;
-    }
     run.disabled = true;
-    let resume;
     try {
-      await drafts.settle(keys);
-      const versions = drafts.versionSnapshot(keys);
       const started = performance.now();
-      resume = drafts.pause(keys);
       status.textContent = 'Täsmäytetään kuukauden rivejä paikallisesti…';
       const result = await api('/api/local-match', {
         method: 'POST',
-        body: JSON.stringify({ month: month(), versions }),
+        body: JSON.stringify({ month: month(), versions: {} }),
       });
+      records = await api('/api/workspace');
       render(result);
       status.textContent = `Valmis · näkymä päivitetty ${Math.round(performance.now() - started)} ms`;
     } catch (err) {
       status.textContent = `Täsmäytys ei onnistunut: ${err.message}`;
     } finally {
-      if (resume) resume();
       run.disabled = false;
     }
   };

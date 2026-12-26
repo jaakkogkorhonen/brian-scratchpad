@@ -25,6 +25,9 @@ type matchProject struct {
 	Tasks    []matchTask `json:"tasks"`
 }
 type matchRow struct {
+	Decided   bool   `json:"decided"`
+	RecordID  string `json:"recordId"`
+	Excluded  bool   `json:"excluded"`
 	Overlap   bool   `json:"overlap"`
 	Key       string `json:"key"`
 	Index     int    `json:"index"`
@@ -48,6 +51,7 @@ type matchMonth struct {
 	Elapsed  float64        `json:"elapsedMs"`
 }
 type localDecision struct {
+	RecordID  string `json:"recordId"`
 	Key       string `json:"key"`
 	Index     int    `json:"index"`
 	Version   int    `json:"version"`
@@ -144,6 +148,9 @@ func (r *matchRow) assign(ps []matchProject, pid, tid int) bool {
 func (r *matchRow) subject(scope string) string {
 	switch scope {
 	case "once":
+		if r.RecordID != "" {
+			return "work:" + r.RecordID
+		}
 		if r.Event != "" {
 			return r.Event
 		}
@@ -260,6 +267,9 @@ func (r *matchRow) propose(tx *sql.Tx, ps []matchProject, projects []odooProject
 		}
 		var raw string
 		err := tx.QueryRow("SELECT data FROM local_decisions WHERE scope=? AND subject=?", scope, sub).Scan(&raw)
+		if err == sql.ErrNoRows && scope == "once" && r.RecordID != "" && r.Event != "" {
+			err = tx.QueryRow("SELECT data FROM local_decisions WHERE scope=? AND subject=?", scope, r.Event).Scan(&raw)
+		}
 		if err == sql.ErrNoRows {
 			continue
 		}
@@ -275,6 +285,7 @@ func (r *matchRow) propose(tx *sql.Tx, ps []matchProject, projects []odooProject
 			r.Reason = "Aiempi kohde ei ole enää käytettävissä."
 			break
 		}
+		r.Decided = true
 		r.Scope = scope
 		r.Billing = d.Billing
 		if d.Purpose != "" {
@@ -284,86 +295,6 @@ func (r *matchRow) propose(tx *sql.Tx, ps []matchProject, projects []odooProject
 		break
 	}
 	return nil
-}
-
-func matchDrafts(tx *sql.Tx, month string, versions map[string]int, ps []matchProject) ([]matchRow, error) {
-	var projects []odooProject
-	for _, p := range ps {
-		op := odooProject{ID: p.ID, Name: p.Name, Customer: odooRef{Name: p.Customer}}
-		for _, t := range p.Tasks {
-			op.Tasks = append(op.Tasks, odooTask{ID: t.ID, Name: t.Name, Project: odooRef{ID: p.ID}})
-		}
-		projects = append(projects, op)
-	}
-	rows, err := tx.Query("SELECT key,version,json_extract(data,'$.text') FROM drafts WHERE key LIKE ? AND data!='null' ORDER BY key", "hours:"+month+"-%")
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	result := []matchRow{}
-	days := 0
-	for rows.Next() {
-		var key, body string
-		var version int
-		if e := rows.Scan(&key, &version, &body); e != nil {
-			return nil, e
-		}
-		if versions != nil && versions[key] != version {
-			return nil, fmt.Errorf("luonnoksen versio muuttui")
-		}
-		days++
-		lines := strings.Split(body, "\n")
-		var links []string
-		var fields []int
-		for i, l := range lines {
-			if strings.HasPrefix(l, "https://www.google.com/calendar/event?") {
-				links = append(links, l)
-			}
-			if i > 0 && timeFields.MatchString(l) {
-				fields = append(fields, i)
-			}
-		}
-		for j, i := range fields {
-			f := timeFields.FindStringSubmatch(lines[i])
-			r := matchRow{Key: key, Index: j, Version: version, Title: strings.TrimSpace(lines[i-1])}
-			if a := slotRE.FindStringSubmatch(lines[max(i-2, 0)]); i >= 2 && len(a) == 3 {
-				for _, other := range fields {
-					if other == i || other < 2 {
-						continue
-					}
-					b := slotRE.FindStringSubmatch(lines[other-2])
-					if len(b) == 3 && a[1] < b[2] && b[1] < a[2] {
-						r.Overlap = true
-						break
-					}
-				}
-			}
-			if len(links) == len(fields) {
-				r.Event, r.Series = calendarIdentity(links[j])
-			}
-			if n, e := strconv.Atoi(f[3]); e == nil && n > 0 && n <= 1440 {
-				r.Minutes = n
-			}
-			note := ""
-			for k := i + 1; k < len(lines) && k <= i+2; k++ {
-				if strings.HasPrefix(lines[k], evidencePrefix) {
-					note = lines[k]
-					break
-				}
-			}
-			if e := r.propose(tx, ps, projects, f, note); e != nil {
-				return nil, e
-			}
-			result = append(result, r)
-		}
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	if versions != nil && len(versions) != days {
-		return nil, fmt.Errorf("kuukauden luonnokset muuttuivat")
-	}
-	return result, nil
 }
 
 func localRun(ctx context.Context, db *sql.DB, month string, versions map[string]int, d *localDecision, read bool) (matchMonth, error) {
@@ -378,34 +309,19 @@ func localRun(ctx context.Context, db *sql.DB, month string, versions map[string
 	if e != nil {
 		return result, e
 	}
-	if read {
-		rows, e := tx.Query(`SELECT m.data FROM local_match_rows m JOIN drafts d ON d.key=m.key AND d.version=json_extract(m.data,'$.version') WHERE m.key LIKE ? ORDER BY m.key,m.idx`, "hours:"+month+"-%")
-		if e != nil {
-			return result, e
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var raw string
-			var row matchRow
-			if e = rows.Scan(&raw); e != nil {
-				return result, e
-			}
-			if e = json.Unmarshal([]byte(raw), &row); e != nil {
-				return result, e
-			}
-			result.Rows = append(result.Rows, row)
-		}
-		return result, rows.Err()
-	}
-	if len(result.Projects) == 0 {
-		return result, fmt.Errorf("päivitä projektit ja tehtävät ensin")
-	}
 	if d != nil {
-		var raw string
 		var r matchRow
-		e = tx.QueryRow(`SELECT m.data FROM local_match_rows m JOIN drafts d ON m.key=d.key WHERE m.key=? AND m.idx=? AND d.version=?`, d.Key, d.Index, d.Version).Scan(&raw)
-		if e != nil || json.Unmarshal([]byte(raw), &r) != nil || r.Version != d.Version {
+		var customer string
+		if d.RecordID == "" || len(d.Key) != 16 || !strings.HasPrefix(d.Key, "hours:"+month+"-") {
+			return result, fmt.Errorf("kohderivi puuttuu")
+		}
+		e = tx.QueryRow(`SELECT w.id,w.version,w.title,w.source_url,w.customer FROM workspace_records w WHERE w.id=? AND w.kind='hours' AND w.date=?`, d.RecordID, d.Key[6:]).Scan(&r.RecordID, &r.Version, &r.Title, &r.Event, &customer)
+		if e != nil || r.Version != d.Version {
 			return result, fmt.Errorf("täsmäytä muuttunut luonnos uudelleen")
+		}
+		r.Event, r.Series = calendarIdentity(r.Event)
+		if customer != "" && !strings.Contains(r.Title, " · ") {
+			r.Title = customer + " · " + r.Title
 		}
 		subject := r.subject(d.Scope)
 		if subject == "" || !r.assign(result.Projects, d.ProjectID, d.TaskID) {
@@ -437,9 +353,12 @@ func localRun(ctx context.Context, db *sql.DB, month string, versions map[string
 			}
 		}
 	}
-	result.Rows, e = matchDrafts(tx, month, versions, result.Projects)
+	result.Rows, e = unifiedHours(tx, month, versions, result.Projects, !read, d)
 	if e != nil {
 		return result, e
+	}
+	if read {
+		return result, nil
 	}
 	if _, e = tx.Exec("DELETE FROM local_match_rows WHERE key LIKE ?", "hours:"+month+"-%"); e != nil {
 		return result, e
@@ -478,7 +397,7 @@ func installLocalMatch(mux *http.ServeMux, db *sql.DB, token string) {
 				return
 			}
 			q.Month = d.Key[6:13]
-		} else if dec.Decode(&q) != nil || len(q.Versions) == 0 {
+		} else if dec.Decode(&q) != nil {
 			http.Error(w, "invalid month", 400)
 			return
 		}

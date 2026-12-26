@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"net/http"
@@ -20,6 +21,12 @@ func hourCommitFixture(t *testing.T, helperBody string) (*sql.DB, *http.ServeMux
 	t.Cleanup(func() { db.Close() })
 	mux := http.NewServeMux()
 	if err := installWorkspace(mux, db, "secret"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec("CREATE TABLE drafts(key TEXT PRIMARY KEY,version INTEGER,data TEXT)"); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrateHours(db); err != nil {
 		t.Fatal(err)
 	}
 	helper := filepath.Join(t.TempDir(), "helper")
@@ -121,5 +128,34 @@ esac`)
 	}
 	if got := postHourCommit(t, mux, "hour-1", 2, "commit"); got.Code != 409 {
 		t.Fatal(got.Body.String())
+	}
+}
+
+func TestSplitHoursCountOnlyChildren(t *testing.T) {
+	db, mux, _ := hourCommitFixture(t, "exit 1")
+	if _, err := db.Exec(matchSchema); err != nil {
+		t.Fatal(err)
+	}
+	for id, minutes := range map[string]int{"part1": 15, "part2": 30} {
+		if _, err := db.Exec(`INSERT INTO workspace_records(id,version,kind,title,body,next,done_when,date,customer,person,contact,project,task,minutes,match,reason,target,source_id,source_title,source_version,source_url,updated,refs) SELECT ?,1,kind,title,body,next,done_when,date,customer,person,contact,project,task,?,match,reason,target,id,title,version,source_url,updated,refs FROM workspace_records WHERE id='hour-1'`, id, minutes); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m, err := localRun(context.Background(), db, "2027-01", nil, nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	total, n := 0, 0
+	for _, r := range m.Rows {
+		if !r.Excluded {
+			total += r.Minutes
+			n++
+		}
+	}
+	if total != 45 || n != 2 || len(m.Rows) != 3 {
+		t.Fatalf("count %d minutes %d", n, total)
+	}
+	if w := postHourCommit(t, mux, "hour-1", 1, "preview"); w.Code != 409 {
+		t.Fatalf("preview %d", w.Code)
 	}
 }
