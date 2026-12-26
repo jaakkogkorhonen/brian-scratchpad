@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 )
@@ -126,7 +127,25 @@ func replaceCalendarAt(ctx context.Context, db *sql.DB, date string, events []Go
 	if _, err := tx.ExecContext(ctx, "DELETE FROM calendar_events WHERE date=?", date); err != nil {
 		return err
 	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM local_calendar_context WHERE day=?", date); err != nil {
+		return err
+	}
 	for _, event := range events {
+		domains := map[string]bool{}
+		for _, a := range event.Attendees {
+			if _, domain, ok := strings.Cut(strings.ToLower(a.Email), "@"); ok && !strings.HasSuffix(domain, "calendar.google.com") {
+				domains[domain] = true
+			}
+		}
+		var names []string
+		for d := range domains {
+			names = append(names, d)
+		}
+		sort.Strings(names)
+		if _, err := tx.ExecContext(ctx, "INSERT OR REPLACE INTO local_calendar_context VALUES(?,?,?,?,?)", event.ID, date, event.Title, strings.Join(names, ","), event.SalesTrack); err != nil {
+			return err
+		}
+
 		if event.ID == "" {
 			return fmt.Errorf("calendar event has empty id")
 		}
@@ -157,6 +176,7 @@ ON CONFLICT(date) DO UPDATE SET verified_at=excluded.verified_at`, date, verifie
 
 func ensureCalendarSchema(db *sql.DB) error {
 	_, err := db.Exec(`CREATE TABLE IF NOT EXISTS calendar_days(date TEXT PRIMARY KEY,verified_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS local_calendar_context(event_id text primary key,day text,title text,domains text,sales_track integer);
 CREATE TABLE IF NOT EXISTS calendar_events(date TEXT NOT NULL,id TEXT NOT NULL,title TEXT NOT NULL,start_time TEXT NOT NULL,end_time TEXT NOT NULL,organizer TEXT NOT NULL,all_day INTEGER NOT NULL,attendees TEXT NOT NULL,PRIMARY KEY(date,id));
 CREATE TABLE IF NOT EXISTS holidays(day TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS calendar_absences(date TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(date,id),FOREIGN KEY(date,id) REFERENCES calendar_events(date,id) ON DELETE CASCADE);
@@ -269,6 +289,9 @@ func purgeCalendarDate(ctx context.Context, db *sql.DB, date string) error {
 	}
 	defer tx.Rollback()
 	if _, err := tx.ExecContext(ctx, "DELETE FROM calendar_events WHERE date=?", date); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM local_calendar_context WHERE day=?", date); err != nil {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM calendar_days WHERE date=?", date); err != nil {

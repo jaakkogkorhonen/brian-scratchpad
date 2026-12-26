@@ -20,21 +20,22 @@ type GooglePerson struct {
 	Name  string `json:"name"`
 }
 type GoogleEvent struct {
-	EventType string         `json:"eventType,omitempty"`
-	ID        string         `json:"id"`
-	Title     string         `json:"title"`
-	Start     string         `json:"start"`
-	End       string         `json:"end"`
-	Organizer string         `json:"organizer"`
-	AllDay    bool           `json:"allDay"`
-	Attendees []GooglePerson `json:"attendees"`
+	SalesTrack bool           `json:"salesTrack,omitempty"`
+	EventType  string         `json:"eventType,omitempty"`
+	ID         string         `json:"id"`
+	Title      string         `json:"title"`
+	Start      string         `json:"start"`
+	End        string         `json:"end"`
+	Organizer  string         `json:"organizer"`
+	AllDay     bool           `json:"allDay"`
+	Attendees  []GooglePerson `json:"attendees"`
 }
 type calendarTime struct{ Date, DateTime string }
 type rawEvent struct {
-	ID, Summary, Status, EventType string
-	Start, End                     calendarTime
-	Organizer                      struct{ Email string }
-	Attendees                      []struct {
+	ID, Summary, Status, EventType, Description string
+	Start, End                                  calendarTime
+	Organizer                                   struct{ Email string }
+	Attendees                                   []struct {
 		Email, DisplayName, ResponseStatus string
 		Self, Resource                     bool
 	}
@@ -48,7 +49,7 @@ func (r rawEvent) event() (GoogleEvent, bool) {
 	if r.Status == "cancelled" || r.EventType == "workingLocation" || r.ID == "" {
 		return GoogleEvent{}, false
 	}
-	e := GoogleEvent{EventType: r.EventType, ID: r.ID, Title: r.Summary, Start: r.Start.DateTime, End: r.End.DateTime, Organizer: r.Organizer.Email, Attendees: []GooglePerson{}}
+	e := GoogleEvent{SalesTrack: strings.Contains(strings.ToLower(r.Description), "sales track"), EventType: r.EventType, ID: r.ID, Title: r.Summary, Start: r.Start.DateTime, End: r.End.DateTime, Organizer: r.Organizer.Email, Attendees: []GooglePerson{}}
 	if e.Title == "" {
 		e.Title = "Varattu"
 	}
@@ -88,7 +89,7 @@ func fetchGoogle(parent context.Context, date string) ([]GoogleEvent, error) {
 		return nil, errCalendarSource
 	}
 	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	query := url.Values{"timeMin": {start.Format(time.RFC3339)}, "timeMax": {start.AddDate(0, 0, 1).Format(time.RFC3339)}, "singleEvents": {"true"}, "orderBy": {"startTime"}, "maxResults": {"250"}, "fields": {"nextPageToken,items(id,summary,status,eventType,start,end,organizer(email),attendees(email,displayName,self,resource,responseStatus))"}}
+	query := url.Values{"timeMin": {start.Format(time.RFC3339)}, "timeMax": {start.AddDate(0, 0, 1).Format(time.RFC3339)}, "singleEvents": {"true"}, "orderBy": {"startTime"}, "maxResults": {"250"}, "fields": {"nextPageToken,items(id,summary,description,status,eventType,start,end,organizer(email),attendees(email,displayName,self,resource,responseStatus))"}}
 	events := []GoogleEvent{}
 	for {
 		req, err := http.NewRequestWithContext(ctx, "GET", "https://www.googleapis.com/calendar/v3/calendars/primary/events?"+query.Encode(), nil)

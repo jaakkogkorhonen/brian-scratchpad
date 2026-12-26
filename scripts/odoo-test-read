@@ -233,12 +233,72 @@ def run(queries: list[str]) -> dict[str, Any]:
         app.close()
 
 
+def run_catalog() -> dict[str, Any]:
+    """Fetch one complete test catalog with one paginated call per entity."""
+    app = AppServer()
+    try:
+        thread_id = app.start()
+
+        def call(tool: str, arguments: dict[str, Any]) -> Any:
+            return app.call(thread_id, tool, arguments)
+
+        profile = call("odoo_get_my_profile", {})
+        caps = call("odoo_get_capabilities", {})
+        if not isinstance(profile, dict) or not isinstance(caps, dict):
+            raise HelperError("Odoo identity or capabilities response was invalid")
+
+        projects: dict[int, dict[str, Any]] = {}
+        for item in pages(call, "odoo_search_projects", {}):
+            pid = item.get("id")
+            name = item.get("name")
+            if not isinstance(pid, int) or pid <= 0 or not isinstance(name, str) or not name.strip():
+                continue
+            if pid in projects:
+                continue
+            projects[pid] = {
+                "id": pid,
+                "name": name,
+                "customer": ref(item.get("customer")),
+                "tasks": [],
+            }
+
+        tasks: dict[int, list[dict[str, Any]]] = {pid: [] for pid in projects}
+        for item in pages(call, "odoo_search_tasks", {}):
+            tid = item.get("id")
+            if not isinstance(tid, int) or tid <= 0 or item.get("closed") is not False:
+                continue
+            project = ref(item.get("project"))
+            if project is None or project["id"] not in projects:
+                continue
+            name = item.get("name")
+            if not isinstance(name, str) or not name.strip():
+                continue
+            tasks[project["id"]].append({
+                "id": tid,
+                "name": name,
+                "project": project,
+                "closed": False,
+            })
+
+        for pid, project_tasks in tasks.items():
+            projects[pid]["tasks"] = sorted(project_tasks, key=lambda row: (row["name"].casefold(), row["id"]))
+        ordered = sorted(projects.values(), key=lambda row: (row["name"].casefold(), row["id"]))
+        return {"environment": "odoo_test", "projects": ordered}
+    finally:
+        app.close()
+
+
 def main() -> int:
     try:
         if sys.argv[1:] == ["--login"]:
             return login()
+        if sys.argv[1:] == ["--catalog"]:
+            result = run_catalog()
+            json.dump(result, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+            sys.stdout.write("\n")
+            return 0
         if sys.argv[1:]:
-            raise HelperError("usage: odoo-test-read [--login]")
+            raise HelperError("usage: odoo-test-read [--login | --catalog]")
         result = run(read_input())
         json.dump(result, sys.stdout, ensure_ascii=False, separators=(",", ":"))
         sys.stdout.write("\n")

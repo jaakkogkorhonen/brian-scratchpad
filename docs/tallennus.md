@@ -30,3 +30,7 @@ Kirjaus ja historia päivitetään samassa tapahtumassa. Luonnoksen versio ja si
 ## Varmistus ennen päivitystä
 
 Käytä [SQLite Backup APIa](https://sqlite.org/backup.html) tai SQLite-komentorivin `.backup`-toimintoa uuteen yksityiseen kohteeseen. Pelkkä avoimen päätiedoston kopio voi jättää vahvistettuja muutoksia pois. Tarkista kopion eheys ja kokeile palautusta toisessa hakemistossa. Automatisoitu varmistus, palautus toiselle koneelle ja sähkökatkokoe ovat avoimia. WAL ei korvaa varmuuskopiota.
+
+## Paikallinen tuntikohdistus
+
+`odoo_test_project_snapshot` ja `odoo_test_task_snapshot` sisältävät viimeksi ladatun projekti- ja tehtäväluettelon. `local_calendar_context` sisältää kalenteriviitteiden paikallisen asiayhteyden. Kalenteripäivän poistaminen poistaa myös kyseisen päivän asiayhteyden. `local_match_rows` sisältää korvattavat tulokset luonnosavaimen ja rivin järjestysnumeron mukaan. `local_decisions` säilyttää käyttäjän valitsemat poikkeukset ja niiden soveltamisalan. Laskenta käyttää yhtä transaktiota. Se ei muuta lähdeluonnoksia eikä luo lähetyskuitteja.

@@ -41,3 +41,12 @@ Odoo-kuitti osoittaa tuntirivin olemassaolon. Asiakaslaskun käsittely tapahtuu 
 4. Avaa päivän luonnos. Ehdotuksessa näkyvät työn aihe, projekti ja tehtävä. **Avaa työnäkymässä** näyttää myös kohdistuksen perusteen. Ehdotuksen lähde on Odoon testiympäristö. Avoin rivi voi olla myös sisäistä työtä ilman asiakastoimeksiantoa.
 
 Kumpikaan täsmäytys ei kirjaa tunteja Odoohon. Kalenterivarauksesta ei päätellä toteutuneita minuutteja. Ehdollinen viite tai useampi mahdollinen projekti jää tarkistettavaksi.
+
+## Sisäiset työt ja laskutettavuus
+
+1. **Päivitä projektit ja tehtävät** lukee koko käytettävissä olevan Odoo-testin tuntiprojektiluettelon, myös sisäiset projektit. Tee tämä ensimmäisellä käyttökerralla tai lähdetietojen muuttuessa. Päivitys poistaa vanhat laskentatulokset ja säilyttää omat päätökset.
+2. **Täsmäytä paikallisesti** käy läpi valitun kuukauden päiväluonnosten tuntirivit. Pelkkä projekti voi riittää kohdistusehdotukseen. Tehtävävalikko kertoo, jos avoimia tehtäviä ei ole. Mahdollinen kirjauskelpoisuus tarkistetaan myöhemmin erillisessä Odoo-esikatselussa.
+3. Avaa rivi. Tarkista ehdotus ja peruste, valitse tarvittaessa toinen projekti ja sen tehtävä. Aseta työn tarkoitus ja laskutettavuus toisistaan riippumatta. Esimerkiksi oman tiimin asiakkaalle tekemä ongelmanratkaisu voi olla laskutettavaa. Oman virheen korjaus asiakkaalle voi jäädä laskuttamatta. Ratkaise asia todellisen työn ja sopimuksen mukaan.
+4. **Tallenna päätös** tallentaa sen yhdelle tapahtumalle, tunnistetulle toistuvalle sarjalle tai samankaltaisille töille. Samankaltaisuus tarkoittaa tässä samaa normalisoitua otsikkoa. Valinta koskee myös laskutettavuutta. Tarkista muut kuukaudet ajamalla ne uudelleen.
+5. Jos työ jakautuu usealle projektille, käytä **Tee uusi tuntiluonnos tästä** jokaiselle osuudelle. Täytä kunkin osan oma toteuma. Alkuperäinen varaus ja lähdeviite säilyvät. Tarkista päällekkäisyydet ja jaetut minuutit. Mittaritaulukossa lasketaan päiväluonnosten toteumat, ja jatkoluonnokset näytetään erikseen.
+6. Lue taulukkoa riveittäin. Näet kunkin tarkoituksen laskutettavat, laskuttamattomat ja tuntemattomat rivit ja minuutit. Tieto puuttuvasta toteumasta säilyy, vaikka kalenterissa olisi varaus. Paikallinen päätös ei käynnistä Odoo-kirjausta.

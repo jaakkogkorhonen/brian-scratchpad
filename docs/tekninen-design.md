@@ -269,3 +269,22 @@ Lisäys aiempaan [tuntien valmisteluun](polut/tuntikirjaukset.md#jälkikäteinen
 Aiemman kohdistusmuistion yksilöity tilaus-, projekti- ja tehtäväviite voi erottaa saman asiakkaan samannimiset tehtävät. Vertailu tarkistaa lisäksi asiakkaan nimen, työn yhteisen sanan ja viitteen ehdollisuuden. Lyhenne on vain hakuvihje. Tulos on alustava testilähteinen ehdotus. Käyttäjän muistiinpano, omat kentät ja toteuma säilyvät.
 
 Päiväkohtaiset tulokset, versiot ja lukumäärät tallennetaan `odoo_match_results`-tauluun samassa transaktiossa luonnosmuutosten kanssa. Ristiriitainen versio keskeyttää tallennuksen. Sama tulos ei kasvata luonnoksen versiota. Täsmäytys ei käynnistä tuntien kirjausta.
+
+## Työn tarkoitus ja laskutettavuus
+
+Tämä laajennus täydentää asiakaskohtaista hakua. Uusi paikallinen painike käyttää `/api/local-match`-reittiä. Aiemman `/api/odoo/match`-reitin kuukausikohtainen aineisto ei yksin kata sisäisiä projekteja.
+
+- `POST /api/local-catalog` lukee käyttäjän pyynnöstä projektit ja avoimet tehtävät sivutettuina. Projektin ja tehtävän suhde tarkistetaan. Molemmat tilannekuvat vaihdetaan samassa SQLite-transaktiossa. Haku ei kirjoita Odoohon.
+- Kalenteripäivän käsittely päivittää paikallisen tapahtumatunnisteen, päivän, otsikon, osallistujien verkkotunnukset ja tiedon myyntiosuudesta. Tapahtuman koko kuvausta ei säilytetä tätä varten. Toistuva tapahtuma tunnistetaan kalenterilinkin sarjatunnisteesta. Puuttuva tai epävarma linkitys ei tuota sarjapäätöstä.
+- `POST /api/local-match` tarkistaa lähdeversiot ja sovittaa päiväluonnosten rivit paikalliseen luetteloon. Aiemmat tilaus- ja projektiviitteet, asiakas, työn tarkoitus, kalenteriyhteys ja avoimet tehtävät tukevat ehdotusta. Severa-numero projektin nimessä tukee paikallista vastaavuutta. Käytössä ei ole yleistä Severa-migraatiokarttaa. Ristiriitainen asiakasviite jätetään auki.
+- `POST /api/local-decision` tallentaa päätöksen ja laskee kuukauden uudelleen. Tapahtumakohtainen päätös on etusijalla, sen jälkeen sarja ja sama normalisoitu otsikko. Poistunut kohde jää tarkistettavaksi. `GET /api/local-match?month=YYYY-MM` palauttaa tallennetut tulokset vain voimassa oleville luonnosversioille.
+- Projektin puuttuminen ja tehtävän puuttuminen ovat eri asioita. Projektitasoinen ehdotus ei tarkoita, että Odoo hyväksyy kirjauksen ilman tehtävää. Tuntien jälkikäteinen kirjaus säilyy erillisenä.
+
+Työn tarkoitus ja laskutettavuus ovat erillisiä muuttujia. Laskutettavuus on aluksi tuntematon. Se kuvaa käyttäjän luokitusta ennen laskutusta. Toteutunut laskutus edellyttäisi erikseen laskurivitietoa.
+
+| Mittari | Osoittaja | Nimittäjä |
+| --- | --- | --- |
+| Sisäisen työn laskutettava osuus | Laskutettavat sisäiset minuutit | Sisäiset toteutuneet minuutit, joiden laskutettavuus tunnetaan |
+| Asiakastyön laskuttamaton osuus | Laskuttamattomat asiakastyön minuutit | Asiakastyön toteutuneet minuutit, joiden laskutettavuus tunnetaan |
+
+Sisäinen tarkoittaa näissä suhdeluvuissa nimenomaista Sisäinen-luokkaa. Oppiminen, esimyynti, markkinointi ja hallitut palvelut ovat taulukossa erillisiä. Puuttuva toteuma ja tuntematon laskutettavuus raportoidaan erikseen. Nollanimittäjällä osuutta ei esitetä. Kalenterivarauksia ja johdettuja tuntiluonnoksia ei summata mukaan päiväluonnosten toteumiin.

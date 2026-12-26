@@ -85,6 +85,8 @@ func main() {
 	mux.HandleFunc("POST /api/brian/cache", srv.cacheGold)
 	odooHelper := os.Getenv("SCRATCHPAD_ODOO_TEST_HELPER")
 	installOdooMatch(mux, db, token, odooHelper)
+	installLocalMatch(mux, db, token)
+	installLocalCatalog(mux, db, token, odooHelper)
 	installHourCommit(mux, db, token, os.Getenv("SCRATCHPAD_ODOO_COMMIT_HELPER"))
 	installBrain(mux, db, token)
 	installDaily(mux, db, token)

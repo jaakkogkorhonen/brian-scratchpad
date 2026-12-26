@@ -122,3 +122,9 @@ Valinnaisessa lukukokeessa aseta `TEST_BRAIN_BIN` ja `TEST_BRAIN_TASK` osoittama
 ### Paikallinen täsmäytys
 
 Valitse **Tuntikirjaukset → Täsmäytä Odoon testitietoihin** ja myöhemmin **Täsmäytä paikallisesti**. Molemmat vertaavat luonnoksia SQLiteen tallennettuihin projekteihin ja tehtäviin. Paikallinen uusinta toimii ilman verkkoa. [Kuukauden täsmäytyksen käyttäjäpolku](docs/polut/tuntikirjaukset.md#täsmäytä-kuukausi-paikallisessa-sqlitessä) kuvaa myös aiempien tilausviitteiden käytön. Tunnit jäävät luonnoksiksi.
+
+### Sisäisen työn ja laskutettavuuden mittaus
+
+Avaa **Tuntikirjaukset** ja valitse kuukausi työpäivästä. Uudessa asennuksessa valitse **Päivitä projektit ja tehtävät** koko paikallisen luettelon lataamiseksi. Tämä käyttäjän käynnistämä luku käyttää `scripts/odoo-test-read --catalog` -toimintoa. **Täsmäytä paikallisesti** käsittelee myös sisäiset työt ja projektit, joilla ei ole tehtäviä. Se ei lähetä tuntirivejä. Vanha asiakaskohtainen haku säilyy erillisenä.
+
+[Tarkista ja korjaa ehdotuksia](docs/polut/tuntikirjaukset.md#sisäiset-työt-ja-laskutettavuus) ja seuraa [laskutettavuutta työn tarkoituksen mukaan](docs/tekninen-design.md#työn-tarkoitus-ja-laskutettavuus).
