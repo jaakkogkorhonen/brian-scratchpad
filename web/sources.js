@@ -115,6 +115,9 @@ const workspaceSource = (() => {
     return items.concat(records.filter(r => ['task','promise'].includes(r.kind))
       .map(r => ({...r, id: 'workspace:' + r.id, record: r})));
   }
-  return { item, calendar, hours, daily };
+  function waiting(items,id) {
+    return items.filter(q=>q.kind==='waiting' && q.status==='open' && q.depends?.includes(id));
+  }
+  return { item, calendar, hours, daily, waiting };
 })();
 if (typeof module !== 'undefined') module.exports = workspaceSource;

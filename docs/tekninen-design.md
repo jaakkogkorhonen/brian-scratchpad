@@ -342,3 +342,11 @@ Sisäinen tarkoittaa näissä suhdeluvuissa nimenomaista Sisäinen-luokkaa. Oppi
 Päivän näkymä, aamudaily ja iltatarkistus yhdistävät paikalliset kirjaukset sekä työnäkymän tehtävät ja lupaukset. Työnäkymän tunniste saa lukumallissa etuliitteen `workspace:`. Lähteen tunniste ja versio säilyvät. Aihe ei ole yhdistämisavain.
 
 SQLite-taulu `workspace_progress` säilyttää tehtävän tai lupauksen tilan, määräpäivän ja avoimen kysymyksen. Päivitys kuuluu samaan transaktioon kuin versioitu kirjaus ja historia. Ilman tilariviä aiempi työ on kesken ilman määräpäivää. Kirjauspäivä ei määrää kiireellisyyttä. Päivän kuittaus koskee tarkastettua versiota ja jättää tehtävän tilan ennalleen. Tuntirivit jäävät erilleen.
+
+## Odotan vastausta ja työn riippuvuudet
+
+Kollegan kysymys on paikallinen, versioitu `items`-kirjaus lajia `waiting`. Henkilö ja kysymys tallentuvat kenttiin `target` ja `body`. `wait_answers` säilyttää alkuperäisen kirjausajan, vastauksen ja vastausajan. Kirjausaika ei osoita viestin lähettämistä. `wait_links` yhdistää kysymyksen nollaan tai useampaan tehtävään tai omaan lupaukseen. Työnäkymän tunniste käyttää samaa `workspace:`-etuliitettä kuin päivän näkymä. Yhteys lähdedokumenttiin ei muodosta odotusta.
+
+Kysymys, linkit ja versiohistoria kirjoitetaan samassa SQLite-transaktiossa. Virheellinen kohde keskeyttää tallennuksen ja vanha versio palauttaa ristiriidan. Odotus lasketaan avoimista linkitetyistä kysymyksistä. Yhteen vastaukseen liittyvät työt vapautuvat, jos muita avoimia kysymyksiä ei ole. Työn oma tila, määräpäivä ja alkuperäinen lähde säilyvät. Vastaus säilyy käsitellyissä asioissa. Vastauksen poistaminen ja tallennus avaa kysymyksen uudelleen.
+
+Aamudaily näyttää odotuksen ja estää ajan varaamisen odottavalle työlle. Aiempi varaus jää talteen ja poistuu laskennasta odotuksen ajaksi. Päivän päättäminen tarkistaa myös odottavien töiden määräpäivät. Kalenteri liittää avoimen kysymyksen täsmälleen vastaavaan osallistujan sähköpostiin paikallista päivää luettaessa. Nimiavain toimii vain kollegan näkymässä. Toiminto ei hae tai lähetä viestejä eikä edellytä ulkoista palvelua.

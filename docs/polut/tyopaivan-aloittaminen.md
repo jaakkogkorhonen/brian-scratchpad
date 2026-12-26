@@ -66,3 +66,7 @@ Polku käyttää Muistilehtiön paikallisia kirjauksia ja pääkalenterin SQLite
 ## Varaa aikaa keskeneräiselle työlle
 
 Avoimet työt sisältävät myös työnäkymän tehtävät ja lupaukset. Valitse työ, varaa aikaa tai valitse **Avaa** nähdäksesi työn lähteen ja seuraavan teon. Määräpäivä on erillinen kirjauksen päivästä.
+
+### Kun työ odottaa vastausta
+
+Valitse työn kohdalla **Odotan vastausta** nähdäksesi kysymyksen. Kirjaa saatu vastaus ja palaa aamudailyyn. Voit varata työlle aikaa, kun viimeinen siihen liitetty avoin kysymys on ratkaistu. Sähköpostilla kohdistettu kysymys näkyy myös kyseisen osallistujan tapaamisissa.

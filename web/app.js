@@ -110,7 +110,13 @@
     state.view = name;
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
-    if(name==='catchup')catchup.render();
+    if(name==='catchup'){
+      catchup.render();
+      api('/api/workspace').then(records=>{
+        workRows=records;
+        if(state.view==='catchup')catchup.render();
+      }).catch(()=>notice('Tehtäviä ei voitu ladata.',true));
+    }
     if(name==='drive')window.renderDrive($('#view-drive'),api,driveID);
     if(name==='hours')window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));
@@ -133,6 +139,10 @@
       const content = document.createElement('div'); const h = document.createElement('h3'); h.textContent = item.title || 'Nimetön kirjaus'; content.append(h);
       const body = document.createElement('p'); body.className = 'work-result'; body.textContent = item.body || 'Ei vielä kirjattua tulosta'; content.append(body);
       if (item.next) { const next = document.createElement('p'); next.className = 'work-next'; const b = document.createElement('b'); b.textContent = 'Seuraavaksi: '; next.append(b, document.createTextNode(item.next)); content.append(next); }
+      for(const q of workspaceSource.waiting(state.items,item.id)){
+        const line=document.createElement('p');line.className='work-result';
+        line.textContent='Odotan vastausta · '+q.target+' · '+q.body;content.append(line);
+      }
       const btn = document.createElement('button'); btn.className = 'open-arrow'; btn.setAttribute('aria-label', `Avaa ${item.title || 'kirjaus'}`); btn.textContent = '›'; btn.addEventListener('click', () => openItem(item)); row.append(num, content, btn); list.append(row);
     });
     const priorities = $('#priority-list'); priorities.replaceChildren();
@@ -181,6 +191,7 @@
     }
   }
   async function markDone(item) {
+    if(item.kind==='waiting')return catchup.open(item);
     if(item.record){
       try {
         await api('/api/workspace',{method:'POST',body:JSON.stringify({...item.record,status:'done'})});
@@ -331,7 +342,7 @@
   for(const [action,view] of [['start-day','morning'],['end-day','day-end']]){
     $$('[data-action="'+action+'"]').forEach(button=>button.onclick=()=>dailyView(view));
   }
-  const catchup=window.setupCatchup({drafts,items:()=>state.items,create:baseItem,show:showView,
+  const catchup=window.setupCatchup({drafts,works:()=>workspaceSource.daily(state.items,workRows),items:()=>state.items,create:baseItem,show:showView,
     save:item=>saveItem(item,{keepEditor:true})});
   corrFields.forEach(field=>field.addEventListener('input',()=>drafts.put('correction',Object.fromEntries(corrFields.map(f=>[f.id,f.value])))));
   async function start(){

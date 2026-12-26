@@ -189,7 +189,7 @@ CREATE VIEW IF NOT EXISTS calendar_brian_matches AS
  FROM calendar_attendees a JOIN brian_keys k ON k.field='email' AND k.value=a.email
  WHERE k.entity IN ('person','contact') GROUP BY a.date,a.event_id,a.email,k.entity
  HAVING count(DISTINCT k.brian_id)=1;
-CREATE INDEX IF NOT EXISTS idx_person_email ON items(lower(trim(target))) WHERE status='open' AND kind IN ('topic','mine','theirs');
+CREATE INDEX IF NOT EXISTS idx_person_email ON items(lower(trim(target))) WHERE status='open' AND kind IN ('topic','mine','theirs','waiting');
 CREATE INDEX IF NOT EXISTS idx_calendar_events_date_start ON calendar_events(date,start_time);`)
 	return err
 }
@@ -254,7 +254,7 @@ FROM calendar_events WHERE date=? ORDER BY start_time,id`, date)
 			}
 			person.Context = contexts[email]
 			topics, err := db.QueryContext(ctx, `SELECT kind,body,due FROM items
-WHERE status='open' AND kind IN ('topic','mine','theirs') AND lower(trim(target))=?
+WHERE status='open' AND kind IN ('topic','mine','theirs','waiting') AND lower(trim(target))=?
 ORDER BY updated,id`, email)
 			if err != nil {
 				return calendarResponse{}, err

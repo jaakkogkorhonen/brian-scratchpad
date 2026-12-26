@@ -27,20 +27,24 @@ import (
 var webFiles embed.FS
 
 type Item struct {
-	ID       string `json:"id"`
-	Title    string `json:"title"`
-	Body     string `json:"body"`
-	Next     string `json:"next"`
-	DoneWhen string `json:"doneWhen"`
-	Source   string `json:"source"`
-	Kind     string `json:"kind"`
-	Shared   string `json:"shared"`
-	Target   string `json:"target"`
-	Previous string `json:"previous"`
-	Status   string `json:"status"`
-	Updated  string `json:"updated"`
-	Version  int    `json:"version"`
-	Due      string `json:"due"`
+	Answer   string   `json:"answer,omitempty"`
+	Depends  []string `json:"depends,omitempty"`
+	Asked    string   `json:"asked,omitempty"`
+	Answered string   `json:"answered,omitempty"`
+	ID       string   `json:"id"`
+	Title    string   `json:"title"`
+	Body     string   `json:"body"`
+	Next     string   `json:"next"`
+	DoneWhen string   `json:"doneWhen"`
+	Source   string   `json:"source"`
+	Kind     string   `json:"kind"`
+	Shared   string   `json:"shared"`
+	Target   string   `json:"target"`
+	Previous string   `json:"previous"`
+	Status   string   `json:"status"`
+	Updated  string   `json:"updated"`
+	Version  int      `json:"version"`
+	Due      string   `json:"due"`
 }
 
 type Server struct {
@@ -189,7 +193,7 @@ func (s *Server) allowedOrigin(origin, host string) bool {
 }
 
 func (s *Server) getState(w http.ResponseWriter, r *http.Request) {
-	rows, err := s.db.QueryContext(r.Context(), `SELECT id,title,body,next,done_when,source,kind,shared,target,previous,status,updated,version,due FROM items ORDER BY updated DESC,id`)
+	rows, err := s.db.QueryContext(r.Context(), `SELECT id,title,body,next,done_when,source,kind,shared,target,previous,status,updated,version,due,coalesce(a.answer,''),coalesce(a.asked,''),coalesce(a.answered,''),(SELECT json_group_array(work) FROM wait_links WHERE question=items.id) FROM items LEFT JOIN wait_answers a ON a.question=items.id ORDER BY updated DESC,id`)
 	if err != nil {
 		http.Error(w, "database error", http.StatusInternalServerError)
 		return
@@ -198,7 +202,8 @@ func (s *Server) getState(w http.ResponseWriter, r *http.Request) {
 	items := make([]Item, 0)
 	for rows.Next() {
 		var i Item
-		if err := rows.Scan(&i.ID, &i.Title, &i.Body, &i.Next, &i.DoneWhen, &i.Source, &i.Kind, &i.Shared, &i.Target, &i.Previous, &i.Status, &i.Updated, &i.Version, &i.Due); err != nil {
+		var links string
+		if err := rows.Scan(&i.ID, &i.Title, &i.Body, &i.Next, &i.DoneWhen, &i.Source, &i.Kind, &i.Shared, &i.Target, &i.Previous, &i.Status, &i.Updated, &i.Version, &i.Due, &i.Answer, &i.Asked, &i.Answered, &links); err != nil || json.Unmarshal([]byte(links), &i.Depends) != nil {
 			http.Error(w, "database error", http.StatusInternalServerError)
 			return
 		}
@@ -265,6 +270,31 @@ func (s *Server) saveItem(w http.ResponseWriter, r *http.Request) {
 		}
 		item.Version = current + 1
 	}
+	if item.Kind == "waiting" {
+		if item.Source != "catchup" || strings.TrimSpace(item.Target) == "" || strings.TrimSpace(item.Body) == "" || (item.Status != "done" && item.Status != "open") || (item.Status == "done") != (strings.TrimSpace(item.Answer) != "") {
+			http.Error(w, "invalid question", 400)
+			return
+		}
+		item.Asked = item.Updated
+		item.Answered = ""
+		var oldAnswer, oldTime string
+		err = s.db.QueryRow("SELECT asked,answer,answered FROM wait_answers WHERE question=?", item.ID).Scan(&item.Asked, &oldAnswer, &oldTime)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "database error", 500)
+			return
+		}
+		if item.Status == "done" {
+			item.Answered = item.Updated
+			if oldAnswer == item.Answer {
+				item.Answered = oldTime
+			}
+		}
+	} else {
+		item.Depends = nil
+		item.Answer = ""
+		item.Asked = ""
+		item.Answered = ""
+	}
 	payload, err := json.Marshal(item)
 	if err != nil {
 		http.Error(w, "invalid item", http.StatusBadRequest)
@@ -286,6 +316,31 @@ WHERE items.version=excluded.version-1`, item.ID, item.Title, item.Body, item.Ne
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "version conflict"})
 			return
 		}
+	}
+	if err == nil {
+		_, err = tx.Exec("DELETE FROM wait_links WHERE question=?", item.ID)
+	}
+	if err == nil && item.Kind == "waiting" {
+		_, err = tx.Exec("INSERT OR REPLACE INTO wait_answers VALUES(?,?,?,?)", item.ID, item.Answer, item.Asked, item.Answered)
+		for _, work := range item.Depends {
+			if err != nil {
+				break
+			}
+			query := "SELECT count(*) FROM items WHERE id=? AND kind IN ('task','mine')"
+			key := work
+			if strings.HasPrefix(work, "workspace:") {
+				query = "SELECT count(*) FROM workspace_records WHERE id=? AND kind IN ('task','promise')"
+				key = strings.TrimPrefix(work, "workspace:")
+			}
+			var n int
+			if tx.QueryRow(query, key).Scan(&n) != nil || n != 1 {
+				http.Error(w, "invalid dependency", 400)
+				return
+			}
+			_, err = tx.Exec("INSERT INTO wait_links VALUES(?,?)", item.ID, work)
+		}
+	} else if err == nil {
+		_, err = tx.Exec("DELETE FROM wait_answers WHERE question=?", item.ID)
 	}
 	if err == nil {
 		_, err = tx.ExecContext(r.Context(), "INSERT INTO item_history(id,version,saved_at,payload) VALUES(?,?,?,?)", item.ID, item.Version, item.Updated, string(payload))
@@ -324,6 +379,8 @@ func openDB(path string) (*sql.DB, error) {
 	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS drafts(key TEXT PRIMARY KEY,version INTEGER NOT NULL,data TEXT NOT NULL CHECK(json_valid(data)));
 CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,next TEXT NOT NULL,done_when TEXT NOT NULL,source TEXT NOT NULL,kind TEXT NOT NULL,shared TEXT NOT NULL,target TEXT NOT NULL,previous TEXT NOT NULL,status TEXT NOT NULL,updated TEXT NOT NULL,version INTEGER NOT NULL,due TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wait_answers(question TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,answer TEXT NOT NULL,asked TEXT NOT NULL,answered TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS wait_links(question TEXT REFERENCES items(id) ON DELETE CASCADE,work TEXT NOT NULL,PRIMARY KEY(question,work));
 CREATE TABLE IF NOT EXISTS item_history(id TEXT NOT NULL,version INTEGER NOT NULL,saved_at TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(id,version));
 CREATE INDEX IF NOT EXISTS idx_items_updated ON items(updated DESC);`); err != nil {
 		db.Close()

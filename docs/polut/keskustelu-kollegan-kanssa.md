@@ -54,3 +54,13 @@ Käyttäjä erottaa samannimiset kollegat sähköpostiosoitteella. Aamudaily nä
 
 [nakyma]: ../../web/catchup.js
 [malli]: ../tekninen-design.md#keskustelu-kollegan-kanssa
+
+## Odotan vastausta
+
+1. Avaa **Kollegan kanssa** ja kirjoita henkilön sähköpostiosoite, jos haluat nähdä kysymyksen myös hänen tapaamisissaan. Paikalliseen käyttöön riittää nimi.
+2. Valitse **Odotan vastausta**. Kirjoita kysymys ja valitse kaikki työt, joita vastaus koskee. Voit jättää työt valitsematta.
+3. Valitse **Tallenna kysymys**. Kysymys tallentuu vain omaan työtilaan. Kysy asia kollegalta haluamassasi kanavassa.
+4. Valitse **Kirjaa vastaus**, kirjoita saamasi vastaus ja vahvista **Kirjaa vastaus**. Vastauksen löydät kohdasta **Käsitellyt asiat**.
+5. Jos vastaus jäi puutteelliseksi, valitse **Muokkaa vastausta**, tyhjennä vastauskenttä ja tallenna kysymys uudelleen.
+
+Esimerkiksi yksi toimituspäivän vahvistus voi vapauttaa tarjouksen ja käyttöönottosuunnitelman. Jos tarjous odottaa myös hintaa, vain käyttöönottosuunnitelma vapautuu.
