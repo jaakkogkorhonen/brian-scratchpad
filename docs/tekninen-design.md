@@ -428,3 +428,11 @@ Macissa ensimmäinen onnistunut luettelopäivitys sitoo työtilan SQLite-taulun 
 Selainversiossa yrityksen ja käyttäjän sidosta täydentää työntekijätunniste. Kuukausilähde sisältää omistajan. Päätökset erotellaan kolmen tunnisteen perusteella. Aiemman nimettömän välimuistin päätöksiä ei sovelleta tunnistettuun luetteloon. Päätös rajataan ensin yksittäiseen työhön, sitten sarjaan ja lopuksi samankaltaiseen työhön. Laajemman valinnan tallennus poistaa kyseiseltä riviltä syrjäyttävät suppeammat valinnat.
 
 Mac käyttää kuittitaulua. Suorassa selainversiossa Web Locks sarjallistaa lähetykset ja SQLite säilyttää rivin version, omistajan, sisällön ja tilan avaimella `odoo-receipts`. Esikatselu ja lähetys tarkistavat Odoo-profiilin sekä tuoreen esikatselun. Selain tallentaa epäselvän tilan ennen luontikutsua ja palautuneen rivitunnisteen heti vastauksen jälkeen. Päivän takaisinluku vertaa kuvausta, päivää, minuutteja, projektia, mahdollista tehtävää ja saatua rivitunnistetta. Vain yksi osuma vahvistaa kuitin. Tarkistus ei luo uutta riviä. Vanhan varmistuksen palautus ei takaa ajantasaista kuittia. Tarkista silloin myös Odoon omat rivit.
+
+## Toistettava selainjulkaisu
+
+Aja puhtaan main-haaran juuresta `python3 scripts/release-web.py v0.2.0-rc.1 ../julkaisu` uudella kohdehakemistolla. Käytä README:n testiympäristöä, Node.js 26:ta ja Go-moduulin mukaista Go-versiota. Päivitä seuraavaa julkaisua varten CHANGELOG.md:n ensimmäinen otsikko. Valinnalla `--publish` komento tarkistaa myös GitHubin main-kärjen ja luo GitHub CLI:llä samasta commitista esijulkaisun.
+
+Koonti purkaa Gitin lähdearkiston, poistaa Scratchpadin käyttäjäasetukset koontiympäristöstä ja ajaa Go-, JavaScript- ja Python-tarkistukset. Kaksi koontia tehdään eri hakemistoihin. ZIP käyttää kiinteää aikaleimaa, tiedosto-oikeuksia ja järjestystä. Tavuerot keskeyttävät julkaisun. Vertailu koskee samaa työkaluketjua. SHA256SUMS kattaa ZIPin, ohjeen, muutokset ja version. Tarkistussumma ei ole allekirjoitus.
+
+Selainversion otsikko sisältyy kuoren sisältötiivisteeseen. Käyttäjän tietokanta säilyy profiilissa sovelluskansion ulkopuolella. [Päivitys ja paluu](polut/julkaisu.md) eivät peru ulkoisia kirjauksia. Macin allekirjoitettu asennuspaketti on erillinen jakelukanava.

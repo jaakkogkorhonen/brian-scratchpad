@@ -137,3 +137,5 @@ Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät** ja sen jälkee
 Avaa **Tuntikirjaukset** ja valitse kuukausi työpäivästä. Uudessa asennuksessa valitse **Päivitä projektit ja tehtävät** koko paikallisen luettelon lataamiseksi. Tämä käyttäjän käynnistämä luku käyttää `scripts/odoo-test-read --catalog` -toimintoa. **Täsmäytä paikallisesti** käsittelee myös sisäiset työt ja projektit, joilla ei ole tehtäviä. Se ei lähetä tuntirivejä. Vanha asiakaskohtainen haku säilyy erillisenä.
 
 [Tarkista ja korjaa ehdotuksia](docs/polut/tuntikirjaukset.md#sisäiset-työt-ja-laskutettavuus) ja seuraa [laskutettavuutta työn tarkoituksen mukaan](docs/tekninen-design.md#työn-tarkoitus-ja-laskutettavuus).
+
+[Selainversion asennus ja palautus](docs/polut/julkaisu.md) · [Julkaisuprosessi](docs/tekninen-design.md#toistettava-selainjulkaisu)
