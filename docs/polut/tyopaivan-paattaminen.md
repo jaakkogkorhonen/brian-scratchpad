@@ -59,3 +59,7 @@ Polku lukee vain Muistilehtiön paikallisia kirjauksia. Kalenterin tarkistus on 
 ## Tarkista työnäkymän velvoitteet
 
 Tehtävät ja lupaukset ovat mukana iltatarkistuksessa. Valitse **Avaa työ** tarkistaaksesi avoimen kysymyksen ja jatkaaksesi työtä. Erääntyvää työtä ei voi siirtää toiminnolla **Voi odottaa**. Iltatarkistus ei merkitse tehtävää valmiiksi eikä lähetä tuntikirjauksia.
+
+### Vastausta odottavat työt
+
+Tarkista myös odottavien töiden määräajat. Kirjaa saatu vastaus kysymyksen **Kirjaa vastaus** -toiminnolla. Pelkkä iltatarkistuksen kuittaus ei ratkaise kysymystä eikä sulje tehtävää.

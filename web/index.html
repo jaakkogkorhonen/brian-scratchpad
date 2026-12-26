@@ -126,8 +126,13 @@
             <label for="cu-person">Kollegan sähköposti kalenteria varten tai oma nimiavain</label>
             <input id="cu-person" class="line-input" required pattern=".*\S.*" autocomplete="off">
             <label for="cu-kind">Mistä on kyse?</label>
-            <select id="cu-kind" class="line-input"><option value="topic">Ota puheeksi</option><option value="mine">Minä lupasin</option><option value="theirs">Kollega lupasi</option></select>
+            <select id="cu-kind" class="line-input"><option value="topic">Ota puheeksi</option><option value="mine">Minä lupasin</option><option value="theirs">Kollega lupasi</option><option value="waiting">Odotan vastausta</option></select>
             <label for="cu-body">Asia tai sovittu teko</label><textarea id="cu-body" required rows="4" class="body-input"></textarea>
+            <section id="cu-wait" hidden>
+              <fieldset><legend>Mitkä työt odottavat vastausta?</legend><div id="cu-links"></div></fieldset>
+              <label for="cu-answer">Saatu vastaus</label><textarea class="body-input" rows="3" id="cu-answer" placeholder="Jätä tyhjäksi, kun odotat vielä vastausta"></textarea>
+              <p>Vastaus vapauttaa työt, joilla ei ole muita avoimia kysymyksiä. Mitään ei lähetetä kollegalle.</p>
+            </section>
             <label for="cu-due">Sovittu päivä, jos tiedossa</label><input id="cu-due" class="line-input" type="date">
             <button type="submit" class="button primary" id="cu-save">Lisää asia</button>
             <button type="button" class="text-button" id="cu-cancel" hidden>Peruuta muokkaus</button>

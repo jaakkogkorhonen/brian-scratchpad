@@ -58,8 +58,8 @@ else window.renderEvening = function(root,ctx) {
     const text=el('span','');
     text.append(el('small',r.label),el('strong',r.title||'Nimetön työ'));
     if(r.detail)text.append(el('span',r.detail));
-    if(r.item?.record){
-      const open=el('button','Avaa työ','button secondary');
+    if(r.item?.record || r.item?.kind==='waiting'){
+      const open=el('button',r.item.kind==='waiting'?'Kirjaa vastaus':'Avaa työ','button secondary');
       open.type='button';
       open.onclick=()=>ctx.open(r.item);
       text.append(open);

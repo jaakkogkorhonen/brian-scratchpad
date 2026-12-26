@@ -132,12 +132,18 @@
       const copy = el('div', 'morning-task-copy'); copy.append(el('b', '', item.title || 'Nimetön kirjaus'));
       const detail = [item.next ? `Seuraavaksi: ${item.next}` : '', item.due && !['meeting','theirs','topic'].includes(item.kind) ? `Määräpäivä ${item.due}` : ''].filter(Boolean).join(' · ');
       if (detail) copy.append(el('small', '', detail));
-      const minutes = el('input', 'morning-minutes'); minutes.type = 'number'; minutes.min = '0'; minutes.step = '15'; minutes.inputMode = 'numeric'; minutes.value = morning.allocations[id] ?? ''; minutes.placeholder = 'min'; minutes.setAttribute('aria-label', `Aikaa minuuteissa työlle ${item.title || 'Nimetön kirjaus'}`); minutes.disabled = !check.checked;
+      const waiting=workspaceSource.waiting(allItems,id);
+      for(const q of waiting){
+        const see=el('button','text-button','Odotan vastausta · '+q.target+' · '+q.body);
+        see.type='button';see.onclick=()=>ctx.open(q);copy.append(see);
+      }
+      if(waiting.length){check.disabled=true;taskById.delete(id);}
+      const minutes = el('input', 'morning-minutes'); minutes.type = 'number'; minutes.min = '0'; minutes.step = '15'; minutes.inputMode = 'numeric'; minutes.value = morning.allocations[id] ?? ''; minutes.placeholder = 'min'; minutes.setAttribute('aria-label', `Aikaa minuuteissa työlle ${item.title || 'Nimetön kirjaus'}`); minutes.disabled = check.disabled || !check.checked;
       check.addEventListener('change', () => {
         const selected = new Set(morning.selected);
         if (check.checked) selected.add(id); else selected.delete(id);
         morning.selected = [...selected];
-        minutes.disabled = !check.checked;
+        minutes.disabled = check.disabled || !check.checked;
         updateTotal(); markDirty();
       });
       minutes.addEventListener('input', () => { const val = Number(minutes.value); if (minutes.value === '') delete morning.allocations[id]; else if (Number.isFinite(val)) morning.allocations[id] = Math.max(0, val); updateTotal(); markDirty(); });

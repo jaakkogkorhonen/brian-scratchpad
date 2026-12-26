@@ -27,7 +27,7 @@
     return `Varmennettu ${new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date)}`;
   };
 
-  const kindLabel = (kind) => ({ topic:'Ota puheeksi',mine:'Minä lupasin',theirs:'Kollega lupasi',promise: 'Sovittu', commitment: 'Sovittu', decision: 'Päätös', blocker: 'Este', question: 'Avoin kysymys', open: 'Avoin aihe', follow_up: 'Jatkotoimi' }[String(kind || '').toLocaleLowerCase('fi')] || (kind || 'Aihe'));
+  const kindLabel = (kind) => ({ waiting:'Odotan vastausta',topic:'Ota puheeksi',mine:'Minä lupasin',theirs:'Kollega lupasi',promise: 'Sovittu', commitment: 'Sovittu', decision: 'Päätös', blocker: 'Este', question: 'Avoin kysymys', open: 'Avoin aihe', follow_up: 'Jatkotoimi' }[String(kind || '').toLocaleLowerCase('fi')] || (kind || 'Aihe'));
   const commitmentKind = (kind) => ['mine','theirs','promise', 'commitment', 'decision', 'sovittu', 'päätös'].includes(String(kind || '').toLocaleLowerCase('fi'));
 
   window.renderCalendar = function renderCalendar(container, ctx) {

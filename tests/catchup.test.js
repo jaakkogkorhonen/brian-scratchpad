@@ -11,3 +11,15 @@ test('only an open promise I made is my deadline',()=>{
   const rows=obligations({items,tasks:[],data:{},date:'2026-12-25'});
   assert.equal(rows.length,1);assert.equal(rows[0].key,'local:0:1');assert.equal(rows[0].due,true);
 });
+
+test('one answer releases only work with no other open questions',()=>{
+ const {waiting}=require('../web/sources.js');
+ const rows=[{kind:'waiting',status:'open',depends:['a','workspace:b']},
+   {kind:'waiting',status:'open',depends:['workspace:b']}];
+ assert.equal(waiting(rows,'workspace:b').length,2);
+ rows[0].status='done';
+ assert.equal(waiting(rows,'a').length,0);
+ assert.equal(waiting(rows,'workspace:b').length,1);
+ rows[1].status='done';
+ assert.equal(waiting(rows,'workspace:b').length,0);
+});
