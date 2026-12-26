@@ -21,7 +21,7 @@
       } catch { /* The other tab has navigated away. */ }
     }
   }
-  sw.addEventListener('message', event => {
+  function markTab(event) {
     if (event.data?.type !== 'SCRATCHPAD_MARK_TAB' || document.hasFocus()) return;
     const prefix = '● Työtila – ';
     if (document.title.startsWith(prefix)) return;
@@ -29,6 +29,10 @@
     window.addEventListener('focus', () => {
       if (document.title.startsWith(prefix)) document.title = document.title.slice(prefix.length);
     }, {once:true});
+  }
+  sw.addEventListener('message', markTab);
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin) markTab(event);
   });
   function otherTab(focus) {
     return new Promise(resolve => {
@@ -56,8 +60,18 @@
       const peer = linkedTab();
       if (peer) {
         peer.focus();
-        menu.open = false;
-        return;
+        // Chrome may ignore focus() without throwing. Check the target before
+        // dismissing the menu, and mark the exact tab when switching is denied.
+        await new Promise(resolve => setTimeout(resolve, 200));
+        try {
+          if (peer.document.hasFocus()) {
+            menu.open = false;
+            return;
+          }
+          peer.postMessage({type:'SCRATCHPAD_MARK_TAB'}, location.origin);
+          message.textContent = 'Valitse selaimesta välilehti, jonka otsikko alkaa merkillä ● Työtila.';
+          return;
+        } catch { /* The other tab navigated away. */ }
       }
       const result = await otherTab(true);
       message.textContent = result === true ? '' : result === 'marked'

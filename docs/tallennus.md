@@ -2,7 +2,7 @@
 
 [Yhteinen Chrome-sovellus](chromeos.md) käyttää kaikilla työpöytäalustoilla SQLite WASMia, OPFS-tallennusta, DELETE-lokia ja FULL-synkronointia. Avaa keskeytyksen jälkeen sama osoite samalla laitteella ja samassa profiilissa. Tarkista viimeinen kuitattu muutos. Älä poista sivustotietoja. [Varmista ja palauta työtila](polut/tyotilan-palautus.md) ennen profiilin vaihtamista. Alla kuvatut tiedostopolut, avainnippu ja WAL koskevat natiiviversiota.
 
-Välilehdet käyttävät yhtä OPFS-tietokantatyöntekijää. BroadcastChannel välittää niiden tietokantapyynnöt työntekijälle ja palauttaa tulokset pyytävään välilehteen. Näkymien muutokset eivät päivity automaattisesti välilehtien välillä. Tietueiden versionumerot suojaavat vanhentuneella versiolla tehdyiltä päivityksiltä: ristiriita hylätään, eikä uudempaa sisältöä korvata hiljaisesti. **Työtila → Avaa uusi välilehti** avaa rinnakkaisen näkymän. **Siirry avoimeen työtilaan** vaihtaa näiden välilehtien välillä. Jos Chrome estää vaihtamisen erikseen avattuun välilehteen, sen otsikkoon tulee merkki ● Työtila.
+Välilehdet käyttävät yhtä OPFS-tietokantatyöntekijää. BroadcastChannel välittää niiden tietokantapyynnöt työntekijälle ja palauttaa tulokset pyytävään välilehteen. Näkymien muutokset eivät päivity automaattisesti välilehtien välillä. Tietueiden versionumerot suojaavat vanhentuneella versiolla tehdyiltä päivityksiltä: ristiriita hylätään, eikä uudempaa sisältöä korvata hiljaisesti. **Työtila → Avaa uusi välilehti** avaa rinnakkaisen näkymän. **Siirry avoimeen työtilaan** pyytää Chromea vaihtamaan välilehteä. Jos Chrome estää vaihtamisen, sen otsikkoon tulee merkki ● Työtila.
 
 ## Drive-tiedostot
 

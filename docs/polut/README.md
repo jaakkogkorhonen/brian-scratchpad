@@ -6,7 +6,7 @@ Päivä-ryhmästä avaat päivän näkymän, Aamudailyn tai päivän päättämi
 
 **Uusi kirjaus** on aina yläreunassa. Avaa **Työtila**, kun tarvitset yhteyksiä, varmistusta, palautusta, versiotietoja tai päivityksiä. Asennus näkyy, jos Chrome tarjoaa sitä. Odottavan päivityksen näet myös valikon ollessa kiinni.
 
-Pidä Aamudaily auki ja valitse **Työtila → Avaa uusi välilehti**. Avaa toisessa välilehdessä vaikkapa tapaamisen kirjaus. Vaihda takaisin valitsemalla **Työtila → Siirry avoimeen työtilaan**. Voit sulkea kumman tahansa välilehden tallennuskuittauksen jälkeen. Päivitä kirjaukset nähdäksesi toisessa välilehdessä tehdyt tallennukset. Osallistujan alla näkyvät vain kirjatut aiheet ja lupaukset.
+Pidä Aamudaily auki ja valitse **Työtila → Avaa uusi välilehti**. Avaa toisessa välilehdessä vaikkapa tapaamisen kirjaus. Vaihda takaisin valitsemalla **Työtila → Siirry avoimeen työtilaan**. Jos Chrome estää siirtymisen, valitse otsikolla **● Työtila** merkitty välilehti. Voit sulkea kumman tahansa välilehden tallennuskuittauksen jälkeen. Päivitä kirjaukset nähdäksesi toisessa välilehdessä tehdyt tallennukset. Osallistujan alla näkyvät vain kirjatut aiheet ja lupaukset.
 
 Scratchpad on selainkäyttöinen Muistilehtiö. Avaa sama pysyvä osoite Chromessa Macilla, Linuxilla, Windowsilla tai ChromeOS:llä. Chrome-profiili ja sivuston osoite rajaavat paikallisen työtilan. Eri profiileilla on erilliset työtilat; tiedot eivät siirry laitteiden välillä itsestään. Siirrä työ varmistuksella. ChromeOS-laitteen asennusta ja käyttöä ei ole vielä todennettu.
 
