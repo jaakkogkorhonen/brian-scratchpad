@@ -23,6 +23,21 @@ test('attendee context strings render below the attendee heading', () => {
   assert.match(calendar, /person\.append\(contextList\)/);
 });
 
+test('calendar attendee action includes the attendee name visibly', () => {
+  const calendar = read('web/calendar.js');
+  assert.match(calendar, /node\('button', 'text-button calendar-catchup', `Avaa \$\{personName\}`\)/);
+  assert.match(calendar, /setAttribute\('aria-label', `Avaa kollega \$\{personName\}`\)/);
+});
+
+test('morning date actions wrap and return button names its default date', () => {
+  const morning = read('web/morning.js');
+  const css = read('web/morning.css');
+  assert.match(morning, /morning-date-controls/);
+  assert.ok(morning.includes("home.textContent = 'Palaa päivään ' + new Date(defaultPlan.date"));
+  assert.match(morning, /ctx\.api\('\/api\/workday\?date='\+today\)/);
+  assert.match(css, /@media\(max-width:380px\)\{\.morning-date-actions\{display:grid/);
+});
+
 test('Brian JSON import posts the chosen raw file contents to the local cache endpoint', () => {
   const app = read('web/app.js');
   assert.match(app, /file\.text\(\)/);

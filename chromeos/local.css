@@ -11,6 +11,53 @@
   color: #665736;
   font-size: 12px;
 }
+#local-health #local-alert {
+  flex-basis: 100%;
+  color: #75440d;
+  font-weight: 600;
+}
+#local-health .workspace-menu {
+  position: relative;
+}
+#local-health .workspace-menu > summary {
+  list-style: none;
+  border: 1px solid #bbcfc5;
+  border-radius: 8px;
+  color: #17543f;
+  background: white;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+#local-health .workspace-menu > summary::-webkit-details-marker { display: none; }
+#local-health .workspace-menu > summary::after { content: " ▾"; }
+#local-health .workspace-menu[open] > summary::after { content: " ▴"; }
+#local-health .workspace-menu > summary:focus-visible,
+#local-health button:focus-visible {
+  outline: 3px solid #d3922d;
+  outline-offset: 3px;
+}
+#local-health .workspace-menu-tools {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 220px;
+  max-width: min(340px, calc(100vw - 28px));
+  padding: 12px;
+  border: 1px solid #bbcfc5;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 8px 24px rgb(16 38 32 / 16%);
+}
+#local-health .workspace-menu-tools > button { white-space: normal; }
+#local-health .workspace-version { color: #53675c; }
+#local-health .workspace-menu-tools > [role="status"] {
+  max-width: 36ch;
+  line-height: 1.4;
+}
 #local-health button,
 #local-block button {
   border: 1px solid #bbcfc5;
@@ -123,7 +170,7 @@
 }
 .local-backup::backdrop { background: rgb(16 38 32 / 42%); }
 .local-backup > button { float: right; padding: 6px 12px; cursor: pointer; }
-#local-health > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#local-health > div:not(.workspace-menu-tools) { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .service-settings > button:not(:first-child) {
   float: none;
   display: block;
@@ -135,3 +182,11 @@
 }
 .service-settings label { display: grid; overflow-wrap: anywhere; gap: 6px; }
 .service-settings [role=status] { font-weight: 600; }
+#local-health .workspace-menu { margin-left: auto; }
+#local-health .workspace-menu-tools {
+  width: min(292px, calc(100vw - 32px));
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 65vh;
+  overflow-y: auto;
+}

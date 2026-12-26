@@ -5,13 +5,13 @@ Scratchpadin selainversio säilyttää paikallisen työtilan Chrome-profiilissa 
 ## Ota varmistus ennen päivitystä tai siirtoa
 
 1. Odota viimeisen muutoksen paikallista kuittausta. Tarkista myös avoimet Drive-luonnokset ja muut välilehdet. Jos tallennus epäonnistui, säilytä oma tekstisi ennen sivun sulkemista.
-2. Avaa **Varmistus ja palautus**. Valitse **Luo varmistustiedosto** ja tarkistuksen jälkeen **Lataa varmistustiedosto**. Tarkista lataus Chromesta. Voit myös käyttää valintaa **Tallenna nimellä ja tarkista tiedosto**, jos se on saatavilla.
+2. Avaa **Työtila → Varmistus ja palautus**. Valitse **Luo varmistustiedosto** ja tarkistuksen jälkeen **Lataa varmistustiedosto**. Tarkista lataus Chromesta. Voit myös käyttää valintaa **Tallenna nimellä ja tarkista tiedosto**, jos se on saatavilla.
 3. Säilytä salaamaton tiedosto yksityisessä paikassa laitteen ulkopuolella. Gitean arkisto säilyy erikseen.
 
 ## Jatka varmistuksesta
 
 1. Avaa Scratchpad tyhjässä Chrome-profiilissa kohdelaitteella ennen ensimmäistä kirjausta tai palvelujen yhdistämistä.
-2. Avaa **Varmistus ja palautus**. Valitse **Varmistustiedosto** ja selaimesta lataamasi .db-tiedosto. Valitse **Palauta valittu tiedosto**. Nykyistä työtilaa ei korvata.
+2. Avaa **Työtila → Varmistus ja palautus**. Valitse **Varmistustiedosto** ja selaimesta lataamasi .db-tiedosto. Valitse **Palauta valittu tiedosto**. Nykyistä työtilaa ei korvata.
 3. Onnistuneen palautuksen jälkeen sivu latautuu uudelleen. Tarkista viimeisin luonnos, seuraava teko ja lähteiden päivämäärät. Yhdistä [palvelut](yhteydet.md) uudelleen.
 
 Jos laite sammui kesken työn, avaa ensin aiempi osoite samassa profiilissa ja tarkista viimeinen kuitattu muutos. [Tallennusohje](../tallennus.md) kuvaa keskeytyksestä palautumisen.

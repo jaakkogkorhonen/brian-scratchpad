@@ -1,5 +1,7 @@
 # Työpäivän aloittaminen
 
+Avaa **Päivä → Aamudaily**. Valitse päivämäärä tai siirry edelliseen tai seuraavaan työpäivään. Kun olet toisessa päivässä, **Palaa päivään** näyttää oletustyöpäivän päivämäärän. Avaa kollegan asiat painikkeesta, jossa on hänen nimensä.
+
 [Yhdistä oma Google Kalenteri](yhteydet.md) ensimmäistä päivitystä varten.
 
 Tila. Ehdotus. Pääpolku.

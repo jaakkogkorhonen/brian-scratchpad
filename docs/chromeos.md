@@ -68,9 +68,9 @@ Scratchpadin oma testidokumentti arkistoitiin yksityiseen Giteaan. Näkyviin jä
 
 ## Päivitä ja siirrä työtila
 
-1. Valitse **Tarkista päivitykset**. Jos päivitys odottaa, odota luonnoksen tallennuskuittausta. Sulje kaikki saman profiilin Scratchpad-ikkunat ja avaa sovellus samasta osoitteesta. Tarkista **Sovellusversio vahvistettu**. Ensimmäinen versio päivittyy avattaessa ilman erillistä painiketta.
-2. Valitse **Varmistus ja palautus**. Valitse **Luo varmistustiedosto** ja sitten **Lataa varmistustiedosto** tai käytä **Tallenna nimellä ja tarkista tiedosto**. Jälkimmäinen lukee tiedoston myös levyltä ja vertaa tavuja. Säilytä salaamaton tiedosto suojatussa paikassa selainprofiilin ulkopuolella.
-3. Avaa Scratchpad tyhjässä Chrome-profiilissa. Valitse **Varmistus ja palautus**, valitse tiedosto ja paina **Palauta valittu tiedosto**. Sovellus avaa palautetun kannan uudelleen. Tarkista tehtävät ja tunnit päivän näkymästä. **Uusi kirjaus** avaa myös aiemmin kesken jääneen uuden muistiinpanon.
+1. Valitse **Työtila → Tarkista päivitykset**. Jos päivitys odottaa, odota luonnoksen tallennuskuittausta. Sulje kaikki saman profiilin Scratchpad-ikkunat ja avaa sovellus samasta osoitteesta. Tarkista **Sovellusversio vahvistettu**. Ensimmäinen versio päivittyy avattaessa ilman erillistä painiketta.
+2. Valitse **Työtila → Varmistus ja palautus**. Valitse **Luo varmistustiedosto** ja sitten **Lataa varmistustiedosto** tai käytä **Tallenna nimellä ja tarkista tiedosto**. Jälkimmäinen lukee tiedoston myös levyltä ja vertaa tavuja. Säilytä salaamaton tiedosto suojatussa paikassa selainprofiilin ulkopuolella.
+3. Avaa Scratchpad tyhjässä Chrome-profiilissa. Valitse **Työtila → Varmistus ja palautus**, valitse tiedosto ja paina **Palauta valittu tiedosto**. Sovellus avaa palautetun kannan uudelleen. Tarkista tehtävät ja tunnit päivän näkymästä. **Uusi kirjaus** avaa myös aiemmin kesken jääneen uuden muistiinpanon.
 4. Jos kohteessa on jo tietoja, palautus keskeytyy. Käytä tyhjää profiilia. Säilytä alkuperäinen tiedosto ja työtila, kunnes olet tarkistanut palautuksen.
 
 ### Todennettu Macin Chromessa
@@ -176,12 +176,12 @@ Ratkaise pilotin yhteydessä pysyvä HTTPS-osoite, Chrome-profiilien säilytysk�
 
 ## Asenna ja jatka työtä selaimessa
 
-Avaa Scratchpad samalla osoitteella ja samassa työtilin Chrome-profiilissa. Odota **Valmis offline-käyttöön**. Kun Chrome tarjoaa asennusta, valitse **Asenna Muistilehtiö** ja vahvista asennus selaimessa. Voit jatkaa myös välilehdessä. Eri osoitteeseen tai porttiin avattu työtila käyttää erillistä kantaa.
+Avaa Scratchpad samalla osoitteella ja samassa työtilin Chrome-profiilissa. Odota **Valmis offline-käyttöön**. Kun Chrome tarjoaa asennusta, valitse **Työtila → Asenna Muistilehtiö** ja vahvista asennus selaimessa. Voit jatkaa myös välilehdessä. Eri osoitteeseen tai porttiin avattu työtila käyttää erillistä kantaa.
 
 - [Tapaamisen kirjaus](polut/asiakastapaamisen-kirjaaminen.md) ja [asiakastiedon tarkistus](polut/asiakastiedon-korjaaminen.md) toimivat paikallisesti. Työnäkymässä näkyvät myös aiemmin tallennetut omat kirjaukset sekä haetut kalenteritapahtumat.
 - Vain aiemmassa Mac-sovitintilassa valitse **Yhteydet** ja yhdistä sovittimeen. Jos sovitin ja Chrome ovat samalla laitteella paikallisessa osoitteessa, **Kirjaudu Odoo-testiin** käynnistää Scratchpadin kirjautumisen. Avaa muodostunut linkki. Kun saat kuittauksen, palaa tuntikirjauksiin ja päivitä projektit ja tehtävät. Sovittimelle tarvitaan myös `SCRATCHPAD_ODOO_TEST_HELPER`. Etäkäytössä paikallinen paluuosoite ei tavoita toisella laitteella olevaa sovitinta.
 - [Oman Driven](polut/oma-drive.md) dokumenttilinkki ohjataan työtilaa pitävään ikkunaan. Jos siirtyminen ei onnistu, tarkista ensin avoimen ikkunan tallentamattomat muutokset.
-- Valitse **Tarkista päivitykset**. Kun päivitys odottaa, varmista tallennuskuittaus, sulje ikkunat ja avaa sovellus uudelleen.
+- Valitse **Työtila → Tarkista päivitykset**. Kun päivitys odottaa, varmista tallennuskuittaus, sulje ikkunat ja avaa sovellus uudelleen.
 
 ### Kokeen tulokset
 

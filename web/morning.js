@@ -80,7 +80,9 @@
     status.hidden = true;
     heading.append(status);
     wrap.append(heading);
-    const dates=el('div','calendar-date-controls');
+    const dates=el('div','morning-date-controls');
+    const pickerRow=el('div','morning-date-picker-row');
+    const actionRow=el('div','morning-date-actions');
     const picker=el('input','calendar-date-input');picker.type='date';picker.value=date;picker.setAttribute('aria-label','Suunnittelupäivä');
     function change(target){
       if(target===date)return;
@@ -88,10 +90,21 @@
       ctx.changeDate(target);
     }
     picker.onchange=()=>{if(picker.value)change(picker.value)};
-    for(const [text,target] of [['Edellinen työpäivä',ctx.plan.previous],['Seuraava työpäivä',ctx.plan.next],['Palaa oletuspäivään','']]){
-      const button=el('button','button secondary small',text);button.onclick=()=>change(target);dates.append(button);
+    const previous=el('button','button secondary small','Edellinen työpäivä');previous.type='button';previous.onclick=()=>change(ctx.plan.previous);
+    const next=el('button','button secondary small','Seuraava työpäivä');next.type='button';next.onclick=()=>change(ctx.plan.next);
+    const home=el('button','button secondary small','Palaa oletuspäivään');home.type='button';home.onclick=()=>change('');
+    pickerRow.append(picker);
+    actionRow.append(previous,next,home);
+    dates.append(pickerRow,actionRow);wrap.append(dates);
+    home.hidden = !ctx.manualDate;
+    if (ctx.manualDate && typeof ctx.api === 'function') {
+      const today = new Intl.DateTimeFormat('sv-SE').format(new Date());
+      ctx.api('/api/workday?date='+today).then(defaultPlan => {
+        if (!defaultPlan?.date) return;
+        home.hidden = defaultPlan.date === date;
+        home.textContent = 'Palaa päivään ' + new Date(defaultPlan.date+'T12:00:00').toLocaleDateString('fi-FI');
+      }).catch(() => { /* Keep the generic return action if the local calendar is unavailable. */ });
     }
-    dates.prepend(picker);wrap.append(dates);
     wrap.append(el('p','work-result','Suunnitelma ja tapaamiset koskevat valittua päivää. Oletus huomioi viikonloput, tallennetut pyhäpäivät ja tiedossa olevat poissaolot.'));
 
 

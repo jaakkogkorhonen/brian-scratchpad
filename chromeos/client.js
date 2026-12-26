@@ -9,10 +9,34 @@
   const storage = document.createElement("small");
   health.append(state, storage);
   document.querySelector(".topbar").after(health);
+  const alert = document.createElement("span");
+  alert.id = "local-alert";
+  alert.setAttribute("role", "status");
+  alert.setAttribute("aria-live", "polite");
+  alert.hidden = true;
+  health.append(alert);
+  const workspace = document.createElement("details");
+  workspace.className = "workspace-menu";
+  const summary = document.createElement("summary");
+  summary.textContent = "Työtila";
+  const tools = document.createElement("div");
+  tools.className = "workspace-menu-tools";
+  workspace.append(summary, tools);
+  health.append(workspace);
+  workspace.addEventListener("keydown", event => {
+    if (event.key === "Escape" && workspace.open) {
+      workspace.open = false;
+      summary.focus();
+    }
+  });
+  document.addEventListener("click", event => {
+    if (workspace.open && !workspace.contains(event.target) && !event.target.closest("dialog"))
+      workspace.open = false;
+  });
   const install = document.createElement("button");
   install.textContent = "Asenna Muistilehtiö";
   install.hidden = true;
-  health.append(install);
+  tools.append(install);
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     install.hidden = false;
@@ -187,7 +211,7 @@
     started() {
       started = true;
       if (!owner) return;
-      window.scratchpadConnections.setup(health);
+      window.scratchpadConnections.setup(tools);
       const panel = document.createElement("dialog");
       panel.className = "local-backup";
       panel.setAttribute("aria-label", "Varmistus ja palautus");
@@ -200,7 +224,7 @@
       close.onclick = () => panel.close();
       panel.append(close, content);
       document.body.append(panel);
-      health.append(open);
+      tools.append(open);
       panel.oncancel = (e) => { if (close.disabled) e.preventDefault(); };
       document.addEventListener("scratchpad-transfer-state", (e) => {
         close.disabled = e.detail.busy;
@@ -226,9 +250,7 @@
           updateViaCache: "none",
         });
         const registration = await navigator.serviceWorker.ready;
-        const updates = document.createElement("div");
-        health.append(updates);
-        void window.setupScratchpadUpdate(registration, updates);
+        void window.setupScratchpadUpdate(registration, tools, alert);
         if (owner) state.textContent = "Valmis offline-käyttöön";
       } catch {
         state.textContent =

@@ -35,25 +35,37 @@
       <a class="brand" href="#home" aria-label="Muistilehtiö, etusivu">
         <span class="brand-mark">m</span><span>muistilehtiö</span>
       </a>
-      <div class="workspace-switch"><span class="avatar">M</span><span><b>Oma työtila</b><small>Yksityinen työtila</small></span><span class="chevron">⌄</span></div>
-      <p class="nav-label">TYÖTILA</p>
-      <nav class="main-nav">
-        <button class="nav-item active" data-view="home"><span class="nav-icon">◷</span> Päivän näkymä</button>
-        <button class="nav-item" data-action="start-day"><span class="nav-icon">☀</span> Aamudaily</button>
-        <button class="nav-item" data-view="workspace" title="Kirjaukset"><span class="nav-icon">◫</span> Kirjaukset</button>
-        <button class="nav-item" data-view="catchup"><span class="nav-icon">◎</span> Kollegan kanssa</button>
-        <button class="nav-item" data-view="meeting"><span class="nav-icon">◌</span> Tapaamisen kirjaus</button>
-        <button class="nav-item" data-view="correction"><span class="nav-icon">↗</span> Asiakastiedon tarkistus</button>
-        <button class="nav-item" data-view="hours"><span class="nav-icon">◴</span> Tuntikirjaukset</button>
-        <button class="nav-item" data-action="end-day"><span class="nav-icon">☾</span> Päivän päättäminen</button>
-        <button class="nav-item" data-view="drive"><span class="nav-icon">▱</span> Oma Drive</button>
-        <button class="nav-item" data-view="connections"><span class="nav-icon">⇄</span> Yhteydet</button>
+      <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false">Valikko</button>
+      <nav class="main-nav" id="main-nav" aria-label="Päävalikko">
+        <div class="nav-group" role="group" aria-labelledby="nav-day">
+          <p class="nav-label" id="nav-day">Päivä</p>
+          <button class="nav-item active" data-view="home" aria-current="page"><span class="nav-icon" aria-hidden="true">◷</span> Päivän näkymä</button>
+          <button class="nav-item" data-action="start-day"><span class="nav-icon" aria-hidden="true">☀</span> Aamudaily</button>
+          <button class="nav-item" data-action="end-day"><span class="nav-icon" aria-hidden="true">☾</span> Päivän päättäminen</button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-entries">
+          <p class="nav-label" id="nav-entries">Kirjaaminen</p>
+          <button class="nav-item" data-view="workspace"><span class="nav-icon" aria-hidden="true">◫</span> Kirjaukset</button>
+          <button class="nav-item" data-view="meeting"><span class="nav-icon" aria-hidden="true">◌</span> Tapaamisen kirjaus</button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-people">
+          <p class="nav-label" id="nav-people">Ihmiset</p>
+          <button class="nav-item" data-view="catchup"><span class="nav-icon" aria-hidden="true">◎</span> Kollegan kanssa</button>
+          <button class="nav-item" data-view="correction"><span class="nav-icon" aria-hidden="true">↗</span> Asiakastiedon tarkistus</button>
+        </div>
+        <div class="nav-group nav-shortcut" role="group" aria-label="Tunnit">
+          <button class="nav-item" data-view="hours"><span class="nav-icon" aria-hidden="true">◴</span> Tuntikirjaukset</button>
+        </div>
+        <div class="nav-group nav-shortcut" role="group" aria-label="Tiedostot">
+          <button class="nav-item" data-view="drive"><span class="nav-icon" aria-hidden="true">▱</span> Oma Drive</button>
+        </div>
+        <button class="nav-item" data-view="connections"><span class="nav-icon" aria-hidden="true">⇄</span> Yhteydet</button>
       </nav>
       <div class="sidebar-bottom"><span class="sync-dot" id="connection-dot"></span><span id="connection-label">Yhdistetään työtilaan…</span><button class="icon-button" id="refresh-button" title="Päivitä kirjaukset" aria-label="Päivitä kirjaukset">↻</button></div>
     </aside>
 
     <main class="main-content">
-      <header class="topbar"><div class="breadcrumbs"><span>Oma työtila</span><span>/</span><b id="crumb-current">Päivän näkymä</b></div><div class="top-actions"><span class="date-chip" id="today-label"></span><button class="button primary small" id="new-note-button">＋ Uusi kirjaus</button></div></header>
+      <header class="topbar"><div class="breadcrumbs"><span>Oma työtila</span><span>/</span><b id="crumb-current">Päivän näkymä</b></div><div class="top-actions"><span class="date-chip" id="today-label"></span><button class="button secondary small" id="new-note-button">＋ Uusi kirjaus</button></div></header>
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
       <p class="work-result" id="draft-status" role="status"></p>
@@ -153,7 +165,16 @@
 
       <section class="view" id="view-meeting" hidden>
         <div class="page-heading"><div><p class="eyebrow">ASIAKASTAPAAMISEN KIRJAAMINEN</p><h1>Erottele sovitut asiat ja omat muistiinpanot</h1><p class="lede">Luonnostele ensin paikallisesti. Valitse vasta sitten, mitä tiimi näkee.</p></div></div>
-        <div class="meeting-layout"><div class="form-card"><div class="form-section-title"><span class="step-number">1</span><div><h2>Kirjaa tapaamisen havainnot</h2><p>Omat ajatukset pysyvät omassa työtilassasi.</p></div></div><label class="field-label" for="meeting-title">Tapaamisen aihe</label><input id="meeting-title" placeholder="Esimerkiksi: Tarjouksen jatko asiakkaan kanssa"><div class="two-fields"><div><label class="field-label" for="meeting-date">Ajankohta</label><input id="meeting-date" type="date"></div><div><label class="field-label" for="meeting-target">Asiakas tai tapaaminen</label><input id="meeting-target" placeholder="Kirjoita tunnistettava nimi"></div></div><label class="field-label" for="meeting-private">Omat muistiinpanot <span class="private-tag">VAIN SINULLE</span></label><textarea id="meeting-private" rows="5" placeholder="Keskeneräiset ajatukset, oma tehtävä tai muistutus…"></textarea><label class="field-label" for="meeting-shared">Sovitut asiat tiimille</label><textarea id="meeting-shared" rows="5" placeholder="Päätökset ja asiakkaan kanssa sovitut jatkotoimet…"></textarea><label class="field-label" for="meeting-next">Oma seuraava teko</label><input id="meeting-next" placeholder="Mitä teet seuraavaksi?"><div class="form-actions"><button class="button secondary" id="meeting-cancel">Tyhjennä luonnos</button><button class="button secondary" id="meeting-hours">Tee tuntiluonnos</button><button class="button secondary" id="meeting-workspace">Jatka kirjauksissa →</button><button class="button primary" id="meeting-preview">Esikatsele tiimille</button></div></div><aside class="meeting-aside"><div class="callout"><span class="callout-icon">ⓘ</span><div><h3>Tarkista oikea tapaaminen</h3><p>Varmista otsikko, aika ja yritysliitos omasta HubSpot-asiakkaastasi. Tämä näkymä ei hae tai muuta tapaamisia.</p></div></div><div class="preview-card" id="meeting-preview-card" hidden><div class="preview-header"><span class="preview-badge">ESIKATSELU</span><button class="icon-button" id="close-meeting-preview" aria-label="Sulje esikatselu">×</button></div><h2 id="preview-meeting-title"></h2><p class="preview-target" id="preview-meeting-target"></p><div class="preview-content" id="preview-meeting-body"></div><p class="preview-privacy">Omat muistiinpanot ja oma jatkotoimi eivät sisälly tähän esikatseluun.</p><div class="preview-actions"><button class="button secondary" id="meeting-pivot">Vaihda omaksi tehtäväksi</button><button class="button primary" id="meeting-save-draft">Tallenna tälle laitteelle</button></div><p class="local-only-note">Esikatselu ei julkaise HubSpotiin. Ulkoinen päivitys vaatii oman asiakkaan ja erillisen käyttäjän päätöksen.</p></div></aside></div>
+        <div class="meeting-layout"><div class="form-card"><div class="form-section-title"><span class="step-number">1</span><div><h2>Kirjaa tapaamisen havainnot</h2><p>Omat ajatukset pysyvät omassa työtilassasi.</p></div></div><label class="field-label" for="meeting-title">Tapaamisen aihe</label><input id="meeting-title" placeholder="Esimerkiksi: Tarjouksen jatko asiakkaan kanssa"><div class="two-fields"><div><label class="field-label" for="meeting-date">Ajankohta</label><input id="meeting-date" type="date"></div><div><label class="field-label" for="meeting-target">Asiakas tai tapaaminen</label><input id="meeting-target" placeholder="Kirjoita tunnistettava nimi"></div></div><label class="field-label" for="meeting-private">Omat muistiinpanot <span class="private-tag">VAIN SINULLE</span></label><textarea id="meeting-private" rows="5" placeholder="Keskeneräiset ajatukset, oma tehtävä tai muistutus…"></textarea><label class="field-label" for="meeting-shared">Sovitut asiat tiimille</label><textarea id="meeting-shared" rows="5" placeholder="Päätökset ja asiakkaan kanssa sovitut jatkotoimet…"></textarea><label class="field-label" for="meeting-next">Oma seuraava teko</label><input id="meeting-next" placeholder="Mitä teet seuraavaksi?"><div class="form-actions meeting-actions">
+          <button class="button primary" id="meeting-preview">Esikatsele yhteenvetoa</button>
+          <button class="button secondary" id="meeting-workspace">Jatka kirjauksissa →</button>
+          <button class="button secondary" id="meeting-hours">Tee tuntiluonnos</button>
+        </div>
+        <details class="meeting-more" id="meeting-more">
+          <summary>Lisää toimintoja</summary>
+          <button class="text-button" id="meeting-cancel">Tyhjennä luonnos</button>
+        </details>
+        <div id="meeting-cleared" role="status" hidden>Luonnos tyhjennettiin. <button class="text-button" id="meeting-undo">Peru tyhjennys</button></div></div><aside class="meeting-aside"><div class="callout"><span class="callout-icon">ⓘ</span><div><h3>Tarkista oikea tapaaminen</h3><p>Varmista otsikko, aika ja yritysliitos omasta HubSpot-asiakkaastasi. Tämä näkymä ei hae tai muuta tapaamisia.</p></div></div><div class="preview-card" id="meeting-preview-card" hidden><div class="preview-header"><span class="preview-badge">ESIKATSELU</span><button class="icon-button" id="close-meeting-preview" aria-label="Sulje esikatselu">×</button></div><h2 id="preview-meeting-title"></h2><p class="preview-target" id="preview-meeting-target"></p><div class="preview-content" id="preview-meeting-body"></div><p class="preview-privacy">Omat muistiinpanot ja oma jatkotoimi eivät sisälly tähän esikatseluun.</p><div class="preview-actions"><button class="button secondary" id="meeting-pivot">Vaihda omaksi tehtäväksi</button><button class="button primary" id="meeting-save-draft">Tallenna tälle laitteelle</button></div><p class="local-only-note">Esikatselu ei julkaise HubSpotiin. Ulkoinen päivitys vaatii oman asiakkaan ja erillisen käyttäjän päätöksen.</p></div></aside></div>
       </section>
 
       <section class="view" id="view-correction" hidden>

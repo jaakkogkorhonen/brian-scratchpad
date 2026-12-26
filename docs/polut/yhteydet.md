@@ -6,13 +6,13 @@ Avaa Scratchpadin pysyvä osoite Chromessa Macilla, Linuxilla, Windowsilla tai C
 
 1. Avaa julkaistu Scratchpad-osoite Chromessa. Valitse haluamasi Chrome-profiili. Eri profiili on erillinen paikallinen työtila. Voit kirjoittaa ensimmäisen muistiinpanon heti.
 2. Tarkista paikallinen tallennuskuittaus ja kokeile **Jatka tehtävänä**.
-3. Valitse **Yhteydet** ja yhdistä tarvitsemasi palvelu. Työtilan tiedot säilyvät tässä Chrome-profiilissa myös kirjautumisen päätyttyä.
+3. Valitse **Työtila → Yhteydet** ja yhdistä tarvitsemasi palvelu. Työtilan tiedot säilyvät tässä Chrome-profiilissa myös kirjautumisen päätyttyä.
 
 ## Selainversion yhteydet
 
-[Asenna ja jatka työtä selaimessa](../chromeos.md#asenna-ja-jatka-työtä-selaimessa). Valitse **Yhteydet → Valitse Google-työtili**. Päivitä kalenteri aamudailyssa. Hae Oma Drivessa nimellä ja valitse **Päivitä luettelo**. Avaa valittu Google Docs -asiakirja. Sen teksti ja luonnos säilyvät tässä selainprofiilissa.
+[Asenna ja jatka työtä selaimessa](../chromeos.md#asenna-ja-jatka-työtä-selaimessa). Valitse **Työtila → Yhteydet → Valitse Google-työtili**. Päivitä kalenteri aamudailyssa. Hae Oma Drivessa nimellä ja valitse **Päivitä luettelo**. Avaa valittu Google Docs -asiakirja. Sen teksti ja luonnos säilyvät tässä selainprofiilissa.
 
-Valitse **Yhteydet → Yhdistä Odoo-testiin** ja käytä työtiliä. Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät**. Tarkista haetut määrät ja valitse **Täsmäytä paikallisesti**.
+Valitse **Työtila → Yhteydet → Yhdistä Odoo-testiin** ja käytä työtiliä. Valitse **Tuntikirjaukset → Päivitä projektit ja tehtävät**. Tarkista haetut määrät ja valitse **Täsmäytä paikallisesti**.
 
 Kun oma arkisto on määritetty, valitse **Yhdistä yksityiseen Giteaan**. Tarkista arkiston osoite ennen käyttöavaimen antamista. Valitse Oma Drivessa **Näytä Giteassa arkistoidut tiedostot** tai avaa yksittäinen dokumentti ja valitse **Hae tiedosto Giteaan**. Google Docs -julkaisu tehdään erikseen.
 

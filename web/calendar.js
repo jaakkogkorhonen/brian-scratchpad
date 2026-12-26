@@ -122,7 +122,7 @@
           const personName = attendee.name || attendee.email || 'Osallistuja';
           personHeading.append(node('strong', '', personName));
           if (attendee.email && typeof ctx.catchup === 'function') {
-            const catchup = node('button', 'text-button calendar-catchup', 'Avaa kollega');
+            const catchup = node('button', 'text-button calendar-catchup', `Avaa ${personName}`);
             catchup.type = 'button';
             catchup.setAttribute('aria-label', `Avaa kollega ${personName}`);
             catchup.addEventListener('click', () => ctx.catchup(attendee.email));

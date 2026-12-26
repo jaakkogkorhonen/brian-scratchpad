@@ -281,11 +281,16 @@ Kirjausten haku- ja suodatuslogiikkaa kattavat lähdekoodin käyttöliittymätes
 
 Selain muodostaa listan muistissa SQLite-tietojen pohjalta. Saman tietueen samaan versioon perustuva luonnos näytetään tallennetun rivin paikalla. Uusi työtilaluonnos saa hakuun oman luonnosavaimensa. Alkuperäisen tuntirungon ja siitä tehdyn erillisen kirjauksen välille jää lähdeviite. Tuloksia ei yhdistetä otsikon perusteella. Haku ja valinta säilyvät näkymää vaihdettaessa saman istunnon aikana. Hakusanaa ei lisätä osoitteeseen.
 
+### Navigaatio ja toimintopainikkeet
+
+Sama päävalikko palvelee leveää ja kapeaa näyttöä. Päivä, Kirjaaminen ja Ihmiset kokoavat toisiinsa liittyvät reitit. Tuntikirjaukset ja Oma Drive säilyvät suorina valintoina. Valittu reitti merkitään attribuutilla `aria-current="page"`. Enintään 800 CSS-pikselin leveydessä Valikko-painike näyttää tekstilliset valinnat ja kertoo aukiolon attribuutilla `aria-expanded`. Esc palauttaa kohdistuksen painikkeeseen. Aamudailyn päivämäärä ja vaihtopainikkeet rivittyvät erikseen.
+
+Selainversio käyttää Työtila-valikossa selaimen details-elementtiä. Se kokoaa asennuksen, päivitykset, version, yhteydet ja varmistuksen. Offline-valmius, odottava päivitys ja päivitysvirhe näkyvät suljetun valikon ulkopuolella. Tapaamislomakkeen tyhjennyksen voi perua saman näkymän aikana ennen uutta muokkausta. Peruminen palauttaa kentät paikalliseen luonnokseen. Se ei vie tietoja ulkoiseen palveluun.
+
 ### Käytettävyyskatselmuksen jatkoehdotukset
 
 Seuraavat muutokset ovat ehdotuksia. Niiden toteutus ei sisälly yhteiseen hakuun.
 
-- Ryhmittele navigaatio käyttäjän tavoitteiden mukaan. Siirrä ylläpitotoimet työtilavalikkoon ja jätä ajankohtaiset häiriöt näkyviin. Sovita päivämääräpainikkeet 320 CSS-pikselin leveyteen.
 - Kokoa valitun tekstin jatkotoimet samaan editoriin. Erota uuden kirjauksen luominen liittyvien asioiden suodattamisesta. Säilytä lähdetieto ja yksityisten huomioiden rajaus.
 - Näytä paikallinen tallennus, arkistoversio ja vastaanottavan järjestelmän kuittaus erillään. Kerro häiriössä vaikutus, viimeinen onnistunut haku ja seuraava teko.
 - Vertaa nykyistä ja uudistettua polkua samalla aineistolla. Mittaa näkyvän palautteen, SQLite-tallennuksen ja etäkuittauksen viiveet erikseen. Laske onnistuneet kirjaa–muuta–löydä-kierrokset viidessä minuutissa sekä jatkotoimeen käytetty aika ja toimintojen määrä. Kysy käyttäjältä, mistä tieto löytyy ja kuka sen näkee.

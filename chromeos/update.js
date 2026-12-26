@@ -18,29 +18,36 @@
     });
   }
 
-  window.setupScratchpadUpdate = async function setupScratchpadUpdate(registration, container) {
+  window.setupScratchpadUpdate = async function setupScratchpadUpdate(registration, container, alert) {
     if (!registration || !container) return;
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     const check = document.createElement("button");
     check.type = "button";
     check.textContent = "Tarkista päivitykset";
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.textContent = "Versiotiedot";
-    details.append(summary);
-    container.replaceChildren(status, check, details);
+    const version = document.createElement("small");
+    version.className = "workspace-version";
+    container.append(status, check, version);
 
     const loadedVersion = document.querySelector('meta[name="scratchpad-version"]')?.content || "tuntematon";
-    details.append(loadedVersion);
+    version.textContent = `Käytössä oleva versio: ${loadedVersion}`;
     let confirmed = false;
+    const outside = (message = "") => {
+      if (!alert) return;
+      alert.textContent = message;
+      alert.hidden = !message;
+    };
     const updateStatus = () => {
       if (registration.waiting || registration.installing?.state === "installed") {
-        status.textContent = "Päivitys odottaa. Odota tallennuskuittausta ja sulje kaikki Scratchpad-ikkunat. Avaa sitten Scratchpad uudelleen.";
+        const message = "Päivitys odottaa. Odota tallennuskuittausta ja sulje kaikki Scratchpad-ikkunat. Avaa sitten Scratchpad uudelleen.";
+        status.textContent = message;
+        outside(message);
       } else if (registration.installing) {
         status.textContent = "Ladataan päivitystä…";
+        outside();
       } else {
         status.textContent = confirmed ? "Sovellusversio vahvistettu." : "Tarkistetaan sovellusversiota…";
+        outside();
       }
     };
 
@@ -64,11 +71,13 @@
     } else {
       container.dataset.workerReady = "false";
       status.textContent = "Offline-version tarkistus epäonnistui. Avaa sovellus uudelleen.";
+      outside(status.textContent);
     }
 
     check.addEventListener("click", async () => {
       check.disabled = true;
       status.textContent = "Tarkistetaan päivityksiä…";
+      outside();
       try {
         await registration.update();
         updateStatus();
@@ -76,6 +85,7 @@
           status.textContent = "Uusia päivityksiä ei löytynyt.";
       } catch {
         status.textContent = "Päivitysten tarkistus epäonnistui. Yritä myöhemmin uudelleen.";
+        outside(status.textContent);
       } finally {
         check.disabled = false;
       }

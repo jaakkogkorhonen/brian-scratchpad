@@ -1,5 +1,11 @@
 # Käyttäjän polut
 
+## Liikkuminen Scratchpadissa
+
+Päivä-ryhmästä avaat päivän näkymän, Aamudailyn tai päivän päättämisen. Kirjaaminen-ryhmästä löydät **Kirjaukset** ja **Tapaamisen kirjaus**. Ihmiset-ryhmässä ovat kollegan kanssa käsiteltävät asiat ja asiakastiedon tarkistus. Tuntikirjauksiin ja Omaan Driveen pääset suoraan. Kapealla näytöllä avaa **Valikko**. Valinta sulkee valikon. Esc sulkee sen vaihtamatta näkymää.
+
+**Uusi kirjaus** on aina yläreunassa. Avaa **Työtila**, kun tarvitset yhteyksiä, varmistusta, palautusta, versiotietoja tai päivityksiä. Asennus näkyy, jos Chrome tarjoaa sitä. Odottavan päivityksen näet myös valikon ollessa kiinni.
+
 Scratchpad on selainkäyttöinen Muistilehtiö. Avaa sama pysyvä osoite Chromessa Macilla, Linuxilla, Windowsilla tai ChromeOS:llä. Chrome-profiili ja sivuston osoite rajaavat paikallisen työtilan. Eri profiileilla on erilliset työtilat; tiedot eivät siirry laitteiden välillä itsestään. Siirrä työ varmistuksella. ChromeOS-laitteen asennusta ja käyttöä ei ole vielä todennettu.
 
 [Oma Drive](oma-drive.md) yhdistää tiedostojen haun, Gitea-versiot, luonnokset ja jatkamisen tehtävänä tai tunteina.
@@ -69,4 +75,4 @@ Kirjoita havainto ja odota paikallista tallennuskuittausta. Hae siitä muistamal
 - Päivän alussa käyttäjä näkisi ensin seuraavan työpäivän, sen tapaamiset, henkilöiden avoimet puheenaiheet ja vapaan ajan. Päivän lopussa etusijalla olisivat aikakriittiset velvoitteet ja tarkistuksen kattavuus.
 - Muistiinpanosta voisi valita lauseen ja tehdä siitä tehtävän, puheenaiheen tai tuntiluonnoksen samassa näkymässä. Paluu veisi valittuun lauseeseen.
 - Tuntien tarkistus alkaisi keskeneräisistä kohdistuksista. Työn tarkoitus ja laskutettavuus säilyisivät erillisinä. Drive-muutoksen sovittamisessa käyttäjä näkisi pohjan, oman muutoksen ja uuden lähteen rinnakkain.
-- Yhteydet, varmistus ja päivitykset löytyisivät työtilavalikosta. Kirjauksen vieressä näkyisi, onko se tallessa laitteella, arkistossa tai vastaanottavassa palvelussa.
+- Kirjauksen vieressä näkyisi, onko se tallessa laitteella, arkistossa tai vastaanottavassa palvelussa.

@@ -38,3 +38,41 @@
 .workspace-recent {margin:16px 0}
 #view-meeting .form-actions {flex-wrap:wrap}
 .first-use-guide{margin:0 0 22px;padding:20px 22px;border:1px solid #d7ddc9;border-radius:14px;background:#f3f5ed;color:#34382f}.first-use-guide h2{margin:3px 0 8px;font-size:1.2rem}.first-use-guide p{max-width:68ch;margin:7px 0;line-height:1.55}.first-use-guide .eyebrow{margin:0;color:#586646}
+
+/* The same navigation is used on wide and narrow screens. */
+.sidebar { overflow-y: auto; }
+.sidebar .brand { margin-bottom: 22px; }
+.main-nav { gap: 14px; padding-bottom: 18px; }
+.nav-group { display: grid; gap: 2px; min-width: 0; }
+.nav-group .nav-label { color: #53665e; margin: 0 10px 4px; text-transform: uppercase; }
+.nav-item { min-height: 38px; padding: 8px 10px; font-size: 13px; color: #394d44; }
+.nav-shortcut { border-top: 1px solid var(--line); padding-top: 8px; }
+.nav-shortcut + .nav-shortcut { border-top: 0; padding-top: 0; margin-top: -12px; }
+.nav-toggle { display: none; }
+.sidebar :focus-visible, .meeting-more summary:focus-visible, .main-content button:focus-visible {
+  outline: 3px solid #23664f; outline-offset: 2px;
+}
+.meeting-more { margin-top: 16px; }
+.meeting-more summary { cursor: pointer; color: #40594e; font-size: 13px; padding: 8px 0; }
+#meeting-cancel { color: #933c26; padding: 8px 0; }
+#meeting-cleared { margin-top: 12px; font-size: 14px; }
+#view-meeting .meeting-actions { justify-content: flex-start; }
+@media (max-width: 800px) {
+  .sidebar { position: static; width: auto; padding: 12px 16px; display: grid;
+    grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    border: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .sidebar .brand { margin: 0; justify-content: flex-start; width: fit-content; }
+  .brand > span:last-child { font-size: 16px; }
+  .nav-toggle { display: block; border: 1px solid #b9cec2; border-radius: 8px;
+    background: white; color: #17543f; padding: 8px 12px; font-weight: 600; }
+  .main-nav, .sidebar-bottom { display: none; }
+  .nav-open .main-nav { grid-column: 1/-1; display: grid; padding: 16px 0 0; gap: 10px; }
+  .nav-open .sidebar-bottom { grid-column: 1/-1; display: flex; padding-top: 6px; justify-content: start; }
+  .nav-open .sidebar-bottom #connection-label, .nav-open .sidebar-bottom .icon-button { display: inline-flex; }
+  .nav-group .nav-label { font-size: 10px; }
+  .nav-item { justify-content: flex-start; min-height: 40px; }
+  .main-content { margin-left: 0; }
+  .breadcrumbs { min-width: 0; }
+  .breadcrumbs > span { display: none; }
+  .top-actions { flex-shrink: 0; }
+}

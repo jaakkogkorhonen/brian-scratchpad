@@ -1,5 +1,7 @@
 # Asiakastapaamisen kirjaaminen
 
+Valitse **Esikatsele yhteenvetoa** tarkistaaksesi sovitut asiat. Esikatselu ei lähetä tietoja. **Lisää toimintoja → Tyhjennä luonnos** tyhjentää lomakkeen. Valitse **Peru tyhjennys** ennen kuin aloitat uuden kirjauksen, poistut näkymästä tai lataat sivun uudelleen.
+
 Tapaamisen **Jatka kirjauksissa** avaa paikallisesti tallennetun kirjauksen Kirjauksissa. Tapaamisen lähdetietuetta ei muuteta.
 
 Tila. Ehdotus. Pääpolku.

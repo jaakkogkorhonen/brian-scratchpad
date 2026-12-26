@@ -176,10 +176,42 @@
   const asDate = (item) => item.updated ? new Date(item.updated) : new Date(0);
   const formatDate = (value) => value ? new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : 'Paikallinen luonnos';
   const kindLabel = (kind) => ({ note:'MUISTIINPANO', topic:'PUHEEKSI', mine:'OMA LUPAUS', theirs:'KOLLEGAN LUPAUS', task: 'TYÖ', meeting: 'TAPAAMINEN', customer: 'ASIAKASTIETO', day: 'PÄIVÄN PÄÄTÖS' }[kind] || 'TYÖ');
+  const navToggle = $('.nav-toggle');
+  const sidebar = $('.sidebar');
+  function toggleNav(open) {
+    sidebar.classList.toggle('nav-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.textContent = open ? 'Sulje valikko' : 'Valikko';
+  }
+  navToggle.onclick = () => toggleNav(!sidebar.classList.contains('nav-open'));
+  sidebar.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sidebar.classList.contains('nav-open')) {
+      toggleNav(false);
+      navToggle.focus();
+    }
+  });
+  $('.brand').onclick = event => {
+    event.preventDefault();
+    showView('home');
+  };
   function showView(name, driveID) {
     state.view = name;
     $$('.view').forEach((el) => { el.hidden = el.id !== `view-${name}`; });
-    $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'workspace')));
+    const mobileNav = sidebar.classList.contains('nav-open');
+    toggleNav(false);
+    for (const el of $$('.nav-item')) {
+      const active = el.dataset.view === name ||
+        (name === 'morning' && el.dataset.action === 'start-day') ||
+        (name === 'day-end' && el.dataset.action === 'end-day') ||
+        (name === 'editor' && el.dataset.view === 'workspace');
+      el.classList.toggle('active', active);
+      if (active) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    }
+    if (mobileNav) navToggle.focus({preventScroll:true});
+    $('#new-note-button').classList.toggle('primary', name === 'home');
+    $('#new-note-button').classList.toggle('secondary', name !== 'home');
+    if (name !== 'meeting') clearUndo();
     if(name==='catchup'){
       catchup.render();
       api('/api/workspace').then(records=>{
@@ -202,7 +234,7 @@
     const nowHour = new Date().getHours();
     $('#home-title').textContent = nowHour < 11 ? 'Hyvää huomenta' : nowHour < 17 ? 'Hyvää päivää' : 'Hyvää iltaa';
     const list = $('#work-list'); list.replaceChildren();
-    if (!open.length) { list.append(empty('✓', 'Ei paikallisia keskeneräisiä töitä', 'Luo uusi kirjaus, niin löydät sen täältä myöhemmin.', 'Uusi kirjaus', () => newNote())); }
+    if (!open.length) { list.append(empty('✓', 'Ei paikallisia keskeneräisiä töitä', 'Aloita valitsemalla yläreunasta Uusi kirjaus.')); }
     open.slice(0, 5).forEach((item, index) => {
       const row = document.createElement('article'); row.className = 'work-item';
       const num = document.createElement('span'); num.className = 'work-number'; num.textContent = '•';
@@ -313,7 +345,13 @@
       notice(`Brian JSON -tuonti epäonnistui: ${error.message}`, true);
     }
   });
-  function persistMeetingDraft() { const draft = { title: $('#meeting-title').value, date: $('#meeting-date').value, target: $('#meeting-target').value, private: $('#meeting-private').value, shared: $('#meeting-shared').value, next: $('#meeting-next').value }; drafts.put('meeting',draft); }
+  let clearedMeeting;
+  function clearUndo(){
+    clearedMeeting = null;
+    $('#meeting-cleared').hidden = true;
+    $('#meeting-more').open = false;
+  }
+  function persistMeetingDraft() { clearUndo(); const draft = { title: $('#meeting-title').value, date: $('#meeting-date').value, target: $('#meeting-target').value, private: $('#meeting-private').value, shared: $('#meeting-shared').value, next: $('#meeting-next').value }; drafts.put('meeting',draft); }
   function restoreMeetingDraft() { try { const d = drafts.get('meeting') || {}; $('#meeting-title').value = d.title || ''; $('#meeting-date').value = d.date || dateISO; $('#meeting-target').value = d.target || ''; $('#meeting-private').value = d.private || ''; $('#meeting-shared').value = d.shared || ''; $('#meeting-next').value = d.next || ''; } catch (_) { /* ignore malformed local draft */ } }
   function meetingItem() { return baseItem({ title: $('#meeting-title').value.trim() || 'Tapaamisen jatkotoimi', body: $('#meeting-private').value, next: $('#meeting-next').value.trim(), shared: $('#meeting-shared').value, target: $('#meeting-target').value.trim(), kind: 'meeting', source: 'meeting-draft', due: $('#meeting-date').value, status: 'open' }); }
   function previewMeeting() { persistMeetingDraft(); if (!$('#meeting-shared').value.trim()) { notice('Kirjoita ensin tiimille tarkoitettu sovittu asia.', true); return; } $('#preview-meeting-title').textContent = $('#meeting-title').value.trim() || 'Tapaamisen yhteenveto'; $('#preview-meeting-target').textContent = [$('#meeting-target').value.trim() || 'Tapaamista ei ole valittu', $('#meeting-date').value].filter(Boolean).join(' · '); $('#preview-meeting-body').textContent = $('#meeting-shared').value.trim(); $('#meeting-preview-card').hidden = false; $('#meeting-preview-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
@@ -349,7 +387,23 @@
   $('#complete-button').addEventListener('click', async () => { const item = readForm(); item.status = item.status === 'done' ? 'open' : 'done'; const saved = await saveItem(item, { keepEditor: true }); if (saved) {drafts.put(editorKey(item),null);setEditor(saved, {fresh:true});} });
   ['#meeting-title', '#meeting-date', '#meeting-target', '#meeting-private', '#meeting-shared', '#meeting-next'].forEach((selector) => $(selector).addEventListener('input', () => { $('#meeting-preview-card').hidden=true; persistMeetingDraft(); }));
   $('#meeting-preview').addEventListener('click', previewMeeting); $('#close-meeting-preview').addEventListener('click', () => { $('#meeting-preview-card').hidden = true; }); $('#meeting-pivot').addEventListener('click', meetingPivot); $('#meeting-save-draft').addEventListener('click', saveMeetingDraft);
-  $('#meeting-cancel').addEventListener('click', () => { drafts.put('meeting',null); ['#meeting-title', '#meeting-target', '#meeting-private', '#meeting-shared', '#meeting-next'].forEach((s) => { $(s).value = ''; }); $('#meeting-date').value = dateISO; $('#meeting-preview-card').hidden = true; notice('Paikallinen luonnos tyhjennettiin. Tapaamista ei muutettu.'); });
+  $('#meeting-cancel').addEventListener('click', () => {
+    if (clearedMeeting) return;
+    persistMeetingDraft();
+    clearedMeeting = drafts.get('meeting');
+    drafts.put('meeting', null);
+    restoreMeetingDraft();
+    $('#meeting-preview-card').hidden = true;
+    $('#meeting-cleared').hidden = false;
+    $('#meeting-undo').focus();
+  });
+  $('#meeting-undo').addEventListener('click', () => {
+    if (!clearedMeeting) return;
+    drafts.put('meeting', clearedMeeting);
+    restoreMeetingDraft();
+    clearUndo();
+    $('#meeting-title').focus();
+  });
   $$('#view-correction input, #view-correction select').forEach(field=>field.addEventListener('input',()=>$('#comparison-card').replaceChildren()));
   $('#correction-preview').addEventListener('click', previewCorrection);
   $('#brain-resume').addEventListener('click', async () => { const beforeView=state.view,beforeItem=state.current; const task = $('#brain-task').value; if (!task) { notice('Valitse ensin työtilan tehtävä.', true); return; } try { const data = await api('/api/brain/resume', { method: 'POST', body: JSON.stringify({ task }) }); const imported = baseItem({ ...data.item, source: data.item.source || 'brain', status: data.item.status || 'open' }); if (state.view!==beforeView || state.current!==beforeItem) return; const action = data.action || data.item.next || 'Ei kirjattua seuraavaa tekoa'; setEditor(imported, { imported: true }); const info = $('#brain-info'); info.replaceChildren(); const verified = document.createElement('p'); verified.textContent = `Varmennettu: ${data.verified || 'aikaa ei ilmoitettu'} · Odottavia kirjauksia: ${Number(data.pending) || 0}`; const next = document.createElement('p'); next.textContent = `Jatkotoimi: ${action}`; info.append(verified, next); notice('Työn paikallinen kopio avattiin. Muutokset eivät synkronoidu automaattisesti.'); } catch (error) { notice(`Työtä ei voitu avata: ${error.message}`, true); } });

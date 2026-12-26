@@ -4,7 +4,7 @@
 
 Scratchpad avataan Chromessa samalla pysyvällä osoitteella Macilla, Linuxilla, Windowsilla ja ChromeOS:llä. Julkaisuympäristön ylläpitäjä rakentaa ja julkaisee selainversion; tavallinen käyttö ei vaadi käyttäjältä paikallista Node.js-asennusta. ChromeOS-laitteen asennusta ei ole vielä todennettu.
 
-Valitse **Asenna Muistilehtiö**, jos haluat oman sovellusikkunan ja Chrome tarjoaa asennusta. Kun päivitys odottaa, odota tallennuskuittausta, sulje kaikki Scratchpad-ikkunat ja avaa sama osoite uudelleen. Tarkista **Versiotiedot** ja viimeinen työ.
+Valitse **Työtila → Asenna Muistilehtiö**, jos haluat oman sovellusikkunan ja Chrome tarjoaa asennusta. Kun päivitys odottaa, odota tallennuskuittausta, sulje kaikki Scratchpad-ikkunat ja avaa sama osoite uudelleen. Tarkista **Versiotiedot** ja viimeinen työ.
 
 ### Paikallisen ZIP-paketin ylläpitäjälle
 

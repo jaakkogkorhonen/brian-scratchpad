@@ -2,9 +2,9 @@
 
 ## Avaa Scratchpad Chromessa
 
-Mac, Windows, Linux ja ChromeOS käyttävät samaa selainpakettia. Avaa julkaistu HTTPS-osoite omassa Chrome-profiilissasi. Kirjoita ensimmäinen muistiinpano ja odota tallennuskuittausta. Kun näet **Valmis offline-käyttöön**, voit avata sovelluksen samasta osoitteesta myös ilman yhteyttä. **Asenna Muistilehtiö** on valinnainen.
+Mac, Windows, Linux ja ChromeOS käyttävät samaa selainpakettia. Avaa julkaistu HTTPS-osoite omassa Chrome-profiilissasi. Kirjoita ensimmäinen muistiinpano ja odota tallennuskuittausta. Kun näet **Valmis offline-käyttöön**, voit avata sovelluksen samasta osoitteesta myös ilman yhteyttä. **Työtila → Asenna Muistilehtiö** on valinnainen.
 
-[Työpäivä ja yhteydet](docs/chromeos.md#työpäivä-ja-yhteydet) · [Siirrä työtila](docs/polut/tyotilan-palautus.md) · [Päivitä sovellus](docs/polut/julkaisu.md)
+[Valikko ja käyttäjän polut](docs/polut/README.md) · [Työpäivä ja yhteydet](docs/chromeos.md#työpäivä-ja-yhteydet) · [Siirrä työtila](docs/polut/tyotilan-palautus.md) · [Päivitä sovellus](docs/polut/julkaisu.md)
 
 Työtila kuuluu laitteelle, Chrome-profiilille ja sivuston alkuperälle. Sama linkki toisella laitteella avaa erillisen kannan. Ota varmistus ennen profiilin tai sivustotietojen poistamista. Natiivisovelluksen SQLite-tiedostoa ei avata automaattisesti.
 
@@ -86,7 +86,7 @@ Aamudaily käyttää pääkalenterin SQLite-välimuistia. Scratchpad etsii kalen
 
 ## Google Kalenteri Aamudailyssa
 
-Avaa **Aamudaily**. Työpäivänä näet tämän päivän, viikonloppuna seuraavan työpäivän. Voit vaihtaa suunnittelupäivää ja selata työpäiviä molempiin suuntiin. Kalenteri ja tallennettava suunnitelma vaihtuvat yhdessä. Avaa osallistujan kohdalta **Avaa kollega**. Lisää puheenaihe tai lupaus ja palaa Aamudailyyn. Avoin asia näkyy niissä tapaamisissa, joissa sama sähköpostiosoite on osallistujana. Nimenä tallennetun asian voi kohdistaa muokkaamalla kollegan tunnisteeksi kalenterissa näkyvän sähköpostin.
+Avaa **Aamudaily**. Työpäivänä näet tämän päivän, viikonloppuna seuraavan työpäivän. Voit vaihtaa suunnittelupäivää ja selata työpäiviä molempiin suuntiin. Kalenteri ja tallennettava suunnitelma vaihtuvat yhdessä. Valitse osallistujan nimellä merkitty **Avaa**-painike. Lisää puheenaihe tai lupaus ja palaa Aamudailyyn. Avoin asia näkyy niissä tapaamisissa, joissa sama sähköpostiosoite on osallistujana. Nimenä tallennetun asian voi kohdistaa muokkaamalla kollegan tunnisteeksi kalenterissa näkyvän sähköpostin.
 
 Haun epäonnistuessa sovellus ilmoittaa, jos käytössä on paikallinen kopio. Päivitys käyttää [pääkalenterin tapahtumahakua](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) vain lukemiseen. Ilman suoraa yhteyttä nähtävissä ovat aiemmin tuodut päivät. Tarkista kopion aika. Lataamaton päivä ei ole tyhjä kalenteri.
 

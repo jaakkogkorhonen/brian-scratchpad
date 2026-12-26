@@ -7,3 +7,4 @@
 
 .learning-field {display:block;font-size:12px;margin:6px 0;color:#526058}
 .learning-field input {width:100%;max-width:15rem;box-sizing:border-box;padding:6px;border:1px solid #ccd7d1;border-radius:6px}
+.morning-date-controls{display:grid;gap:8px;margin:0 0 12px;min-width:0}.morning-date-picker-row,.morning-date-actions{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}.morning-date-picker-row .calendar-date-input{max-width:100%}.morning-date-actions .button{white-space:normal;min-height:36px}@media(max-width:380px){.morning-date-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.morning-date-actions .button{width:100%;padding-inline:7px}.morning-date-actions .button:last-child{grid-column:1/-1}}
