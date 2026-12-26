@@ -17,6 +17,34 @@ const workLearning = (() => {
       bias:errors.length ? median(errors) : null,
       deviation:errors.length ? median(errors.map(Math.abs)) : null};
   }
+  // One independent draw per selected work period, even for repeated types.
+  function forecast(history,ready,groups={}) {
+    const selected=ready.filter(row=>row.selected);
+    if(!selected.length)return null;
+    const samples=new Map();
+    for(const day of history)for(const row of Object.values(day)){
+      const key=normalize(row?.group);
+      if(!key||!valid(row?.actual))continue;
+      if(!samples.has(key))samples.set(key,[]);
+      samples.get(key).push(row.actual);
+    }
+    const pools=selected.map(({item})=>samples.get(normalize(groups[item.id]))||[]);
+    const missing=pools.flatMap((pool,i)=>pool.length<3?
+      [{item:selected[i].item,count:pool.length}]:[]);
+    if(missing.length)return {missing};
+    // Fixed seed and order keep the estimate stable when only capacity changes.
+    for(const pool of new Set(pools))pool.sort((a,b)=>a-b);
+    pools.sort((a,b)=>a.length-b.length||a[0]-b[0]);
+    let seed=123456789;
+    const totals=new Array(1000).fill(0);
+    for(const pool of pools)for(let i=0;i<totals.length;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      totals[i]+=pool[Math.floor(seed/4294967296*pool.length)];
+    }
+    totals.sort((a,b)=>a-b);
+    return {typical:totals[499],cautious:totals[849],jobs:pools.length,
+      observations:[...new Set(pools)].reduce((n,pool)=>n+pool.length,0)};
+  }
   function field(parent,label,value,type='text') {
     const wrap=document.createElement('label');
     const input=document.createElement('input');
@@ -99,6 +127,6 @@ const workLearning = (() => {
     root.append(panel);
     return ()=>Array.from(panel.querySelectorAll('input')).every(input=>input.reportValidity());
   }
-  return {stats,suggest,reviewPanel};
+  return {stats,forecast,suggest,reviewPanel};
 })();
 if(typeof module!=='undefined')module.exports=workLearning;

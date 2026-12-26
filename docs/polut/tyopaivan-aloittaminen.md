@@ -86,3 +86,9 @@ Aamudaily ei merkitse töitä valmiiksi. Päivän päättäminen on oma tarkistu
 Kirjoita tehtävän tai oman lupauksen **Työtyyppi** samalla nimellä kuin [päivän tarkistuksessa](tyopaivan-paattaminen.md). Näet havaintojen määrän. Jos aiemmilla työjaksoilla oli arvio, positiivinen erotus kertoo arvion ylittymisestä ja negatiivinen alittumisesta. Virheen itseisarvo kertoo poikkeaman suuruuden suunnasta riippumatta.
 
 Kolmen aiemman työjakson jälkeen voit valita työn ja painaa **Käytä mediaania**. Tarkista heti, mahtuuko työ päivään. Voit muuttaa minuutteja itse. Valitse **Tallenna aamun suunnitelma**.
+
+## Mahtuvatko valitsemani työt päivään?
+
+Valitse tehtävät ja omat lupaukset. Katso **Ajan käyttö** -kohdasta **Valittujen tehtävien ja lupausten työaika**. Jos ennuste puuttuu, tarkista työtyyppi ja havaintomäärä. Voit suunnitella päivän omilla arvioilla heti.
+
+Kun jokaisella työtyypillä on vähintään kolme havaintoa, näet tyypillisen ja varovaisen yhteiskeston. Ne vastaavat simuloitujen kestojen 50. ja 85. prosenttipistettä. Jos varovainen arvio ylittää käytettävissä olevan ajan, kokeile poistaa valinta vähemmän kiireelliseltä työltä. Vertaa muuttunutta ennustetta omiin varauksiisi ja tarkista vapaat välit erikseen. Vastausta odottavat työt jäävät ennusteen ulkopuolelle.

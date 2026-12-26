@@ -372,3 +372,11 @@ Aamun työtyyppi on kentässä `morning.groups`. Päivän tarkistuksen tallennus
 Aamudaily lukee paikallisesti vain suunnittelupäivää edeltävät viimeistään tänään tallennetut päiväkohtaiset havainnot reitiltä `GET /api/observations?before=YYYY-MM-DD`. Sama rajaus toimii ChromeOS:n SQLite-sovittimessa. Vertailu ohittaa reunavälit ja kirjainkoon. Hyväksytty kesto on 1–1440 kokonaista minuuttia. Vähintään kolmesta kestosta tarjotaan lähimpään minuuttiin pyöristettyä mediaania. Kolme on ensimmäisen ehdotuksen toteutusraja. Se ei takaa ennustetarkkuutta.
 
 Arvion osuvuutta kuvaavat parien määrä, toteuman ja arvion erotuksen mediaani sekä itseisarvojen mediaani. Ilman arviota mitattu työ vaikuttaa vain kestoon ja havaintomäärään. Käyttäjä päättää ehdotuksen käytöstä. Todellinen ennustetarkkuus jää mitattavaksi aineiston karttuessa.
+
+### Valittujen töiden yhteiskeston ennuste
+
+[Aamudaily](polut/tyopaivan-aloittaminen.md) muodostaa ennusteen valituista aloitettavissa olevista tehtävistä ja omista lupauksista. Valmiit, valitsemattomat ja vastausta odottavat työt jäävät pois. Jokaisesta mukaan tulevasta työtyypistä vaaditaan vähintään kolme aiempaa havaintoa. Jos ehto ei täyty, näkymä kertoo puuttuvat työtyypit tai havaintomäärät. Osittaista summaa ei näytetä.
+
+Selain arpoo paikallisesti 1 000 kertaa kullekin työlle yhden saman työtyypin toteutuneen keston palauttaen. Kierroksen kestot lasketaan yhteen. Järjestettyjen summien 500. ja 850. arvo antavat tyypillisen ja varovaisen arvion. Kiinteä satunnaissiemen vakauttaa tuloksen. Samantyyppisille töille arvotaan omat kestot, mutta yhteinen havaintoaineisto lasketaan vain kerran. Laskenta olettaa työjaksojen kestot riippumattomiksi. Pieni aineisto voi jättää harvinaiset pitkät jaksot kokonaan pois.
+
+Varovaista arviota verrataan päivän käytettävissä oleviin minuutteihin. Tulos kuvaa aktiivista työaikaa. Se ei ennusta valmistumiskellonaikaa eikä huomioi työjaksojen sijoittumista vapaisiin väleihin. Käyttäjän varaukset säilyvät erillään. Ennuste lasketaan muistissa SQLite-havainnoista ilman verkkokutsuja tai uusia pysyviä tietoja.

@@ -10,3 +10,20 @@ test('Oma työtyyppi ja vain vahvistetut aktiiviset minuutit',()=>{
  assert.equal(stats(days,'testi').pairs,2);
  assert.equal(stats(days,'').count,0);
 });
+const {forecast}=require('../web/learning.js');
+const ready=[{item:{id:'a'},selected:true},{item:{id:'b'},selected:true},{item:{id:'c'},selected:false}];
+const history=[10,20,60].map(actual=>({a:{group:'X',actual},b:{group:'Y',actual:15}}));
+test('No partial forecast on missing types or short histories',()=>{
+ assert.equal(forecast(history,[]),null);
+ assert.deepEqual(forecast(history,ready,{a:'x'}).missing,[{item:{id:'b'},count:0}]);
+ assert.equal(forecast(history.slice(1),ready,{a:'x',b:'y'}).missing.length,2);
+});
+test('Stable median and cautious total for the selected jobs',()=>{
+ const groups={a:' x ',b:'Y'};
+ const result=forecast(history,ready,groups);
+ assert.deepEqual(result,{typical:35,cautious:75,jobs:2,observations:6});
+ assert.deepEqual(forecast(history.slice().reverse(),ready,groups),result);
+ const same=forecast(history,ready,{a:'x',b:'x'});
+ assert.equal(same.observations,3);
+ assert.ok(same.cautious>same.typical && same.cautious<120);
+});

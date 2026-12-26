@@ -149,7 +149,7 @@
       });
       minutes.addEventListener('input', () => { const val = Number(minutes.value); if (minutes.value === '') delete morning.allocations[id]; else if (Number.isFinite(val)) morning.allocations[id] = Math.max(0, val); updateTotal(); markDirty(); });
       const open = el('button', 'button secondary morning-open', 'Avaa'); open.type = 'button'; open.addEventListener('click', () => ctx.open?.(item));
-      workLearning.suggest(copy,item,morning,history,minutes,markDirty);
+      workLearning.suggest(copy,item,morning,history,minutes,()=>{markDirty();updateTotal();});
       row.append(check, copy, minutes, open); taskRows.append(row);
     });
     openPanel.append(taskRows); main.append(openPanel);
@@ -184,6 +184,8 @@
     summary.setAttribute('aria-live','polite');
     timePanel.append(bounds,availableLabel,available,summary);
     side.prepend(timePanel);
+    let observations;
+    history.then(days=>{observations=days;updateTotal();});
     function updateTotal(){
       const plan=dayPlan(date,calendarData,morning,allItems);
       summary.replaceChildren();
@@ -201,6 +203,25 @@
         'morning-time-total'+(left<0?' over':''));
       if(plan.unknown)line('Valittuja töitä ilman kestoa: '+plan.unknown+'. Arvio on vajaa.');
       if(plan.capacity!==null && plan.urgent>plan.capacity)line('Erääntyvien töiden arviot ylittävät käytettävissä olevan ajan '+(plan.urgent-plan.capacity)+' minuutilla.','morning-time-total over');
+      if(plan.ready.some(row=>row.selected)){
+        summary.append(el('h3','','Valittujen tehtävien ja lupausten työaika'));
+        if(observations===null)line('Aiempia havaintoja ei saatu ladattua.');
+        else if(observations){
+          const result=workLearning.forecast(observations,plan.ready,morning.groups);
+          if(result.missing){
+            line('Ennuste odottaa kolmea havaintoa kustakin työtyypistä.');
+            for(const {item,count} of result.missing){
+              line(item.title+' · '+(morning.groups?.[item.id]?.trim()?
+                count+' / 3 havaintoa':'anna työtyyppi'));
+            }
+          }else{
+            line('Tyypillinen '+result.typical+' min · varovainen '+result.cautious+' min');
+            line('Työjaksoja '+result.jobs+', havaintoja '+result.observations+'. Simulaatioista 50 % ja 85 % mahtui näihin aikoihin.');
+            if(plan.valid && plan.capacity!==null && result.cautious>plan.capacity)
+              line('Varovainen arvio ylittää käytettävissä olevan ajan '+(result.cautious-plan.capacity)+' minuutilla.','morning-time-total over');
+          }
+        }
+      }
       if(plan.risks.length)summary.append(el('h3','','Tarkista määräajat'));
       for(const row of plan.risks)link(row.item,row.reason);
       if(plan.blocked.length)summary.append(el('h3','','Odottaa vastausta'));
