@@ -256,7 +256,7 @@
         ),
       ].sort((a, b) => a.localeCompare(b, 'fi'));
     }
-    function renderList() {
+    function listSnapshot() {
       const indexed = new Map(allRows().map(row => [row.id, row]));
       const resumes = new Map();
       for (const [draftKey, draft] of drafts?.forms?.() || []) {
@@ -266,7 +266,11 @@
         indexed.set(id, {...row, id});
         resumes.set(id, () => setRecord(row, false, null, draftKey));
       }
-      const records = [...indexed.values()];
+      return {records:[...indexed.values()], resumes};
+    }
+    let redrawList;
+    function renderList() {
+      let {records,resumes} = listSnapshot();
       const bar = el('div', 'workspace-filters');
       const search = el('input', 'line-input');
       search.type = 'search';
@@ -377,6 +381,19 @@
           }
           list.append(card);
         });
+      };
+      redrawList = () => {
+        if (!list.isConnected || root.hidden || mode !== 'list') return;
+        ({records,resumes} = listSnapshot());
+        for (const field of ['customer','person','project']) {
+          const select = controls[field];
+          const options = new Set(values(field,records));
+          if (select.value) options.add(select.value);
+          const selected = select.value;
+          select.replaceChildren(select.options[0], ...Array.from(options, v => new Option(v,v)));
+          select.value = selected;
+        }
+        draw();
       };
       [search, ...Object.values(controls)].forEach((input) => input.addEventListener('input', draw));
       draw();
@@ -942,7 +959,16 @@
       }
       open(source, kind);
     }
-    return { open: openApi, refresh };
+    async function refreshList() {
+      if (root.hidden) return;
+      // Refresh the backing rows even while a detail or form is open. Only
+      // the list is repainted, so going back shows up-to-date rows.
+      await refresh();
+      if (mode === 'list') redrawList?.();
+    }
+    return {open:openApi, refresh, refreshList,
+      activeDraft: () => !root.hidden && (mode === 'form' || mode === 'edit') ? formKey : null};
+
   }
   global.selectedDerivative = selectedDerivative;
   global.workspaceLabel = (kind) => labels[kind];

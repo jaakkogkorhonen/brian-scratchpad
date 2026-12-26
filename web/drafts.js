@@ -58,7 +58,7 @@ window.localDrafts = function(api, signal) {
       if (!ready) return;
       for (const {key,version,data} of await api('/api/drafts')) {
         // Never rebase an open form or a pending local edit onto a peer's revision.
-        if (!key.startsWith('editor:') || key === activeKey() ||
+        if (!(key.startsWith('editor:') || key.startsWith('workspace:form:')) || key === activeKey() ||
             writing.has(key) || paused.has(key) || deferred.has(key) || failed.has(key) ||
             version <= (versions.get(key) || 0)) continue;
         versions.set(key,version);

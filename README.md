@@ -8,7 +8,7 @@ Mac, Windows, Linux ja ChromeOS käyttävät samaa selainpakettia. Avaa julkaist
 
 Työtila kuuluu laitteelle, Chrome-profiilille ja sivuston alkuperälle. Sama linkki toisella laitteella avaa erillisen kannan. Ota varmistus ennen profiilin tai sivustotietojen poistamista. Natiivisovelluksen SQLite-tiedostoa ei avata automaattisesti.
 
-Selaimen välilehdet voivat olla avoinna yhtä aikaa. Ne jakavat yhden OPFS-tietokantatyöntekijän BroadcastChannelin kautta. Näkymä ei päivity automaattisesti toisen välilehden muutoksista; versiotarkistus suojaa tallennusristiriidoilta. **Työtila → Avaa uusi välilehti** avaa rinnakkaisen näkymän. **Siirry avoimeen työtilaan** pyytää Chromea vaihtamaan välilehteä. Jos Chrome estää vaihtamisen, sen otsikkoon tulee merkki ● Työtila.
+Selaimen välilehdet voivat olla avoinna yhtä aikaa. Ne jakavat yhden OPFS-tietokantatyöntekijän BroadcastChannelin kautta. **Kirjaukset** päivittää paikallisen tuloslistan automaattisesti, kun toinen saman työtilan välilehti tallentaa muutoksen; erillistä päivityspainiketta ei tarvita. Tämä välittää vain saman laitteen, Chrome-profiilin ja sivuston paikallisia muutoksia. Muiden näkymien tila ei päivity yleisesti välilehtien välillä. Versiotarkistus suojaa tallennusristiriidoilta, eikä toisen välilehden päivitys korvaa avoinna olevaa muokkausta. **Työtila → Avaa uusi välilehti** avaa rinnakkaisen näkymän. **Siirry avoimeen työtilaan** pyytää Chromea vaihtamaan välilehteä. Jos Chrome estää vaihtamisen, sen otsikkoon tulee merkki ● Työtila.
 
 ### Kokoa ja kokeile paikallisesti
 

@@ -132,6 +132,7 @@
   window.openWorkspace = async (record,kind) => {
     const request=++opening;
     showView('workspace');
+    if (localPWA) await drafts.refreshEditors(() => workspace.activeDraft());
     await workspace.refresh();
     if(request===opening && state.view==='workspace') workspace.open(record,kind);
   };
@@ -369,7 +370,7 @@
   async function loadState() {
     try {
       if (localPWA) await drafts.refreshEditors(() =>
-        state.view === 'editor' && state.current ? editorKey(state.current) : null);
+        state.view === 'editor' && state.current ? editorKey(state.current) : workspace.activeDraft());
       const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); if(state.view==='catchup')catchup.render(); if(!localPWA)void loadBrain().then(remoteWork); }
     catch (error) { $('#connection-label').textContent = 'Työtilaa ei saatu avattua'; $('#connection-dot').classList.remove('online'); notice(`Työtilaa ei saatu avattua: ${error.message}`, true); }
   }
@@ -426,7 +427,37 @@
   $$('[data-action="back"]').forEach((button) => button.addEventListener('click', () => window.openWorkspace()));
   $$('[data-action="new-task"]').forEach((button) => button.addEventListener('click', newNote));
   $('#new-note-button').addEventListener('click', newNote);
-  $('#refresh-button').addEventListener('click', loadState);
+  if (localPWA) {
+    $('#refresh-button').remove();
+    // Coalesce bursts, but always drain a commit received during an earlier read.
+    let queued = false, running = false, initialized = false, timer;
+    function scheduleRefresh() {
+      queued = true;
+      if (!initialized || running || timer) return;
+      timer = setTimeout(async () => {
+        timer = null;
+        running = true;
+        try {
+          while (queued) {
+            queued = false;
+            await loadState();
+            await recentWork($('#workspace-recent'));
+            await workspace.refreshList();
+          }
+        } catch {
+          notice('Kirjausten päivitys ei onnistunut. Avaa Kirjaukset uudelleen.', true);
+        } finally { running = false; }
+      }, 80);
+    }
+    window.addEventListener('scratchpad-changed', scheduleRefresh);
+    window.addEventListener('scratchpad-started', () => {
+      initialized = true;
+      if (queued) scheduleRefresh();
+    }, {once:true});
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && initialized) scheduleRefresh();
+    });
+  } else $('#refresh-button').addEventListener('click', loadState);
   ['#field-title', '#field-body', '#field-next', '#field-done', '#field-due', '#field-shared'].forEach((selector) => $(selector).addEventListener('input', () => { setDirty(true); state.current = readForm(); drafts.put(editorKey(state.current),state.current); }));
   $('#save-button').addEventListener('click', async () => { const item=readForm(); const saved = await saveItem(item, { keepEditor: true }); if (saved) {drafts.put(editorKey(item),null);setEditor(saved, {fresh:true});} });
   $('#complete-button').addEventListener('click', async () => { const item = readForm(); item.status = item.status === 'done' ? 'open' : 'done'; const saved = await saveItem(item, { keepEditor: true }); if (saved) {drafts.put(editorKey(item),null);setEditor(saved, {fresh:true});} });
@@ -593,6 +624,9 @@
   start().then(() => {
     openDriveLink();
     window.addEventListener('hashchange', openDriveLink);
-    if(localPWA) window.scratchpadLocal.started?.();
+    if(localPWA) {
+      window.scratchpadLocal.started?.();
+      window.dispatchEvent(new Event('scratchpad-started'));
+    }
   });
 })();

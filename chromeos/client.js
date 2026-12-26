@@ -135,6 +135,10 @@
         const remote = remotePending.get(data.id);
         if (remote) {
           remotePending.delete(data.id);
+          if (data.status >= 200 && data.status < 300 && remote.method === "POST") {
+            window.dispatchEvent(new CustomEvent("scratchpad-changed", { detail: { path: remote.path } }));
+            dbChannel?.postMessage({ type: "db-committed", tab: remote.tab, path: remote.path });
+          }
           dbChannel?.postMessage({ type: "rpc-result", tab: remote.tab, id: remote.id, status: data.status, body: data.body });
           return;
         }
@@ -142,7 +146,10 @@
         if (!task) return;
         pending.delete(data.id);
         clearTimeout(task.timer);
-        if (data.status >= 200 && data.status < 300) task.resolve(data.body);
+        if (data.status >= 200 && data.status < 300) {
+          if (task.method === "POST") dbChannel?.postMessage({ type: "db-committed", tab: tabID, path: task.path });
+          task.resolve(data.body);
+        }
         else
           task.reject(
             Object.assign(
@@ -165,8 +172,10 @@
       dbChannel?.postMessage({ type: "owner-ready" });
     } else if (data?.type === "rpc" && owner && worker) {
       const id = `remote:${data.tab}:${data.id}`;
-      remotePending.set(id, { tab: data.tab, id: data.id });
+      remotePending.set(id, { tab: data.tab, id: data.id, path: data.path, method: data.options?.method });
       worker.postMessage({ id, path: data.path, options: data.options || {} });
+    } else if (data?.type === "db-committed" && data.tab !== tabID && typeof data.path === "string") {
+      window.dispatchEvent(new CustomEvent("scratchpad-changed", { detail: { path: data.path } }));
     } else if (data?.type === "rpc-result" && data.tab === tabID) {
       const task = pending.get(data.id);
       if (!task) return;
@@ -209,7 +218,7 @@
         const id = `${tabID}:${++next}`;
         const request = { method: options.method, body: options.body };
         if (owner && worker) {
-          pending.set(id, { resolve, reject });
+          pending.set(id, { resolve, reject, path, method: request.method });
           worker.postMessage({ id, path, options: request });
           return;
         }
@@ -225,7 +234,7 @@
           pending.delete(id);
           reject(Error("Yhteys työtilaan katkesi. Tarkista tallennus ennen uutta yritystä."));
         }, 15000);
-        pending.set(id, {resolve, reject, timer});
+        pending.set(id, {resolve, reject, timer, path, method: request.method});
         ownerWaiters.push(dispatch);
         dbChannel.postMessage({type:"hello"});
       });
