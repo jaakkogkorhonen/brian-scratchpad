@@ -130,7 +130,7 @@
       if (text(id).trim()) result.push({ system: 'odoo_test', kind, id: text(id).trim() });
     return result;
   }
-  function createWorkspace({ root, api, notice = () => {} }) {
+  function createWorkspace({ root, api, notice = () => {}, localOnly = false }) {
     const drafts = global.workspaceDrafts;
     let formKey = '',
       filters = {};
@@ -768,17 +768,21 @@
       } catch (error) {
         notice(`Työtilaa ei voitu ladata: ${error.message}`, true);
       }
-      try {
-        external =
-          typeof global.workspaceSources === 'function' ? (await global.workspaceSources()) || [] : [];
-      } catch (error) {
-        notice(`Lähteitä ei voitu ladata: ${error.message}`, true);
-      }
-      try {
-        const result = await api('/api/hour-commit');
-        hourReceipts = Array.isArray(result) ? result : [];
-      } catch (error) {
-        notice(`Odoo-kuitteja ei voitu ladata: ${error.message}`, true);
+      external = [];
+      hourReceipts = [];
+      if (!localOnly) {
+        try {
+          external =
+            typeof global.workspaceSources === 'function' ? (await global.workspaceSources()) || [] : [];
+        } catch (error) {
+          notice(`Lähteitä ei voitu ladata: ${error.message}`, true);
+        }
+        try {
+          const result = await api('/api/hour-commit');
+          hourReceipts = Array.isArray(result) ? result : [];
+        } catch (error) {
+          notice(`Odoo-kuitteja ei voitu ladata: ${error.message}`, true);
+        }
       }
 
       return allRows();

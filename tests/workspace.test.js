@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { filterRecords, isExternalSource, derivativeFrom, odooIdsFromRefs, odooRefsWithIds } = require('../web/workspace.js');
+const { filterRecords, isExternalSource, derivativeFrom, odooIdsFromRefs, odooRefsWithIds, createWorkspace } = require('../web/workspace.js');
 
 const records = [
   {
@@ -105,4 +105,18 @@ test('Odoo project and task identifiers round trip as editable string references
     { system: 'odoo_test', kind: 'project', id: '29' },
     { system: 'odoo_test', kind: 'task', id: 'task-x' },
   ]);
+});
+
+test('local workspace refresh reads only locally stored work records', async () => {
+  const calls = [];
+  const workspace = createWorkspace({
+    root: {},
+    localOnly: true,
+    api: async (path) => {
+      calls.push(path);
+      return [];
+    },
+  });
+  assert.deepEqual(await workspace.refresh(), []);
+  assert.deepEqual(calls, ['/api/workspace']);
 });

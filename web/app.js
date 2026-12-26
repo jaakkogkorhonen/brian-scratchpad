@@ -2,6 +2,7 @@
   'use strict';
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
+  const localPWA = !!window.scratchpadLocal?.api;
   const state = { items: [], token: '', current: null, baseline: null, view: 'home', brainTasks: [], brainEnabled: false, imported: false };
   const today = new Date();
   const dateISO = new Intl.DateTimeFormat('sv-SE').format(today);
@@ -11,6 +12,7 @@
   const escapeText = (value) => String(value || '');
   const notice = (message, error = false) => { const el = $('#notice'); el.textContent = message; el.classList.toggle('error', error); el.hidden = false; clearTimeout(notice.timer); notice.timer = setTimeout(() => { el.hidden = true; }, 3600); };
   const api = async (path, options = {}) => {
+    if (localPWA) return window.scratchpadLocal.api(path, options);
     const headers = { ...(options.headers || {}) };
     if (options.body) headers['Content-Type'] = 'application/json';
     if (state.token) headers['X-Scratchpad'] = state.token;
@@ -48,13 +50,14 @@
   const drafts=window.localDrafts(api,text=>$('#draft-status').textContent=text);
   window.workspaceDrafts = drafts;
   window.workspaceSources = async () => {
+    if (localPWA) return state.items.map(workspaceSource.item);
     const [events, current] = await Promise.all([api('/api/workspace/calendar'),api('/api/state')]);
     return [
       ...(current.items || []).map(workspaceSource.item),
       ...events.map(workspaceSource.calendar),
     ];
   };
-  const workspace = window.createWorkspace({root:$('#view-workspace'),api,notice});
+  const workspace = window.createWorkspace({root:$('#view-workspace'),api,notice,localOnly:localPWA});
   let opening=0;
   window.openWorkspace = async (record,kind) => {
     const request=++opening;
@@ -112,7 +115,7 @@
     $$('.nav-item').forEach((el) => el.classList.toggle('active', (el.dataset.action==='start-day' && name==='morning') || (el.dataset.action==='end-day' && name==='day-end') || el.dataset.view === name || (name === 'editor' && el.dataset.view === 'notes')));
     if(name==='catchup')catchup.render();
     if(name==='drive')window.renderDrive($('#view-drive'),api,driveID);
-    if(name==='hours')window.renderHours($('#view-hours'),api);
+    if(name==='hours') localPWA ? renderLocalHours($('#view-hours')) : window.renderHours($('#view-hours'),api);
     if(name==='home')void recentWork($('#workspace-recent'));
     const labels = {drive:'Oma Drive', connections:'Yhteydet', workspace:'Työnäkymä', hours:'Tuntikirjaukset', catchup:'Kollegan kanssa', home: 'Päivän näkymä', notes: 'Omat kirjaukset', editor: 'Kirjauksen muokkaus', meeting: 'Tapaamisen kirjaus', correction: 'Asiakastiedon tarkistus', morning: 'Aamudaily', 'day-end': 'Päivän päättäminen' };
     $('#crumb-current').textContent = labels[name] || labels.home;
@@ -146,6 +149,21 @@
     const list = $('#notes-list'); list.replaceChildren();
     if (!items.length) { list.append(empty('⌕', q ? 'Ei osumia' : 'Kirjauksia ei vielä ole', q ? 'Kokeile toista hakusanaa.' : 'Aloita kirjaamalla havainto, seuraava teko ja valmistumisehto.', q ? '' : 'Uusi kirjaus', () => newNote())); return; }
     items.forEach((item) => { const row = document.createElement('article'); row.className = 'note-row'; const copy = document.createElement('div'); const h = document.createElement('h2'); h.textContent = item.title || 'Nimetön kirjaus'; const body = document.createElement('p'); body.textContent = item.body || 'Ei vielä tuloskuvausta'; copy.append(h, body); if (item.next) { const n = document.createElement('p'); n.className = 'note-next'; n.textContent = `Seuraavaksi: ${item.next}`; copy.append(n); } const actions = document.createElement('div'); actions.className = 'note-actions'; const pill = document.createElement('span'); pill.className = `kind-pill${item.status === 'done' ? ' done' : ''}`; pill.textContent = item.status === 'done' ? 'VALMIS' : kindLabel(item.kind); const b = document.createElement('button'); b.className = 'button secondary'; b.textContent = 'Avaa'; b.addEventListener('click', () => openItem(item)); actions.append(pill, b); row.append(copy, actions); list.append(row); });
+  }
+  async function renderLocalHours(root) {
+    root.replaceChildren();
+    const heading=document.createElement('h1'); heading.textContent='Tuntiluonnokset'; root.append(heading);
+    const intro=document.createElement('p'); intro.className='lede'; intro.textContent='Paikalliset tuntikirjaukset säilyvät luonnoksina tällä laitteella.'; root.append(intro);
+    const add=document.createElement('button'); add.type='button'; add.className='button primary'; add.textContent='＋ Uusi tuntiluonnos';
+    add.onclick=()=>window.openWorkspace({kind:'hours',date:localDay(new Date())}); root.append(add);
+    try {
+      const [records,draftRows]=await Promise.all([api('/api/workspace'),api('/api/drafts')]);
+      const hours=records.filter(r=>r.kind==='hours').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      const pending=draftRows.filter(r=>r.key.startsWith('hours:')&&r.data?.text);
+      if(!hours.length&&!pending.length){ root.append(empty('◴','Tuntiluonnoksia ei vielä ole','Aloita tuntikirjaus työnäkymästä.','Luo tuntiluonnos',()=>add.click())); return; }
+      for(const row of hours){const button=document.createElement('button');button.type='button';button.className='remote-task';button.textContent=[row.date, row.title||'Tuntiluonnos',row.minutes?`${row.minutes} min`:''].filter(Boolean).join(' · ');button.onclick=()=>window.openWorkspace(row,'edit');root.append(button);}
+      for(const row of pending){const card=document.createElement('article');card.className='panel';const title=document.createElement('h2');title.textContent=`${row.key.slice(6)} · alkuperäinen päiväkirjaus`;const body=document.createElement('p');body.textContent=row.data.text;card.append(title,body);root.append(card);}
+    } catch(error) { const status=document.createElement('p');status.setAttribute('role','status');status.textContent=`Tuntiluonnoksia ei saatu ladattua: ${error.message}`;root.append(status); }
   }
   function baseItem(overrides = {}) { return { id: '', title: '', body: '', next: '', doneWhen: '', source: 'scratchpad', kind: 'task', shared: '', target: '', previous: '', status: 'open', updated: '', version: 0, due: '', ...overrides }; }
   function setEditor(item, options = {}) {
@@ -190,7 +208,7 @@
     }
     const saved = await saveItem({ ...item, status: item.status === 'done' ? 'open' : 'done' }, { keepEditor: state.view === 'editor' }); if (saved && state.view === 'editor') setEditor(saved, { imported: state.imported }); }
   async function loadState() {
-    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); if(state.view==='catchup')catchup.render(); void loadBrain().then(remoteWork); }
+    try { const data = await api('/api/state'); state.items = Array.isArray(data.items) ? data.items : []; state.token = data.token || ''; if (!localPWA) selectedToday=(await api('/api/daily?date='+localDay(new Date()))).data.morning?.selected||[]; $('#connection-dot').classList.add('online'); $('#connection-label').textContent = 'Paikallinen tallennus käytössä'; renderHome(); renderNotes(); if(!localPWA && state.view==='catchup')catchup.render(); if(!localPWA)void loadBrain().then(remoteWork); }
     catch (error) { $('#connection-label').textContent = 'Työtilaa ei saatu avattua'; $('#connection-dot').classList.remove('online'); notice(`Työtilaa ei saatu avattua: ${error.message}`, true); }
   }
   async function loadBrain() {
@@ -335,34 +353,53 @@
     save:item=>saveItem(item,{keepEditor:true})});
   corrFields.forEach(field=>field.addEventListener('input',()=>drafts.put('correction',Object.fromEntries(corrFields.map(f=>[f.id,f.value])))));
   async function start(){
+    if(localPWA){
+      document.documentElement.classList.add('local-pwa');
+      $$('[data-action="start-day"],[data-action="end-day"],[data-view="catchup"],[data-view="meeting"],[data-view="correction"],[data-view="drive"],[data-view="connections"]').forEach(el=>el.hidden=true);
+      $('#brian-json-file').hidden=true; document.querySelector('label[for="brian-json-file"]')?.setAttribute('hidden','');
+    }
     $('.app-shell').inert=true;
     await loadState();
-    if (state.token) void window.setupSettings(api);
+    if (state.token && !localPWA) void window.setupSettings(api);
     try {
       await drafts.load();
       // An empty SQLite workspace opens directly into its first note. The same
       // stable draft key restores that note after a restart, without network access.
       const workspaceRows = state.items.length ? undefined : await api('/api/workspace');
       const firstUseKey = 'editor:scratchpad';
-      if (state.token && !location.hash && !state.items.length &&
+      if ((localPWA || state.token) && !location.hash && !state.items.length &&
           (drafts.get(firstUseKey) || (!workspaceRows.length && !drafts.hasContentExcept(firstUseKey)))) {
         newNote();
         if (drafts.get(firstUseKey)) $('#draft-status').textContent='Luonnos tallessa tällä laitteella';
       }
       void recentWork($('#workspace-recent'),undefined,workspaceRows);
-      restoreMeetingDraft();
-      const corr=drafts.get('correction')||{};
-      for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
-      catchup.restore();
-      if(state.view==='hours')window.renderHours($('#view-hours'),api);
+      if (!localPWA) {
+        restoreMeetingDraft();
+        const corr=drafts.get('correction')||{};
+        for(const field of corrFields)if(field.id in corr)field.value=corr[field.id];
+        catchup.restore();
+      }
+      if(state.view==='hours') localPWA ? renderLocalHours($('#view-hours')) : window.renderHours($('#view-hours'),api);
     } catch {$('#draft-status').textContent='Luonnoksia ei saatu avattua. Lataa sivu uudelleen.';} finally {$('.app-shell').inert=false;}
   }
   function openDriveLink() {
+    if (localPWA) {
+      const note = /^#note\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);
+      if (note) window.openLocalNote(note[1]);
+      return;
+    }
     const match = /^#drive\/([A-Za-z0-9_-]{1,256})$/.exec(location.hash);
     if (match) showView('drive', match[1]);
   }
+  window.openLocalNote = id => {
+    const item = state.items.find(row => row.id === id);
+    if (!item) return false;
+    openItem(item);
+    return true;
+  };
   start().then(() => {
     openDriveLink();
     window.addEventListener('hashchange', openDriveLink);
+    if(localPWA) window.scratchpadLocal.started?.();
   });
 })();
